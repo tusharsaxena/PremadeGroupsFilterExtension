@@ -90,6 +90,14 @@ if not lib then
     H.RefreshScalars       = function() end
     H.RestoreAllDefaults   = H.RestoreAllDefaults or function() end
     H.LSMValues            = function() return function() return {} end end
+    -- LibKa0s v1.123.0 (OptionsIconChooser 1): the icon chooser row and its lease; without the
+    -- library there is no row, no lease, and nothing to stand down.
+    H.IconChooser          = function() return nil end
+    H.IconChooserLease     = function() return nil end
+    H.__iconChooserLease   = H.IconChooserLease
+    H.IconChooserStandDown = function() end
+    H.IconChooserStandUp   = function() end
+    H.IconChooserIsStoodDown = function() return false end
     H.PatchAlwaysShowScrollbar = function() end
     H.__pages              = function() return {} end
     H.__panels             = function() return {} end
