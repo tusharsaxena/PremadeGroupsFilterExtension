@@ -19,7 +19,7 @@ takes the next free number in its theme and a retired number is never reused.
 | DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | TEST-1..5 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, and the panel alone looking like the docked one (R7-PG2) |
-| APPLY-1..27 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE) |
+| APPLY-1..28 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -32,6 +32,7 @@ takes the next free number in its theme and a retired number is never reused.
 | SKIN-56 | Skins | The LibKa0s v1.105.0 adoption run (Ka0sAddonsCommonTasks `docs/2026-11-17-LIBKA0S_V1_105_ADOPTION/`, AD-DS-PGFE): a new profile's skin is the library's per-client default |
 | SKIN-57 | Skins | The LibKa0s v1.105.0 adoption run, wave B (AD-86-PGFE, LibKa0s#86): the panel's title-bar marks on `W.HeaderButtons`' strip, the collapse toggle and the new settings mark |
 | SKIN-58 | Skins | Round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, FB2-PGFE-01, LibKa0s v1.113.0): a clean load, and a dropdown's selected entry stands apart from the other rows in Ka0s Default's gold under every skin (amended for the owner's ruling of 2026-11-24, FB2-PGFE-02) |
+| SKIN-59 | Skins | The LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE): the collapse chevron swaps through the mark's own art (WidgetsHeader 3) and looks the same |
 | SKIN-34..42 | Skins | The skin fonts and feedback run (2026-10-30, LibKa0s v1.82.0): the Font outline setting, the panel's text and the Font outline's default, the new faces, the attached panel's width parity across skins, the collapse button's chevron and place; the findings remediation's re-anchor check, the panel's flat dropdowns and the one media picker |
 
 ## Before you start
@@ -362,6 +363,18 @@ substitute its numbers.
   (SKIN-57). Degraded (DEGRADED-1's rename): an option's tooltip opens centered above it. Fail: a
   tooltip at the pointer, hung off a control's corner over the next rows, over the panel, or a Lua
   error. Result:
+- **APPLY-28. The panel's tooltips through the library's PlaceOr and HideFor (RV124A-PGFE, LibKa0s
+  v1.124.0, Tooltip minor 2).** Open PGF's dialog on Dungeons with the panel showing, expanded, under
+  Ka0s Default. Repeat APPLY-27's hovers (*Untimed dungeons*, the key-level box, the Server regions
+  dropdown button, Save, Apply, Clear, the copy box) → every tooltip opens exactly where APPLY-27 says,
+  outside the panel's right edge (left near the screen's right edge), 2px off, its top level with the
+  control, and the words are unchanged. Move the pointer from one control straight onto the next →
+  the first tooltip goes, the next one opens, and none is left behind. Hover a control and move off it
+  onto empty panel space → its tooltip goes. Hover a PGF row or a Group Finder control outside the
+  panel right after leaving a panel control → that tooltip shows normally and is not blanked by the
+  panel. Fail: a tooltip in a new place, a tooltip that stays after the pointer leaves its control, a
+  tooltip of another frame that blinks out as the pointer leaves a panel control, or a Lua error.
+  Result:
 
 ## EllesmereUI skin
 
@@ -797,6 +810,16 @@ EllesmereUI read took a shorter path; nothing should look different.
   FB2-PGFE-02, LibKa0s v1.113.0 re-cut). Pick Ka0s Default back. **Fail:** a selected entry the same color as the rows
   around it in any skin, a selection that shows only by its tick, or a Lua error.
   Result:
+- **SKIN-59. The collapse chevron swaps through the mark's own art (RV124A-PGFE, LibKa0s v1.124.0,
+  WidgetsHeader 3).** Open PGF's dialog on Dungeons with the panel showing, expanded, under Ka0s
+  Default. The collapse mark is a chevron pointing up, the same size and place as in SKIN-57. Click it
+  → the panel folds and the chevron points down, its tooltip *Expand*; click again → it points up,
+  *Collapse*; click the title band left of the chevron → the same toggle. Each time the chevron keeps
+  its size, stays centered on the band and takes the rest and hover colors SKIN-57 names (gray at
+  rest, orange under the pointer). `/pgfe skin`, pick Obsidian and Glass, and fold and unfold in each
+  → the same. `/reload` while folded → the panel comes back folded with the chevron pointing down.
+  Fail: a chevron pointing the wrong way for the panel's state, a chevron that changes size or shifts
+  off center when it flips, a blank mark, or a Lua error. Result:
 - **SKIN-56. A new profile wears the client's default skin (AD-DS-PGFE, skinning-§2).** Settings →
   Profiles: create a new profile and switch to it → the first-run skin picker shows with Ka0s Default
   selected, and `/pgfe get skin.skin` prints `ka0s`. Switch back to your own profile → its stored skin
@@ -898,3 +921,5 @@ Still owed from the seventh smoke round (no round-7 row covered them): PANEL-6 a
 Owed from the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, FB-PGFE-01, LibKa0s v1.112.0, 2026-11-24): DIAG-4, new.
 
 Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, FB2-PGFE-01, LibKa0s v1.113.0, 2026-11-24): SKIN-58, new. No sim check: this addon runs no sim mode.
+
+Owed from the LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE, 2026-12-01): APPLY-28 and SKIN-59, new.

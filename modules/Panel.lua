@@ -123,13 +123,18 @@ end
 -- row names only the title band and its marks (W.HeaderButtons places those, above the mark). So
 -- the tooltip opens beside the window group, the panel alone (PGF's dialog it docks under is PGF's,
 -- not this addon's), right of it when it fits and otherwise left, its top level with the hovered
--- control, TIP_GAP out: LibKa0s-Tooltip-1.0's PlaceBeside, on a tooltip owned at ANCHOR_NONE. It
--- was owned at the right-hand corner anchor, the corner offset the rule retires. With the library
--- absent, or the geometry unreadable (nothing placed), it attaches centered above the control by a
--- relative point, as the library's own fallback does; never the cursor.
+-- control, TIP_GAP out, on a tooltip owned at ANCHOR_NONE. It was owned at the right-hand corner
+-- anchor, the corner offset the rule retires. LibKa0s-Tooltip-1.0 minor 2's PlaceOr runs the whole
+-- body chain (PlaceBeside, else PlaceAttached, which flips below at the screen top, else attached
+-- above by a relative point) and remembers it for Replace (RV124A-PGFE, tipplaceor). With the
+-- library absent it attaches centered above the control by the same relative point; never the
+-- cursor.
 local function placeTip(tip, widget)
     local Tip = LibStub and LibStub("LibKa0s-Tooltip-1.0", true)
-    if Tip and Tip.PlaceBeside(tip, widget, Panel.frame) then return end
+    if Tip and type(Tip.PlaceOr) == "function" then
+        Tip.PlaceOr(tip, widget, "body", Panel.frame)
+        return
+    end
     tip:ClearAllPoints()
     tip:SetPoint("BOTTOM", widget, "TOP", 0, 2)
 end
@@ -137,7 +142,8 @@ end
 -- A hover tooltip on a widget this file built: owned, filled, shown (so its size is known), then
 -- placed. HookScript, not SetScript: UIPanelButtonTemplate has its own OnEnter/OnLeave, which keep
 -- running. `text` may be a function, read at each hover (Apply and Clear say why they are disabled
--- while the panel shows alone).
+-- while the panel shows alone). Leave hides it only while this widget still owns it: Tooltip minor
+-- 2's HideFor (RV124A-PGFE, tiphidefor), so a tooltip another frame took is left alone.
 local function tooltip(widget, title, text)
     widget:HookScript("OnEnter", function(self)
         if stoodDown() then return end
@@ -146,9 +152,14 @@ local function tooltip(widget, title, text)
         GameTooltip:Show()
         placeTip(GameTooltip, self)
     end)
-    widget:HookScript("OnLeave", function()
+    widget:HookScript("OnLeave", function(self)
         if stoodDown() then return end
-        GameTooltip:Hide()
+        local Tip = LibStub and LibStub("LibKa0s-Tooltip-1.0", true)
+        if Tip and type(Tip.HideFor) == "function" then
+            Tip.HideFor(GameTooltip, self)
+        else
+            GameTooltip:Hide()
+        end
     end)
 end
 
@@ -842,7 +853,11 @@ local function syncCollapseMark(f, collapsed)
     b.collapsed = collapsed
     b.__words = collapsed and L.PANEL_EXPAND_TIP or L.PANEL_COLLAPSE_TIP
     b.__tip = b.__words
-    if b.icon then
+    local setArt = rawget(b, "SetArt")   -- a member WidgetsHeader 3 sets on its own marks only
+    if type(setArt) == "function" then
+        -- The library owns a mark's art: SetArt records it (GetArt) and keeps the crop and fit.
+        setArt(b, collapsed and "chevron-down" or "chevron-up")   -- RV124A-PGFE, headersetart
+    elseif b.icon then
         b.icon:SetTexture(NS.Icon(collapsed and "chevron-down" or "chevron-up"))
     elseif b.label then
         b.label:SetText(collapsed and GLYPH_EXPAND or GLYPH_COLLAPSE)

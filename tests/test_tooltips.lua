@@ -194,8 +194,9 @@ test("tooltips: without the Tooltip library a panel option's tooltip attaches ab
     local NS, _, m = T.enableAddon{}
     local f = NS.Panel.Create(); NS.Panel.Refresh()
     local Tip = m.LibStub("LibKa0s-Tooltip-1.0")
-    local beside = Tip.PlaceBeside
+    local beside, attached = Tip.PlaceBeside, Tip.PlaceAttached
     Tip.PlaceBeside = function() return nil end   -- the geometry unreadable: nothing placed
+    Tip.PlaceAttached = function() return nil end -- PlaceOr's second step: nothing placed either
     local tip = m.GameTooltip
     local points = {}
     local setPoint, clear = rawget(tip, "SetPoint"), rawget(tip, "ClearAllPoints")
@@ -203,12 +204,60 @@ test("tooltips: without the Tooltip library a panel option's tooltip attaches ab
     rawset(tip, "SetPoint", function(_, ...) points[#points + 1] = { ... } end)
     f.saveButton:__fire("OnEnter")
     rawset(tip, "SetPoint", setPoint); rawset(tip, "ClearAllPoints", clear)
-    Tip.PlaceBeside = beside
+    Tip.PlaceBeside, Tip.PlaceAttached = beside, attached
     assertEqual(tip.__anchor, "ANCHOR_NONE")
     local p = points[#points]
     assertTrue(p ~= nil, "a point was written")
     assertEqual(p[1], "BOTTOM"); assertTrue(p[2] == f.saveButton); assertEqual(p[3], "TOP")
     assertEqual(p[4], 0); assertEqual(p[5], 2)
+end)
+
+test("tooltips: a panel option's tooltip is placed by the library's PlaceOr, as a body element of the panel", function()
+    -- red under: the host's own PlaceBeside-then-attach-above wrapper (Tooltip minor 2 names that
+    -- shape PlaceOr; RV124A-PGFE, tipplaceor). Replace then re-runs the whole chain.
+    local NS, _, m = T.enableAddon{}
+    local f = NS.Panel.Create(); NS.Panel.Refresh()
+    local Tip = m.LibStub("LibKa0s-Tooltip-1.0")
+    assertEqual(type(Tip.PlaceOr), "function", "the vendored Tooltip is minor 2")
+    local calls = {}
+    local placeOr = Tip.PlaceOr
+    Tip.PlaceOr = function(tip, el, kind, group, opts)
+        calls[#calls + 1] = { tip = tip, el = el, kind = kind, group = group }
+        return placeOr(tip, el, kind, group, opts)
+    end
+    f.levelBox:__fire("OnEnter")
+    f.levelBox:__fire("OnLeave")
+    Tip.PlaceOr = placeOr
+    assertEqual(#calls, 1, "placed once")
+    assertTrue(calls[1].tip == m.GameTooltip and calls[1].el == f.levelBox, "the tooltip, on the control")
+    assertEqual(calls[1].kind, "body", "a body element")
+    assertTrue(calls[1].group == f, "the panel is the window group")
+end)
+
+test("tooltips: a panel option's leave hides the tooltip it owns", function()
+    -- characterization (RV124A-PGFE, tiphidefor): hover then leave takes the option's tooltip down.
+    local NS, _, m = T.enableAddon{}
+    local f = NS.Panel.Create(); NS.Panel.Refresh()
+    f.saveButton:__fire("OnEnter")
+    assertTrue(m.GameTooltip:IsShown(), "shown on hover")
+    assertTrue(m.GameTooltip:GetOwner() == f.saveButton, "owned by the option")
+    f.saveButton:__fire("OnLeave")
+    assertTrue(not m.GameTooltip:IsShown(), "hidden on leave")
+end)
+
+test("tooltips: a panel option's leave leaves a tooltip another frame took alone", function()
+    -- red under: an unconditional GameTooltip:Hide() on leave (Tooltip minor 2's HideFor hides only
+    -- for its owner; RV124A-PGFE, tiphidefor).
+    local NS, _, m = T.enableAddon{}
+    local f = NS.Panel.Create(); NS.Panel.Refresh()
+    f.saveButton:__fire("OnEnter")
+    local other = m.CreateFrame("Frame")
+    m.GameTooltip:SetOwner(other, "ANCHOR_NONE")   -- taken while the option is still hovered
+    m.GameTooltip:Show()
+    f.saveButton:__fire("OnLeave")
+    assertTrue(m.GameTooltip:IsShown(), "the other frame's tooltip survives")
+    assertTrue(m.GameTooltip:GetOwner() == other, "still the other frame's")
+    m.GameTooltip:Hide()
 end)
 
 test("tooltips: the panel's code carries no cursor anchor and no corner anchor", function()

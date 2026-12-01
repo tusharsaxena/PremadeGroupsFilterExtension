@@ -442,7 +442,7 @@ Total.
 - skin: a pick while stood down builds nothing; the stand-up shows the same panel in the new skin
 - skin: modules/Panel.lua types no color: no literal SetTextColor, tooltip color or markup
 
-### test_titlebar.lua (9)
+### test_titlebar.lua (12)
 
 - title bar: every control on the filter panel's title band shows its tooltip, in every skin
 - title bar: the tooltip opens above its control (PlaceAttached), not below
@@ -450,11 +450,14 @@ Total.
 - title bar: Ka0s Default and Obsidian tell the rest and hover colors apart
 - title bar: the collapse toggle shows no tooltip while the addon is stood down
 - title bar: collapsed, the toggle says Expand; expanded again, Collapse
+- title bar: the collapse toggle's chevron follows the state, down collapsed and up expanded
+- title bar: the collapse toggle swaps its art through the mark's SetArt, so GetArt tells the truth
+- title bar: on an older mark with no SetArt the chevron still swaps by its texture
 - title bar: the marks are W.HeaderButtons', left to right collapse · settings, and no close
 - title bar: the settings mark hides PGF's dialog, then opens this addon's settings
 - title bar: without the library the collapse toggle still shows its tooltip above it
 
-### test_tooltips.lua (7)
+### test_tooltips.lua (10)
 
 - tooltips: every option on the panel opens beside the panel (PlaceBeside), never at ANCHOR_RIGHT
 - tooltips: a panel option's tooltip opens right of the panel, top level with the option, 2px out
@@ -462,6 +465,9 @@ Total.
 - tooltips: a menu entry's tooltip is owned by its row at ANCHOR_NONE, for the library to place
 - tooltips: a menu entry's tooltip lands beside its menu through the library, right then left
 - tooltips: without the Tooltip library a panel option's tooltip attaches above it, not at a corner
+- tooltips: a panel option's tooltip is placed by the library's PlaceOr, as a body element of the panel
+- tooltips: a panel option's leave hides the tooltip it owns
+- tooltips: a panel option's leave leaves a tooltip another frame took alone
 - tooltips: the panel's code carries no cursor anchor and no corner anchor
 
 ### test_menu_selected.lua (2)
@@ -725,6 +731,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -751,8 +762,8 @@ Total.
 | test_skinsetup.lua | 23 |
 | test_launcher_skin_entry.lua | 1 |
 | test_skin.lua | 24 |
-| test_titlebar.lua | 9 |
-| test_tooltips.lua | 7 |
+| test_titlebar.lua | 12 |
+| test_tooltips.lua | 10 |
 | test_menu_selected.lua | 2 |
 | test_skin_picker.lua | 16 |
 | test_skin_eui.lua | 17 |
@@ -772,5 +783,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 58 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **587** |
+| **Total** | **595** |
