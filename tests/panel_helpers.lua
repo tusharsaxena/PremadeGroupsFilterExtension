@@ -15,7 +15,7 @@ end
 -- A library dropdown's menu entries, as the row clicks reach them: every option entry in order as
 -- { text, isOn, set, data, row }, the Any entry as `.any`, a divider skipped and named in `.order`.
 -- `set` does what a row's click does: the library's ToggleSelected, then the host's onMultiSelect, the
--- order Widgets.lua's rowOnClick runs.
+-- order WidgetsDropdown.lua's rowOnClick runs.
 local function flatEntries(dd)
     local entries = { order = {} }
     for _, opt in ipairs(dd._options) do

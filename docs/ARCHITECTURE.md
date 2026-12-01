@@ -31,7 +31,7 @@ child), its third-party skinning and this addon's Third-Party Addons entry are o
 ([`superpowers/plans/2026-10-09-eui-skin.md`](superpowers/plans/2026-10-09-eui-skin.md)) was
 retired by the skinning rollout (2026-10-29).
 
-Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.113.0 (one setup file per adopted
+Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.124.0 (one setup file per adopted
 major), schema-driven master settings, the launcher, one stand-down latch, headless tests and
 luacheck. Retail only (`## Interface: 120105`). The design is
 [`superpowers/specs/2026-10-09-m-plus-v0.1-design.md`](superpowers/specs/2026-10-09-m-plus-v0.1-design.md)
@@ -348,7 +348,9 @@ which names this addon's folder as the owner. Left to right, extras · settings 
 
 - **The collapse toggle**, the panel's one extra: the `chevron-up` icon and *Collapse* while expanded,
   `chevron-down` and *Expand* while collapsed, written from the stored `profile.panelCollapsed` on every
-  layout (`syncCollapseMark`, on a change only). A click, like a click on the rest of the title band
+  layout (`syncCollapseMark`, on a change only). The chevron is swapped through the mark's own `SetArt`
+  (WidgetsHeader minor 3, LibKa0s v1.124.0, RV124A-PGFE), so the library's `GetArt` names the art drawn;
+  an older mark without `SetArt` takes `SetTexture`, and the degraded toggle its glyph label. A click, like a click on the rest of the title band
   (`headerClick`), toggles the stored state; neither does anything while stood down, and the toggle's
   tooltip says nothing then. It replaced PGF's `MaximizeMinimizeButtonFrameTemplate` pair, whose two
   buttons on the skin's `Button` box (the skin fonts and feedback run's PG-02, ruling D-20) the strip's
@@ -380,7 +382,7 @@ corner of its control, and the addon's own Lua carries no `ANCHOR_*` owner but `
 
 | Element | Class | Placement |
 |---|---|---|
-| Every option on the panel: a checkbox and its label, the three number boxes, the four dropdown buttons, Save, Save as..., Delete, Apply, Clear, the copy box and its label (`modules/Panel.lua`'s `tooltip`) | body (the panel's content is its controls; the chrome row names only the title band) | `PlaceBeside(GameTooltip, control, Panel.frame)`: beside the panel, right when it fits and otherwise left, top level with the control, `TIP_GAP` out. The window group is the panel alone, docked or alone in the test mode: PGF's dialog above it is PGF's, not this addon's. Owned at `ANCHOR_NONE`, filled, shown, then placed. Geometry unreadable or the library absent: centered above the control by a relative point (`BOTTOM` on its `TOP`, 2px), never the cursor |
+| Every option on the panel: a checkbox and its label, the three number boxes, the four dropdown buttons, Save, Save as..., Delete, Apply, Clear, the copy box and its label (`modules/Panel.lua`'s `tooltip`) | body (the panel's content is its controls; the chrome row names only the title band) | `PlaceOr(GameTooltip, control, "body", Panel.frame)` (Tooltip minor 2, LibKa0s v1.124.0, RV124A-PGFE): the library's whole body chain, `PlaceBeside` (beside the panel, right when it fits and otherwise left, top level with the control, `TIP_GAP` out), else `PlaceAttached` (above the control, flipping below at the screen top), else attached above by a relative point, remembered for `Replace`. The window group is the panel alone, docked or alone in the test mode: PGF's dialog above it is PGF's, not this addon's. Owned at `ANCHOR_NONE`, filled, shown, then placed. Leaving the control hides it through `HideFor(GameTooltip, control)`, so a tooltip another frame has taken since is left alone. The library absent: centered above the control by a relative point (`BOTTOM` on its `TOP`, 2px), never the cursor, and a plain `Hide` on leave |
 | An entry of a panel dropdown's menu (the library's `W.Dropdown`, `rowTooltip`) | body, with the menu frame as its window (body rule 6) | The renderer owns the tooltip by the row at `ANCHOR_NONE` and fills it; the library's `__rowTip` places it beside the menu, once the renderer showed it owned by the row. `tests/test_tooltips.lua` drives that path end to end on the kit's fake screen, right of the menu and, with no room, left |
 | The title band's marks, the collapse toggle and the settings mark (`W.HeaderButtons`) | chrome | The library's `PlaceAttached`, centered above the mark (*The title-bar marks*, above). Degraded (the library absent), the collapse toggle's tooltip is centered above it by a relative point (`core/WidgetsSetup.lua`'s `fallbackTip`), the chrome rule's shape |
 | The minimap button | launcher (launcher-§7) | The library's `PlaceLauncher` (Launcher minor 11), with no addon code |
