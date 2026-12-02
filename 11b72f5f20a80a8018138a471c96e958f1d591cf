@@ -1,0 +1,1 @@
+RV1241-PGFE pass: libs/LibKa0s + tests/_kit match v1.124.1 archive (icons pruned to the 12 declared, sounds none by absent line); provenance v1.124.1, icons line intact; only 3 version lines + new revendor bundle, no tests touched; eol CRLF as pinned; gate re-run: 595 passed, 0 failed, 1 skipped; luacheck 0/0 in 77 files (Retail only)
