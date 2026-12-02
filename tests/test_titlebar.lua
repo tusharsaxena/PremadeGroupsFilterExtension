@@ -158,6 +158,43 @@ test("title bar: collapsed, the toggle says Expand; expanded again, Collapse", f
     b:__fire("OnLeave")
 end)
 
+test("title bar: the collapse toggle's chevron follows the state, down collapsed and up expanded", function()
+    -- characterization (RV124A-PGFE, headersetart): what the mark DRAWS across a collapse and back.
+    local NS = setup()
+    local b = NS.Panel.frame.collapseMark
+    assertEqual(b.icon.__texture, NS.Icon("chevron-up"), "expanded: chevron up")
+    b:__fire("OnClick", "LeftButton")
+    assertEqual(b.icon.__texture, NS.Icon("chevron-down"), "collapsed: chevron down")
+    b:__fire("OnClick", "LeftButton")
+    assertEqual(b.icon.__texture, NS.Icon("chevron-up"), "expanded again: chevron up")
+end)
+
+test("title bar: the collapse toggle swaps its art through the mark's SetArt, so GetArt tells the truth", function()
+    -- red under: b.icon:SetTexture written by hand on the library's mark (WidgetsHeader 3 owns the
+    -- art: GetArt kept answering "chevron-up" after a collapse). RV124A-PGFE, headersetart.
+    local NS = setup()
+    local b = NS.Panel.frame.collapseMark
+    assertEqual(type(rawget(b, "SetArt")), "function", "the vendored mark carries SetArt (WidgetsHeader 3)")
+    assertEqual(b:GetArt(), "chevron-up", "expanded")
+    b:__fire("OnClick", "LeftButton")
+    assertEqual(b:GetArt(), "chevron-down", "collapsed: the recorded art matches the drawn one")
+    b:__fire("OnClick", "LeftButton")
+    assertEqual(b:GetArt(), "chevron-up", "expanded again")
+end)
+
+test("title bar: on an older mark with no SetArt the chevron still swaps by its texture", function()
+    -- red under: a SetArt call with no feature test (an older Widgets copy has no such member).
+    local NS = setup()
+    local b = NS.Panel.frame.collapseMark
+    local setArt = b.SetArt
+    b.SetArt = nil
+    b:__fire("OnClick", "LeftButton")
+    b.SetArt = setArt
+    assertEqual(b.icon.__texture, NS.Icon("chevron-down"), "collapsed: chevron down")
+    b:__fire("OnClick", "LeftButton")
+    assertEqual(b.icon.__texture, NS.Icon("chevron-up"), "expanded again")
+end)
+
 -- ── the strip (LibKa0s#86, AD-86-PGFE) ──────────────────────────────────────────────────────────
 
 test("title bar: the marks are W.HeaderButtons', left to right collapse · settings, and no close", function()
