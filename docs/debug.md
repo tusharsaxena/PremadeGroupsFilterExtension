@@ -8,8 +8,8 @@ every `/reload`) and independent of the window, so a bug can be reproduced with 
 Lines are written with `NS.Debug(tag, fmt, ...)`; the library writes its own `[Cmd]`, `[Cfg]`,
 `[Launcher]` and `[Lifecycle]` lines. The skin, EllesmereUI's
 included, is LibKa0s-Skin-1.0's and writes nothing here of its own; `/pgfe diagnostics`' `skin`
-section reports it. The `[Init]` summary (name, version, schema, profile, enabled,
-PremadeRegions) lands when logging is turned on.
+section reports it. The `[Init]` summary (name, version from `NS.Version()`, the TOC's
+`## Version` first, schema, profile, enabled, PremadeRegions) lands when logging is turned on.
 
 ## Tag vocabulary
 

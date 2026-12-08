@@ -180,14 +180,15 @@ function PGFE:OnEnable()
     if NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end
 end
 
--- The [Init] session summary (debug-logging-§5): name, version, schema, profile, then state.
+-- The [Init] session summary (debug-logging-§5): name, version (NS.Version(), the TOC first, as
+-- every other surface; PGE-45), schema, profile, then state.
 function PGFE:InitSummary()
     local db = self.db
     local schema  = db and db.global and db.global.schemaVersion
     local profile = (db and db.GetCurrentProfile and db:GetCurrentProfile()) or "?"
     local enabled = db and db.profile and db.profile.enabled
     local line = ("%s v%s, schema v%s, profile '%s' (enabled=%s, PremadeRegions=%s)"):format(
-        addonName, tostring(NS.version), tostring(schema), tostring(profile), tostring(enabled),
+        addonName, NS.Version(), tostring(schema), tostring(profile), tostring(enabled),
         tostring(_G.PremadeRegions ~= nil))
     if #NS.rejectedEvents > 0 then
         line = line .. ", rejected events: " .. table.concat(NS.rejectedEvents, ", ")

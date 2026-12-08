@@ -244,3 +244,17 @@ test("setup: the enable writes one [Init] PGF seams and hooks line", function()
     assertEqual(logged(NS, "[Init] PGF seams ok; PremadeRegions"), 1)
     assertEqual(logged(NS, "hooks env=true dialog=true searchRow="), 1)
 end)
+
+test("setup: the [Init] summary names the TOC version, not the in-code literal (PGE-45)", function()
+    local NS, _, m = T.bootAddon()
+    -- The base mock leaves C_AddOns out (wow_mock.lua); this TOC answers Version 9.9.9.
+    m.C_AddOns = { GetAddOnMetadata = function(_, field)
+        if field == "Version" then return "9.9.9" end
+    end }
+    assertEqual(NS.version, "1.0.0")
+    assertEqual(NS.Version(), "9.9.9", "the TOC wins in NS.Version()")
+    local line = NS.addon:InitSummary()
+    -- red under: tostring(NS.version) in PGFE:InitSummary
+    assertTrue(line:find("PremadeGroupsFilterExtension v9.9.9,", 1, true) ~= nil, line)
+    assertTrue(line:find("v1.0.0", 1, true) == nil, line)
+end)

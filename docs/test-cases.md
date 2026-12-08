@@ -37,7 +37,7 @@ Total.
 - parity: every locale key used is defined in enUS, and every enUS key is used
 - parity: no enUS value starts with the abbreviation "Max "
 
-### test_setup.lua (20)
+### test_setup.lua (21)
 
 - setup: NS is the AceAddon object, with the cyan [PGFE] tag
 - setup: NS.Print is reclaimed from AceConsole and is NS.Util.print
@@ -59,6 +59,7 @@ Total.
 - setup: logo TGAs are uncompressed 32-bit at their sizes
 - setup: no pgfe.logo file remains
 - setup: the enable writes one [Init] PGF seams and hooks line
+- setup: the [Init] summary names the TOC version, not the in-code literal (PGE-45)
 
 ### test_slash.lua (9)
 
@@ -763,7 +764,7 @@ Total.
 |-------|------:|
 | test_harness.lua | 10 |
 | test_surface_parity.lua | 13 |
-| test_setup.lua | 20 |
+| test_setup.lua | 21 |
 | test_slash.lua | 9 |
 | test_disabled.lua | 22 |
 | test_regions.lua | 12 |
@@ -806,4 +807,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **616** |
+| **Total** | **617** |
