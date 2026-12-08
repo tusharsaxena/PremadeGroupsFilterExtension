@@ -11,7 +11,7 @@ return is `ok, msgKey, ...` and `Apply.Report` prints `NS.L[msgKey]:format(...)`
 
 1. **Trigger.** The panel's Apply button `OnClick` (`Apply.Run{ search = true }`), or a typed
    `/pgfe apply`. Both are hardware events, which the search needs.
-2. **Prechecks.** `InCombatLockdown()` → `MSG_COMBAT`. `Bridge.Check()` names a missing PGF seam →
+2. **Prechecks.** `InCombatLockdown()` → `MSG_COMBAT` (Clear's own `MSG_COMBAT_CLEAR`, PGE-44). `Bridge.Check()` names a missing PGF seam →
    `MSG_NO_PGF`. `Bridge.IsDungeonCategory()` false (the dialog is on another category, or was
    never opened) → `MSG_NOT_DUNGEONS`. `Bridge.IsDungeonPanelActive()` false (the dialog is
    minimized, so PGF filters with its mini panel and the dungeon state would not take effect) →
@@ -56,7 +56,7 @@ With key targeting off, step 5 is skipped and PGF's dungeon checkboxes are left 
 
 ## Clear
 
-`Apply.Clear()`: the same prechecks, then `Expression.Merge(text, {})` (strip only), write the
+`Apply.Clear()`: the same prechecks (refused in combat with `MSG_COMBAT_CLEAR`, *Cannot clear in combat.*), then `Expression.Merge(text, {})` (strip only), write the
 expression back, commit. Dungeon checkboxes are untouched; a damaged block refuses (`MSG_DAMAGED`).
 
 ## Per search result

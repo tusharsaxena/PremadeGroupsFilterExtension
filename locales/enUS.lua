@@ -57,6 +57,7 @@ L["Remove this addon's block from the Advanced Filter Expression"] =
 
 -- Apply / Clear messages (modules/Apply.lua; the key is a message id, the value its format)
 L.MSG_COMBAT       = "Cannot apply in combat."
+L.MSG_COMBAT_CLEAR = "Cannot clear in combat."
 L.MSG_NO_PGF       = "Premade Groups Filter is missing or changed (%s not found); nothing was applied."
 L.MSG_NOT_DUNGEONS = "Open Premade Groups Filter on the Dungeons category first; nothing was applied."
 L.MSG_MINIMIZED    = "Maximize the Premade Groups Filter dialog first; nothing was applied."

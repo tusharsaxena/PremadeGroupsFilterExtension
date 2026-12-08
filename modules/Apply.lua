@@ -33,8 +33,9 @@ local function done(tag, ok, key, ...)
     return ok, key, ...
 end
 
-local function precheck()
-    if InCombatLockdown() then return "MSG_COMBAT" end
+-- `combatKey` is the act's own combat line: Run's "Cannot apply", Clear's "Cannot clear" (PGE-44).
+local function precheck(combatKey)
+    if InCombatLockdown() then return combatKey end
     local ok, missing = NS.Bridge.Check()
     if not ok then return "MSG_NO_PGF", missing end
     if not NS.Bridge.IsDungeonCategory() then return "MSG_NOT_DUNGEONS" end
@@ -56,7 +57,7 @@ end
 --- @return boolean ok
 --- @return string msgKey
 function Apply.Run(opts)
-    local err, arg = precheck()
+    local err, arg = precheck("MSG_COMBAT")
     if err then return done("Apply", false, err, arg) end
     if not NS.Filters.IsActive() then return done("Apply", false, "MSG_INACTIVE") end
     NS.Filters.ApplySmartLevel()
@@ -88,7 +89,7 @@ end
 --- @return boolean ok
 --- @return string msgKey
 function Apply.Clear()
-    local err, arg = precheck()
+    local err, arg = precheck("MSG_COMBAT_CLEAR")
     if err then return done("Clear", false, err, arg) end
     local text, xErr = NS.Expression.Merge(NS.Bridge.GetExpression(), {})
     if not text then return done("Clear", false, EXPR_MSG[xErr]) end

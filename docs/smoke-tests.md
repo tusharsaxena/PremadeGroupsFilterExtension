@@ -15,7 +15,7 @@ takes the next free number in its theme and a retired number is never reused.
 | PANEL-1..6 | Settings panel | Landing page, General page, Defaults, the General page's layout after item 020, the Filters tab's note line, Master controls after the Sim checkbox re-cut (and, since R7-PG, its Test mode box) |
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
-| COMBAT-1..2 | Combat | Apply refusal, settings panel in combat |
+| COMBAT-1..3 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44) |
 | DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | TEST-1..6 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), and *Reset all settings* through the library's reset (PGE-41) |
@@ -187,6 +187,10 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   Result: pass (owner-marked 2026-10-10)
 - **COMBAT-2. Settings in combat.** In combat, `/pgfe config` → a gray refusal; no taint error after
   combat. Result: pass (owner-marked 2026-10-10)
+- **COMBAT-3. Clear refused in combat (PGE-44, 2026-12-08).** Attack a training dummy, press Clear (and
+  type `/pgfe clear`) → the line `Cannot clear in combat.`; nothing in PGF changes. Fail: the line
+  `Cannot apply in combat.`, a changed filter expression, or a Lua error.
+  Result:
 
 ## Diagnostics
 
@@ -931,3 +935,5 @@ Owed from the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BA
 Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, FB2-PGFE-01, LibKa0s v1.113.0, 2026-11-24): SKIN-58, new. No sim check: this addon runs no sim mode.
 
 Owed from the LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE, 2026-12-01): APPLY-28 and SKIN-59, new.
+
+Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, 2026-12-08): TEST-6 (PGE-41) and COMBAT-3 (PGE-44), new.

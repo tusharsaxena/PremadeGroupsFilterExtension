@@ -348,12 +348,29 @@ test("apply: Clear refuses a wrapped block with its close marker deleted, and lo
     assertEqual(m.pgf.panel.state.expression, d, "nothing written")
 end)
 
+test("apply: a Clear refused in combat says it cannot clear, not apply (PGE-44)", function()
+    local NS, _, m = T.enableAddon{}
+    m.inCombat = true
+    m.prints = {}
+    local ok, key = NS.Apply.Clear()
+    assertFalse(ok)
+    -- red under: precheck answering MSG_COMBAT for Clear as for Run
+    assertEqual(key, "MSG_COMBAT_CLEAR")
+    NS.addon:OnSlashCommand("clear")
+    assertTrue(printed(m, "Cannot clear in combat."))
+    assertFalse(printed(m, NS.L.MSG_COMBAT))
+    m.prints = {}
+    NS.addon:OnSlashCommand("apply")
+    assertTrue(printed(m, NS.L.MSG_COMBAT), "Apply keeps its own line")
+    m.inCombat = false
+end)
+
 test("apply: a Clear refusal and a Clear success each write one [Clear] line", function()
     local NS, m = debugReady()
     m.inCombat = true
-    assertEqual(select(2, NS.Apply.Clear()), "MSG_COMBAT")
+    assertEqual(select(2, NS.Apply.Clear()), "MSG_COMBAT_CLEAR")
     -- red under: drop the done() logging
-    assertEqual(logged(NS, "[Clear] refused: MSG_COMBAT"), 1)
+    assertEqual(logged(NS, "[Clear] refused: MSG_COMBAT_CLEAR"), 1)
     m.inCombat = false
     NS.DebugLog:Clear()
     assertTrue((NS.Apply.Clear()))
