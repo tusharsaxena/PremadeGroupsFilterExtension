@@ -9,7 +9,7 @@ local _, NS = ...
 local PGFE = NS.addon
 PGFE.Settings = PGFE.Settings or {}
 local Settings = PGFE.Settings
-local BRAND = "Ka0s Premade Groups Filter Extension"
+local BRAND = NS.BRAND
 local HostSchemaStub = {}
 local function copy(v)
     if type(v) ~= "table" then return v end

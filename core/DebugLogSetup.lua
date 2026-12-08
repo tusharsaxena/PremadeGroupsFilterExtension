@@ -8,7 +8,7 @@ local addonName, NS = ...
 
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 
-local BRAND = "Ka0s Premade Groups Filter Extension"
+local BRAND = NS.BRAND
 
 if not lib then
     -- Degrade, never error. The stub answers every member the addon calls; SetEnabled still flips

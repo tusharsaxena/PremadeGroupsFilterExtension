@@ -53,7 +53,7 @@ end
 local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     prefix           = "",
     page             = "general",
-    addonName        = "Ka0s Premade Groups Filter Extension",
+    addonName        = NS.BRAND,
     frameless        = true,
     omit             = { visibility = true },
     debugConsolePath = "state.debugConsole",

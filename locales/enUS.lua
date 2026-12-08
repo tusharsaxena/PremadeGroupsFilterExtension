@@ -6,6 +6,10 @@ local _, NS = ...
 -- game data is matched on stable ids and tokens (cmID, specID, classFile, role tokens), never on a
 -- localized display string.
 
+-- The brand, typed once (PGE-52): this is the TOC's first authored file, so every later file reads
+-- NS.BRAND at load. A proper name, never translated.
+NS.BRAND = "Ka0s Premade Groups Filter Extension"
+
 local L = setmetatable({}, {
     __index = function(_, k) return k end,
 })
@@ -24,8 +28,7 @@ L["all settings reset to defaults"] = "all settings reset to defaults"
 
 -- Slash command descriptions (NS.COMMANDS)
 L["List available commands"] = "List available commands"
-L["Open the Ka0s Premade Groups Filter Extension settings panel"] =
-    "Open the Ka0s Premade Groups Filter Extension settings panel"
+L["Open the %s settings panel"] = "Open the %s settings panel"
 L["Choose a skin: open the skin picker"] = "Choose a skin: open the skin picker"
 L["Test mode: show the filter panel on its own, without the Group Finder \226\128\148 `/pgfe test on|off`"] =
     "Test mode: show the filter panel on its own, without the Group Finder \226\128\148 `/pgfe test on|off`"
@@ -74,7 +77,7 @@ L.MSG_CLEARED      = "Removed this addon's block from the Advanced Filter Expres
 L.MSG_INACTIVE     = "The extension's filters are off; tick Use the extension's filters first."
 
 -- The attached panel (modules/Panel.lua; the key is a widget id, the value its text)
-L.PANEL_TITLE           = "Ka0s Premade Groups Filter Extension"
+L.PANEL_TITLE           = NS.BRAND
 L.PANEL_COLLAPSE_TIP    = "Collapse"
 L.PANEL_EXPAND_TIP      = "Expand"
 L.PANEL_SETTINGS_TIP    = "Open settings"

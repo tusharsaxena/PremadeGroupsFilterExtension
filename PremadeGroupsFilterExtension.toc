@@ -35,7 +35,7 @@ libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 libs\LibKa0s\LibKa0s.xml
 
 # Locales
-# LOAD-BEARING: publishes NS.L, which core\CoreSetup.lua and every later file read at load.
+# LOAD-BEARING: publishes NS.L and NS.BRAND (PGE-52), which core\CoreSetup.lua and every later file read at load.
 locales\enUS.lua
 
 # Core -- dependency-correct order (layout-§1)

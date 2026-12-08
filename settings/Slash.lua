@@ -45,7 +45,7 @@ local runConfig, runDebug, runReset, runResetAll, runEnabled, runApply, runClear
 local COMMANDS = {
     {"help",     L["List available commands"],
         function() Sl:PrintHelp() end},
-    {"config",   L["Open the Ka0s Premade Groups Filter Extension settings panel"],
+    {"config",   L["Open the %s settings panel"]:format(NS.BRAND),
         function() runConfig() end},
     -- The reserved skin verb (LibKa0s v1.82.0's O.SkinVerb, ruling D-16): the picker on demand.
     {"skin",     L["Choose a skin: open the skin picker"],
@@ -129,7 +129,7 @@ if not lib then
         end,
         HelpHeader   = function() return L["v%s slash commands"]:format(NS.Version()) end,
         DisabledLine = function()
-            return DISABLED_LINE_FORMAT:format("Ka0s Premade Groups Filter Extension", "/pgfe enable")
+            return DISABLED_LINE_FORMAT:format(NS.BRAND, "/pgfe enable")
         end,
         __disabledLineFormat = DISABLED_LINE_FORMAT,
         CliList         = unavailable,
@@ -156,7 +156,7 @@ else
         slashAliases = { "/premadegroupsfilterextension" },
         commands     = COMMANDS,                       -- passed IN, never owned by the library
         isEnabled    = function() return not disabledHeld() end,
-        brandName    = "Ka0s Premade Groups Filter Extension",
+        brandName    = NS.BRAND,
         liveVerbs    = liveVerbs,
         profiles     = function() return PGFE.db end,
         print        = function(line) NS.Print(line) end,

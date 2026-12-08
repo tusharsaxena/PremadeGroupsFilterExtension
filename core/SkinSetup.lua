@@ -92,7 +92,7 @@ local addonName, NS = ...
 
 local Skin = LibStub and LibStub("LibKa0s-Skin-1.0", true)
 
-local BRAND = "Ka0s Premade Groups Filter Extension"
+local BRAND = NS.BRAND
 local SOURCE_PATH, SKIN_PATH = "skin.source", "skin.skin"
 local PANEL_PATH, FONTS_PATH = "skin.ignorePanel", "skin.ignoreFonts"
 local FONT_PATH, TEXTURE_PATH = "skin.font", "skin.texture"

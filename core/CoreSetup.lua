@@ -8,7 +8,7 @@ local addonName, NS = ...
 -- The one cause clause every degraded seam appends its own "so <what> is unavailable" to, already
 -- localized (locales/enUS.lua loads first). Each seam wraps it in its own whole-sentence key.
 NS.LIBKA0S_MISSING = NS.L["The LibKa0s library is missing from this installation of %s (expected in libs/LibKa0s)"]
-    :format("Ka0s Premade Groups Filter Extension")
+    :format(NS.BRAND)
 
 NS.Util = NS.Util or {}
 

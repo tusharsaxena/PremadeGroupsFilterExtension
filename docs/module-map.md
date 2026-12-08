@@ -7,7 +7,7 @@ LibStub, CallbackHandler, LibSharedMedia, LibDataBroker, LibDBIcon, LibKa0s v1.1
 ## Load order and why
 
 Libraries load first (the `# Libraries` block, LibKa0s last after Ace3). Then `locales/enUS.lua`
-(publishes `NS.L`), the `core/` setup files, `core/PGFBridge.lua`, `defaults/`, `modules/`, and
+(publishes `NS.L` and `NS.BRAND`, the brand string typed once, PGE-52), the `core/` setup files, `core/PGFBridge.lua`, `defaults/`, `modules/`, and
 `settings/` last. Every addon file's TOC line is annotated: `# LOAD-BEARING:` names what the file
 needs at load, `# Conventional` says it reads its neighbors at call time only, and `# LAST` marks the
 Profiles page. The constraints that fix the order:
@@ -42,7 +42,7 @@ Profiles page. The constraints that fix the order:
 | File | Responsibility |
 |---|---|
 | `PremadeGroupsFilterExtension.toc` | Metadata and the load order |
-| `locales/enUS.lua` | `NS.L` with the key-is-English metatable fallback |
+| `locales/enUS.lua` | `NS.L` with the key-is-English metatable fallback; `NS.BRAND`, the only place the brand literal is typed (PGE-52) |
 | `core/CoreSetup.lua` | `LibKa0s-Core-1.0`: the `[PGFE]` printer, `SafeRegister*`, skin, close-button wrapper |
 | `core/SkinSetup.lua` | `LibKa0s-Skin-1.0`: the skin owner (the folder) registered at file load, `NS.Skin` (the facade, or a degraded one answering Ka0s Default), the `skin.*` read and write seams and apply functions, `NS.SkinColor` / `NS.SkinEscape`, EllesmereUI's status as the `eui` provider sees it, the owner-bound AceGUI painters, and the first-run skin picker |
 | `core/Constants.lua` | `NS.Constants.LAYERS`: the one layers table, every strata and level offset the addon sets, with the whole stack in its header comment (frame-layering-§5) |

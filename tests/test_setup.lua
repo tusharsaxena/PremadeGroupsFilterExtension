@@ -258,3 +258,29 @@ test("setup: the [Init] summary names the TOC version, not the in-code literal (
     assertTrue(line:find("PremadeGroupsFilterExtension v9.9.9,", 1, true) ~= nil, line)
     assertTrue(line:find("v1.0.0", 1, true) == nil, line)
 end)
+
+-- PGE-52: the brand string is typed once, as NS.BRAND in locales/enUS.lua (the TOC's first authored
+-- file), and every other shipped file reads it from there.
+local BRAND_LITERAL = "Ka0s Premade Groups Filter Extension"
+
+-- red under: type the brand literal again in any TOC-listed file (e.g. back into core/SkinSetup.lua)
+test("setup: the brand literal appears exactly once in the shipped Lua, as NS.BRAND", function()
+    local hits = {}
+    for _, rel in ipairs(T.loadAddon.tocFiles) do
+        if rel:sub(-4) == ".lua" and rel:sub(1, 5) ~= "libs/" then
+            local f = assert(io.open(T.root .. "/" .. rel, "rb"))
+            local text = f:read("*a"); f:close()
+            local from = 1
+            while true do
+                local s, e = text:find(BRAND_LITERAL, from, true)
+                if not s then break end
+                hits[#hits + 1] = rel
+                from = e + 1
+            end
+        end
+    end
+    assertEqual(table.concat(hits, ", "), "locales/enUS.lua")
+    local NS = T.newAddon()
+    assertEqual(NS.BRAND, BRAND_LITERAL)
+    assertEqual(NS.L.PANEL_TITLE, NS.BRAND)
+end)

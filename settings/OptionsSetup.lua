@@ -133,7 +133,7 @@ NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     end
 end
 local O = lib:New({
-    parentTitle = "Ka0s Premade Groups Filter Extension",
+    parentTitle = NS.BRAND,
     mainPanelName = "PremadeGroupsFilterExtensionParentPanel",
     addonName = addonName,
     print = function(line) NS.Print(line) end,
