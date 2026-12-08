@@ -24,7 +24,7 @@
 1. Emit it in `Expression.BuildClauses` (`modules/Expression.lua`) at its place in the fixed clause
    order, using only variables PGF's env already has or ones `modules/EnvInject.lua` injects.
 2. A new injected variable is named `pgfe_<name>`, set in `EnvInject.Apply` from cached state (no API
-   call per result), and listed in `docs/ARCHITECTURE.md` -> Injected variables.
+   call per result), and listed in `docs/pgf-seams.md` -> Injected variables.
 3. Pin it in `tests/test_expression.lua` (and `tests/test_envinject.lua` for a new variable).
 
 ## Update the realm map

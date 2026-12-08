@@ -37,7 +37,7 @@ return is `ok, msgKey, ...` and `Apply.Report` prints `NS.L[msgKey]:format(...)`
    `MSG_DAMAGED`; user text with a `--` comment after other text on a line → `MSG_INLINE_COMMENT`
    (PGF joins the kept lines with spaces, so the comment would swallow the wrapper's closing `)`;
    `Expression.HasInlineComment`); over 2000 characters → `MSG_TOOLONG`. Block format:
-   [`ARCHITECTURE.md` → Expression block format](ARCHITECTURE.md#expression-block-format).
+   [`expression-block.md`](expression-block.md).
 7. **Writes.** `Bridge.SetDungeons(Targeting.ToSet(targets))` ticks row `i` when its `cmId` is a
    target and clears it otherwise (positional keys `dungeon1..8`, mapped by scanning the rows, never
    hard-coded). `Bridge.SetExpression(text)`. Both land in `activeState.dungeon`.

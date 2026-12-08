@@ -34,9 +34,11 @@ When in doubt, treat standard conformance as a hard requirement and ask.
 Start here, then read the docs:
 
 - **`docs/ARCHITECTURE.md`** — module map, settings schema, slash surface, event wiring, taint
-  notes, the PGF seams, known limitations, documented deviations. What this addon actually is.
-  It also records the exact stand-down accessor and the test factory names later work must use.
-- **`docs/testing.md`** — how to verify: the headless harness, lint, and the green commit gate.
+  notes, known limitations, documented deviations, and a one-line link to each topic doc it spilled
+  (`pgf-seams.md`, `ellesmereui-seams.md`, `panel-chrome.md`, `expression-block.md`). What this addon
+  actually is.
+- **`docs/testing.md`** — how to verify: the headless harness, lint, and the green commit gate. It
+  also records the exact stand-down accessor and the test factory names later work must use.
 - Topic detail in `docs/` as needed (`scope.md`, `module-map.md`, `schema.md`, `settings-panel.md`,
   `data-flow.md`, `common-tasks.md`, `smoke-tests.md`, …), registered in `docs/ARCHITECTURE.md` ->
   `## Documentation map`.

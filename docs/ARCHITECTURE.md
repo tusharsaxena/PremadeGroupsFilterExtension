@@ -27,7 +27,7 @@ it skinned. Optionally (`## OptionalDeps: EllesmereUI`), EllesmereUI is the skin
 the library's `eui` provider paints the panel in the user's EllesmereUI theme, the way
 `PremadeGroupsFilter_EllesmereUI` paints PGF's own dialog, once EllesmereUI (with its Blizzard Skin
 child), its third-party skinning and this addon's Third-Party Addons entry are on: see
-[EllesmereUI seams](#ellesmereui-seams). The addon's own EllesmereUI bridge
+[`ellesmereui-seams.md`](ellesmereui-seams.md). The addon's own EllesmereUI bridge
 ([`superpowers/plans/2026-10-09-eui-skin.md`](superpowers/plans/2026-10-09-eui-skin.md)) was
 retired by the skinning rollout (2026-10-29).
 
@@ -47,23 +47,7 @@ Group Finder) is the in-game list in [`smoke-tests.md`](smoke-tests.md).
 
 ## Contracts later tasks build on
 
-Recorded here because the plan names them provisionally.
-
-| What | Exact name | Notes |
-|---|---|---|
-| Stand-down accessor | **`NS.IsStoodDown()`** | Published by `core/LifecycleSetup.lua`; true while a hold is taken; production takes one, `disabled` (no perf harness is wired, so nothing takes the library's `perf` hold). The plan's provisional `NS.Lifecycle:IsStoodDown()` does not exist: use `NS.IsStoodDown()` (or `NS.Lifecycle:IsDown()`). Every hook body returns at once when it answers true. |
-| Disabling in a test | `NS.addon:OnSlashCommand("disable")`, or `NS.addon.Settings.Helpers.Set("enabled", false)` | Both go through the write seam to the latch. **`NS.addon:Disable()` is not the stand-down** (that is AceAddon's, and the kit fake does not model it). |
-| Test factories | **`T.newAddon(opts)`**, **`T.bootAddon(opts)`**, **`T.enableAddon(opts)`** on `local T = _G.PGFE_TEST` | Each returns `(NS, env, mock)`, env and mock the same table. `newAddon`: files loaded. `bootAddon`: + `OnInitialize` (db, migrations). `enableAddon`: + `OnEnable` (events, settings category, launcher, latch). |
-| Factory `opts` | `currentRegion`, `realmName`, `mapTable`, `specID`, `role`, `classFile`, `inCombat` seed the mock; `skip` (file list), `mock` (fn), `addonName`, `afterFile` (fn, run after each addon file) | See `tests/loader.lua`. |
-| Mock fields | `currentRegion`, `realmName`, `mapTable`, `mapUIInfo`, `seasonBest`, `specID`, `role`, `classFile`, `inCombat`, `fireEvent(name, ...)`, `pgf`, `hooks`, `prints`, `popupsShown`, `reloads`, `installEUI(spec)` / `eui` | `tests/wow_mock.lua`; `hooksecurefunc` is a real post-hook. Assigning a mock key sets that global (`m.PremadeRegions = {...}`). |
-| PGF fake | `tests/pgf_fake.lua` (the plan's Task 6 fake, verbatim) | Installed by the mock builder before any addon file loads; handle at `mock.pgf`. |
-| EllesmereUI fake | `m.installEUI{ child, pgfSkin, masterOff, entries }` from a factory's `mock` option | Opt-in (absent by default). Installs `EllesmereUI.RegisterSkin`, `EllesmereUIDB`, `C_AddOns`; `m.eui.dispatch(name)` is the login dispatch, `m.eui.dispatchAll()` the live one; the facade records every primitive call (`m.eui.calls`, `callsFor`, `count`). |
-| Slash registry | `NS.COMMANDS` (positional triples) and `NS.SlashCommands` (the dispatcher) | `apply` and `clear` sit in `settings/Slash.lua`'s table and delegate to `NS.Apply`. |
-| Feature events | append `{ "EVENT", "MethodName" }` to `NS.FEATURE_EVENTS` at file load | `core/PGFE.lua` registers the list on enable and stand-up and unregisters it on stand-down. Teardown/rebuild steps go in `NS.STAND_DOWN` / `NS.STAND_UP`. |
-| Spec readers | `NS.Compat.GetSpecialization()`, `NS.Compat.GetSpecializationInfo(i)` | `core/Compat.lua`, through `LibKa0s-Compat-1.0`; use these rather than the bare globals. |
-| Identity readers | `NS.Compat.RegionalNames()`, `NS.Compat.UnitCharacterName(unit)`, `NS.Compat.CharacterKey()`, `NS.Compat.RealmKey()` | `core/Compat.lua`, through `LibKa0s-Compat-1.0` (minor 4); no caller yet, and any character- or realm-keyed read uses these. |
-| Defaults | `NS.C.PROFILE`, `NS.C.CHAR_DEFAULTS`, `NS.C.GLOBAL_DEFAULTS` | `defaults/Profile.lua`; db at `NS.addon.db` (== `NS.db`). |
-| Perf | No Perf instance | performance-§12 exemption; the re-arm trigger is in `## Documented deviations`. |
+The exact names later work must use (the stand-down accessor `NS.IsStoodDown()`, the test factories, mock fields, the slash registry, `NS.FEATURE_EVENTS` and `NS.STAND_DOWN` / `NS.STAND_UP`) are in [`testing.md` → Contracts later tasks build on](testing.md#contracts-later-tasks-build-on).
 
 ## Module Map
 
@@ -88,8 +72,8 @@ The feature modules, one purpose each:
 
 | Unit | File | Purpose |
 |---|---|---|
-| PGF bridge | `core/PGFBridge.lua` | The only file that touches PGF internals (see [PGF seams](#pgf-seams)) |
-| Skin seam | `core/SkinSetup.lua` | The LibKa0s-Skin-1.0 owner (the folder), `NS.DEFAULT_SKIN` (`Skin:DefaultSkin()` read once at file load, skinning-§2: the skin `skin.skin` defaults to and the read before AceDB answers, Ka0s Default on Retail and without the library; `defaults/Profile.lua` names it, never the literal), the `skin.*` write seam, the first-run skin picker, and EllesmereUI as the library's `eui` provider reports it (see [EllesmereUI seams](#ellesmereui-seams)). The picker's `spec.preview` is the test mode (mode `test`, R7-PG): `enter` and `exit` write `state.testMode` through the schema seam, `isActive` is `NS.Panel.IsTestMode`, `isShown` is `NS.Panel.IsShown` (on screen, or shown by PGF's dialog). So `/pgfe skin` with the panel hidden turns test mode on, the eye toggles it, and every close puts it back; with PGF's dialog open nothing changes. No `onPreview`. Until R7-PG this was the standard's documented no-preview addon (R6-PV) |
+| PGF bridge | `core/PGFBridge.lua` | The only file that touches PGF internals (see [`pgf-seams.md`](pgf-seams.md)) |
+| Skin seam | `core/SkinSetup.lua` | The LibKa0s-Skin-1.0 owner (the folder), `NS.DEFAULT_SKIN` (`Skin:DefaultSkin()` read once at file load, skinning-§2: the skin `skin.skin` defaults to and the read before AceDB answers, Ka0s Default on Retail and without the library; `defaults/Profile.lua` names it, never the literal), the `skin.*` write seam, the first-run skin picker, and EllesmereUI as the library's `eui` provider reports it (see [`ellesmereui-seams.md`](ellesmereui-seams.md)). The picker's `spec.preview` is the test mode (mode `test`, R7-PG): `enter` and `exit` write `state.testMode` through the schema seam, `isActive` is `NS.Panel.IsTestMode`, `isShown` is `NS.Panel.IsShown` (on screen, or shown by PGF's dialog). So `/pgfe skin` with the panel hidden turns test mode on, the eye toggles it, and every close puts it back; with PGF's dialog open nothing changes. No `onPreview`. Until R7-PG this was the standard's documented no-preview addon (R6-PV) |
 | Realm data | `defaults/Realms.lua` | `NS.RealmLists`: realm display names per portal and region bucket ([`realm-map-maintenance.md`](realm-map-maintenance.md)) |
 | Regions | `modules/Regions.lua` | Portal detection, realm normalization, leader name → region key |
 | Season | `modules/Season.lua` | Current-season dungeons: cmID, name, short keyword, best timed level |
@@ -231,7 +215,7 @@ is kept, and cancels its timer, so nothing wakes after the stand-down (PGE-31; i
 
 EllesmereUI's skin callback is not this addon's: LibKa0s-Skin-1.0 registers the owner with
 `EllesmereUI.RegisterSkin` when `core/SkinSetup.lua` calls `RegisterOwner` at file load, and takes
-the facade when EllesmereUI calls back (see [EllesmereUI seams](#ellesmereui-seams)).
+the facade when EllesmereUI calls back (see [`ellesmereui-seams.md`](ellesmereui-seams.md)).
 
 Besides events, four `hooksecurefunc` hooks run (see [Taint Notes](#taint-notes)): the env post-hook;
 the dialog hook (`SwitchToPanel`, plus `OnShow`/`OnHide` script hooks), which calls
@@ -279,220 +263,31 @@ hook went in is kept on the module that installed it (`EnvInject.hooked`, `Panel
 
 ## PGF seams
 
-Every touch of PGF internals is in `core/PGFBridge.lua`, nil-guarded, and read at call time.
-Citations are `<file>:<line>` in PGF **7.6.2**. `Bridge.Check()` tests the ten seams marked *checked*
-in order and names the first missing one; the panel and Apply then show "PGF version not supported".
-
-| Seam | PGF source | Used for | Checked |
-|---|---|---|---|
-| `PremadeGroupsFilter.Debug` (PGF's private namespace) | `Init.lua:27` | Every seam on the namespace | yes |
-| `PGF.PutPremadeRegionInfo(env, leaderName)` | `Plugins/PremadeRegions.lua:24`, called per result at `Main.lua:363-364` | The env post-hook | yes |
-| `C.SPECIALIZATIONS` (`Bridge.Specializations()`) | `Modules/Specializations.lua:25` | The player's spec keyword for `pgfe_samespec` (`modules/EnvInject.lua`) | yes |
-| `C.MAP_ID_TO_KEYWORDS` (`Bridge.MapKeywords(mapID)`) | `Modules/ActivityKeywords.lua:59` | The dungeon short names | no (falls back to the name's initials) |
-| `PremadeGroupsFilterDialog` | `UI/Dialog.lua:33`; `panels`, `activeId`, `activeState`, `activePanel` at `UI/Dialog.lua:39-42` | Visibility, category test, state table | yes |
-| `Dialog.panels` | `UI/Dialog.lua:39` | Category test (`panels[activeId]`) | yes |
-| `PremadeGroupsFilterDungeonPanel` | `UI/DungeonPanel.lua:105`; category `c2f4` at `:451`; `name = "dungeon"` at `:109` | Category test, rows, edit box | yes |
-| `Dialog.RefreshButton` | `UI/Dialog.lua:77-78` → `LFGListSearchPanel_DoSearch` (`:147-154`) | The search, inside a hardware event | yes |
-| `DungeonPanel:TriggerFilterExpressionChange()` | `UI/DungeonPanel.lua:314` (it runs `UpdateAdvancedFilters`, `:320`, `:408`) | Re-filter and sync the game's advanced filter | yes |
-| `DungeonPanel.Dungeons` | `UI/DungeonPanel.xml:81` (`parentKey="Dungeons"`) | The dungeon row table | yes |
-| Dungeon rows `panel.Dungeons["Dungeon"..i].cmId`, state key `"dungeon"..i` | `UI/DungeonPanel.lua:59` (8 rows), `:168`, `:210-211`, `:252` | cmID → positional checkbox | no (rows without a `cmId` are skipped) |
-| `activeState.dungeon` (`PremadeGroupsFilterState[activeId]`) | `UI/Dialog.lua:183`, `:196`, `:216-224` | Where checkboxes and `expression` are written | no |
-| `panel:Init(state)` | `UI/DungeonPanel.lua:217-255` | Push written state into the live panel | no (called only when the dungeon panel is the active one) |
-| `panel.Advanced.Expression.EditBox` | `UI/Common.lua:144-156` (commit on `OnEditFocusLost`, `:153-156`) | Clear focus before reading, so typed text is committed | yes |
-| `Dialog:SwitchToPanel` | `UI/Dialog.lua:116-128`, `:178-199` | Hooked: category switch, minimize, maximize | no (hook skipped if absent) |
-
-When the dialog is minimized the dungeon panel is not the active panel (`SwitchToPanel` makes
-`panels.mini` active, `UI/Dialog.lua:178-182`) and PGF filters with the mini panel's expression
-(`UI/Dialog.lua:244-247`). `Bridge.IsDungeonPanelActive()` answers this; Apply and Clear refuse with
-`MSG_MINIMIZED` and the attached panel is hidden. `Bridge.Commit` still skips `Init` /
-`TriggerFilterExpressionChange` when the panel is not active, as a second guard.
+Every touch of PGF internals is in `core/PGFBridge.lua`, nil-guarded and read at call time; the seam table (PGF 7.6.2 citations, the ten `Bridge.Check` seams) and the minimized-dialog guard are in [`pgf-seams.md`](pgf-seams.md).
 
 ## EllesmereUI seams
 
-Since the skinning rollout (PG-06, owner ruling O4, 2026-10-29) the addon has no EllesmereUI code of
-its own: `core/EUIBridge.lua` and `modules/EUISkin.lua` are retired. EllesmereUI is one **source** of
-LibKa0s-Skin-1.0 (`skin.source = "eui"`, skinning-§5), and everything the old bridge did is the
-library's:
-
-- **Registration.** `Skin:RegisterOwner` (`core/SkinSetup.lua`, at file load) registers the folder
-  name with `EllesmereUI.RegisterSkin`, so the player's existing entry in EllesmereUI's Third-Party
-  Addons list carries over. `## OptionalDeps: EllesmereUI` stays.
-- **The gate.** `Skin:GetEUIStatus(owner)` answers the four conditions (`eui`, `master`, `own`,
-  `facade`), which the Skin tab draws with their fixes; `NS.SkinEUIStatus()` publishes it. The
-  library's `SkinEUI.lua` is the one file that reads EllesmereUI's saved variables
-  (library-stack-§6); this addon never does (anti-pattern #107, pinned by
-  `tests/test_skin_eui.lua`).
-- **The paint.** Once EllesmereUI paints the owner (`NS.SkinEUIPainted()`), the panel's recorded
-  primitives go to EllesmereUI's facade. The panel keeps the host geometry: 24px check buttons, flush
-  under the dialog, and a collapsed height of EllesmereUI's 25px shell bar, with the title and the
-  title-bar marks centered on that bar. The bar's geometry is the library's: `S.Band(f)` lays the band
-  frame flush and 25px high under that source, `modules/Panel.lua`'s `bandRect` reads it back, and
-  `S.Header` anchors the title and the marks to it at y 0 (R5-PG1, LibKa0s v1.85.0 round 5). The marks
-  are `W.HeaderButtons`' bare buttons (*The title-bar marks*, below), so nothing of them reaches
-  EllesmereUI's facade as a `Button` or a `PageButton` (its `PageButton` takes `"<"` or `">"` only and
-  drew `"up"` / `"down"` as the words). Before EllesmereUI paints, the `eui` source draws the stored skin (the
-  library's live fallback), Ka0s Default unless the player chose another. The diagnostics' skin
-  section names the key the library draws the owner by from its public `Skin:DrawsKey(owner)`
-  (LibKa0s v1.81.0), never the internal `__DrawsKey`. Leaving `eui` after a paint asks for a reload
-  (the library's popup from the Skin tab; one chat line from a profile event).
-- **The migration.** Schema step 2 (`core/Database.lua`) carried `profile.euiSkin` to
-  `skin.source = "eui"` on every profile, where EllesmereUI is present and the old switch was not an
-  explicit `false` (DECISIONS D3).
-- **Premade Groups Filter's own EllesmereUI skin** is no longer a gate condition (the library's gate
-  has exactly four). While EllesmereUI is loaded, the Filters tab says whether
-  `PremadeGroupsFilter_EllesmereUI` is loaded, installed but disabled, or missing (with its
-  CurseForge link), from `C_AddOns` only (`settings/Panel.lua`, DECISIONS D2).
-
-The old bridge's own decorations (the accent ring on checked boxes, the pixel-snapped mark and its
-scale re-layout, the minus and plus glyphs on the arrows, the 12pt box font) are gone: under `eui`
-the controls are EllesmereUI's own (DECISIONS D4).
+The addon has no EllesmereUI code of its own: EllesmereUI is one source of LibKa0s-Skin-1.0, and its registration, gate, paint and migration are in [`ellesmereui-seams.md`](ellesmereui-seams.md).
 
 ## The title-bar marks
 
-The panel is the one window this addon draws itself: its own frame (`PremadeGroupsFilterExtensionPanel`,
-`PortraitFrameTemplateMinimizable`), docked under PGF's dialog or alone in the test mode, with its own
-skinned title band. Its marks are built with `LibKa0s-Widgets-1.0`'s `W.HeaderButtons` (LibKa0s#86,
-standalone-windows *Title-bar controls*, v2.113.0, adopted as AD-86-PGFE of Ka0sAddonsCommonTasks
-`docs/2026-11-17-LIBKA0S_V1_105_ADOPTION/`), through the seam `NS.HeaderButtons` (`core/WidgetsSetup.lua`),
-which names this addon's folder as the owner. Left to right, extras · settings · close:
-
-- **The collapse toggle**, the panel's one extra: the `chevron-up` icon and *Collapse* while expanded,
-  `chevron-down` and *Expand* while collapsed, written from the stored `profile.panelCollapsed` on every
-  layout (`syncCollapseMark`, on a change only). The chevron is swapped through the mark's own `SetArt`
-  (WidgetsHeader minor 3, LibKa0s v1.124.0, RV124A-PGFE), so the library's `GetArt` names the art drawn;
-  an older mark without `SetArt` takes `SetTexture`, and the degraded toggle its glyph label. A click, like a click on the rest of the title band
-  (`headerClick`), toggles the stored state; neither does anything while stood down, and the toggle's
-  tooltip says nothing then. It replaced PGF's `MaximizeMinimizeButtonFrameTemplate` pair, whose two
-  buttons on the skin's `Button` box (the skin fonts and feedback run's PG-02, ruling D-20) the strip's
-  one size, pitch and paint path retire.
-- **The settings mark** opens this addon's settings through the opener `core/LauncherSetup.lua`
-  registered under the same name (`settings` nil). PGF's dialog is FULLSCREEN and would cover the HIGH
-  settings window, so it is hidden first (`hideOnSettings`), and the docked panel, its child, with it.
-  Alone in the test mode the panel is HIGH, and the settings window, toplevel, opens over it.
-- **No close** (`close = false`): the template's close is hidden, because it would hide the panel under
-  a dialog that stays open.
-
-The marks are 18px with 12px art, settings 6px in from the band's right end and the toggle 6px past it
-(`NS.HEADER`, the library's `W.HEADER`); `place = false`, so `S.Header` places them on the band from the
-offsets the strip recorded (`placeHeader` does it on Ka0s Default's band without the library), and the
-click band stops at the marks' reach. Each mark's art rests in `icon.tint` and takes `text.link` under the
-pointer through the owner's `Mark` (SR-PGFE, smoke round 1 of the LibKa0s #75+ run), and shows a
-one-line tooltip above it in the owner's `gtip.title`. Without the library the strip is the toggle alone,
-wearing `-` or `+`, its tooltip above it by a relative point, and no settings mark (the settings panel is
-the library's too). The addon builds no `DragHandle`, so the drag strip's settings mark has nothing to
-turn on.
+The panel's collapse toggle and settings mark, on `W.HeaderButtons` with no close, and their geometry: [`panel-chrome.md` → The title-bar marks](panel-chrome.md#the-title-bar-marks).
 
 ## Tooltip placement
 
-Every tooltip this addon places itself follows standalone-windows *Tooltip placement* through
-`LibKa0s-Tooltip-1.0` (LibKa0s#92, adopted as AD-92-PGFE of Ka0sAddonsCommonTasks
-`docs/2026-11-17-LIBKA0S_V1_105_ADOPTION/`). No tooltip here is anchored at the cursor or offset from a
-corner of its control, and the addon's own Lua carries no `ANCHOR_*` owner but `ANCHOR_NONE` (pinned by
-`tests/test_tooltips.lua`). Each element is classified once:
-
-| Element | Class | Placement |
-|---|---|---|
-| Every option on the panel: a checkbox and its label, the three number boxes, the four dropdown buttons, Save, Save as..., Delete, Apply, Clear, the copy box and its label (`modules/Panel.lua`'s `tooltip`) | body (the panel's content is its controls; the chrome row names only the title band) | `PlaceOr(GameTooltip, control, "body", Panel.frame)` (Tooltip minor 2, LibKa0s v1.124.0, RV124A-PGFE): the library's whole body chain, `PlaceBeside` (beside the panel, right when it fits and otherwise left, top level with the control, `TIP_GAP` out), else `PlaceAttached` (above the control, flipping below at the screen top), else attached above by a relative point, remembered for `Replace`. The window group is the panel alone, docked or alone in the test mode: PGF's dialog above it is PGF's, not this addon's. Owned at `ANCHOR_NONE`, filled, shown, then placed. Leaving the control hides it through `HideFor(GameTooltip, control)`, so a tooltip another frame has taken since is left alone. The library absent: centered above the control by a relative point (`BOTTOM` on its `TOP`, 2px), never the cursor, and a plain `Hide` on leave |
-| An entry of a panel dropdown's menu (the library's `W.Dropdown`, `rowTooltip`) | body, with the menu frame as its window (body rule 6) | The renderer owns the tooltip by the row at `ANCHOR_NONE` and fills it; the library's `__rowTip` places it beside the menu, once the renderer showed it owned by the row. `tests/test_tooltips.lua` drives that path end to end on the kit's fake screen, right of the menu and, with no room, left |
-| The title band's marks, the collapse toggle and the settings mark (`W.HeaderButtons`) | chrome | The library's `PlaceAttached`, centered above the mark (*The title-bar marks*, above). Degraded (the library absent), the collapse toggle's tooltip is centered above it by a relative point (`core/WidgetsSetup.lua`'s `fallbackTip`), the chrome rule's shape |
-| The minimap button | launcher (launcher-§7) | The library's `PlaceLauncher` (Launcher minor 11), with no addon code |
-
-**Left as they are, out of the rule's scope** (standalone-windows, *What it does not bind*):
-
-- **The degraded dropdowns** (the library absent): the client's `WowStyle1DropdownTemplate` buttons and
-  the menu entries `Blizzard_Menu` draws. Their tooltips are placed by the client's menu code through
-  `SetTooltip` (`modules/Panel.lua`'s `menuTooltip` only fills them): a menu the client's menu system
-  draws.
-- **The settings pages** (`settings/`, `LibKa0s-Options-1.0` widgets on Blizzard's Settings canvas):
-  options-ui governs them.
-- **The launcher's right-click menu** (`MenuUtil.CreateContextMenu`, launcher-§2) and a LibDataBroker
-  display's bar: the client's menu and the display place those.
-- **PGF's dialog and Blizzard's Group Finder frames**, the listings' leader and group tooltips among
-  them: the client and PGF place them, and this addon writes no line onto them.
+Every tooltip the addon places goes through `LibKa0s-Tooltip-1.0`, classified body, chrome or launcher, never at the cursor: [`panel-chrome.md` → Tooltip placement](panel-chrome.md#tooltip-placement).
 
 ## Frame layering
 
-The strata and levels the addon chooses are named once, in `NS.Constants.LAYERS`
-(`core/Constants.lua`), whose header comment is the whole stack; every `SetFrameStrata` and
-`SetFrameLevel` reads it (frame-layering-§5, pinned by the `layers:` cases). The addon's tiers, lowest
-first:
-
-- **Library- and Blizzard-owned:** minimap button (LibDBIcon, MEDIUM), the Settings canvas pages
-  (HIGH), StaticPopups (DIALOG), the debug console (DIALOG, toplevel) and its copy window, dropdown
-  menus (FULLSCREEN_DIALOG), tooltips (TOOLTIP).
-- **The attached panel, a host-matched surface:** PGF's dialog strata, read from the dialog
-  (FULLSCREEN today), at the dialog's level + `LEVEL.ABOVE_HOST` = L. Inside it: body, the title-bar
-  marks and header click at L+1, widgets at L+2. Alone, in the session-only test mode (R7-PG), it is
-  UIParent's child at `STRATA.ALONE` (HIGH), under the skin picker (DIALOG) that previews on it;
-  docked again it reads the host's strata and level back. Alone it is otherwise the docked panel
-  (R7-PG2): the plain title, the same header and paint, at the docked width (the one it last showed
-  docked at, else `Bridge.DockedWidth`, the dungeon panel's `GetDesiredDialogWidth`, 420) and the
-  dialog's effective scale over UIParent's. Never the hidden dialog's own width: PGF's template
-  `Size x=300` (`UI/Dialog.xml:7`) until the dialog shows the dungeon panel, at which the rows built
-  for 420 overlapped (smoke round 7, images 71 to 74).
-- **PGFE popups while the panel is visible:** every PGFE `StaticPopup_Show` goes through
-  `NS.ShowPopup` (`core/Popup.lua`), which lifts the shared popup frame to `STRATA.POPUP` while the
-  panel is visible, and each PGFE popup spec's `OnHide` (`NS.RestorePopupStrata`) puts back the strata
-  it found.
-
-The panel drawing over the Settings panel and the debug console is a ratified row in
-[Documented deviations](#documented-deviations).
+Strata and levels come from `NS.Constants.LAYERS`; the panel takes PGF's dialog strata (a ratified row in [Documented deviations](#documented-deviations)): [`panel-chrome.md` → Frame layering](panel-chrome.md#frame-layering).
 
 ## Injected variables
 
-The env post-hook (`modules/EnvInject.lua`, installed at file load through
-`Bridge.InstallEnvHook`) runs after PGF has counted the members into `env` (`Main.lua:316`;
-`Modules/MemberInfo.lua:45-77`).
-
-| Variable | Value | When |
-|---|---|---|
-| `pgfe_on` | `true` — the managed block's guard (`not pgfe_on or ( … )`); `false` while *Use the extension's filters* (`filtersActive`) is off | Always (while not stood down) |
-| `pgfe_samespec` | `env[<player spec keyword>]` or 0 — members with the player's spec | Always (while not stood down) |
-| `pgfe_sameclassrole` | `env[<role prefix>_<class>s]` or 0 — members of the player's class in the player's role | Always (while not stood down) |
-| `region` | The leader's region key, or nil | Only when `PremadeRegions` is not loaded |
-| `oce la chi mex bzl eng ger fra ita spa por rus` | `false`, then `true` for the leader's region | Only when `PremadeRegions` is not loaded |
-
-The keywords follow PGF's own formulas (`Modules/Specializations.lua:94`, `:97`):
-`spec:lower().."_"..class:lower().."s"` (`beastmastery_hunters`) and
-`ROLE_PREFIX[role].."_"..classFile:lower().."s"` (`dps_hunters`, prefixes from `Init.lua:134-138`).
-Both are cached on enable, on the two spec events and on stand-up, so the per-result hook makes no
-API call. With PremadeRegions loaded, PGF's own plugin fills the region variables
-(`Plugins/PremadeRegions.lua:24-46`) and the hook leaves them alone.
+The env post-hook injects `pgfe_on`, `pgfe_samespec`, `pgfe_sameclassrole` and, without PremadeRegions, the region variables: [`pgf-seams.md` → Injected variables](pgf-seams.md#injected-variables).
 
 ## Expression block format
 
-`modules/Expression.lua` owns one marked block in the dungeon state's `expression`. Clauses, each
-only when its option is on, in this order: regions `( oce or chi )`, playstyles
-`( relaxed or carry )`, `pgfe_samespec == 0`, `pgfe_sameclassrole == 0`,
-`( mpmapintime and mpmapmaxkey >= N )`, `age <= M`.
-
-With user text `U` that has real (non-comment) content:
-
-```
--- [pgfe] begin: managed by Ka0s PGF Extension (Apply rewrites, Clear removes)
-( not pgfe_on or ( <clauses joined by " and "> ) ) and (
--- [pgfe] end
-U
--- [pgfe] close
-)
-```
-
-With `U` empty or comment-only (wrapping it would hand PGF `( … ) and ( )`, a parse error), the
-block is just the begin marker, `( not pgfe_on or ( <clauses> ) )` and the end marker, followed by `U` unchanged.
-PGF's normalization drops `--` lines and joins the rest, so the result is `( clauses ) and ( U )`
-and an `or` in `U` cannot change precedence. The `not pgfe_on or` guard makes the block neutral
-whenever the env hook did not run: the block lives in PGF's state, which outlives this addon's
-runtime (a stand-down, an AddOns-list disable, an uninstall), and without the guard `pgfe_samespec
-== 0` would compare nil and hide every group. Strip removes `begin..end`, and a `close` marker with
-the `)` line after it. Three shapes are **damage**: a begin without an end, a close not followed by
-`)`, and a wrapped block (its body ends `and (`) with no close + `)` pair after it. Apply and Clear
-refuse and leave the text alone. Deleting both the close marker and its `)` is refused the same way,
-on purpose: the text may well be recoverable, but Strip never guesses. Everything outside the block
-is kept line for line, blank edge lines included. No clauses means no block. Over 2000 characters
-(PGF's edit-box limit) refuses. User text with a `--` after other text on a line (outside a quoted
-string) refuses Apply with `MSG_INLINE_COMMENT`: PGF keeps that line and joins it with the next, so
-the comment would swallow the close `)` and the joined expression would not compile. Clear still
-works, since it wraps nothing.
+`modules/Expression.lua` owns one marked, guarded block in PGF's dungeon expression; its shape, the damage cases and the refusals are in [`expression-block.md`](expression-block.md).
 
 ## Known Limitations
 
@@ -577,6 +372,10 @@ and `docs/investigations/`.
 | Doc | Covers |
 |---|---|
 | `realm-map-maintenance.md` | What the realm → region map holds, when and how to check it against PremadeRegions and warcraft.wiki.gg, and the source reconciliation log |
+| `pgf-seams.md` | Every PGF internal `core/PGFBridge.lua` touches (PGF 7.6.2 citations, the `Bridge.Check` seams), the minimized-dialog guard, and the variables the env post-hook injects |
+| `ellesmereui-seams.md` | EllesmereUI as a LibKa0s-Skin-1.0 source: registration, the four-condition gate, the paint, the migration, PGF's own EllesmereUI skin |
+| `panel-chrome.md` | The attached panel's title-bar marks, its tooltip placement table, and its frame layering tiers |
+| `expression-block.md` | The managed `[pgfe]` block in PGF's Advanced Filter Expression: clause order, the wrapped and bare shapes, damage, refusals |
 
 ## Documented deviations
 
