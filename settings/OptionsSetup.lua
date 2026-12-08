@@ -88,7 +88,7 @@ if not lib then
     H.RefreshAllPanels     = function() end
     H.RefreshPanel         = function() end
     H.RefreshScalars       = function() end
-    H.RestoreAllDefaults   = H.RestoreAllDefaults or function() end
+    H.RestoreAllDefaults   = Settings.RestoreAllFallback
     H.LSMValues            = function() return function() return {} end end
     -- LibKa0s v1.123.0 (OptionsIconChooser 1): the icon chooser row and its lease; without the
     -- library there is no row, no lease, and nothing to stand down.
@@ -133,12 +133,15 @@ local O = lib:New({
     -- defaults/Profile.lua stores and what `/pgfe set` parses a color into.
     bulkBegin = NS.SchemaRuntime.BulkBegin,
     bulkEnd   = NS.SchemaRuntime.BulkEnd,
-    resetProfile = function() PGFE.db:ResetProfile() end,
+    -- Counted, so OnProfileReset logs the rows the reset moved (settings/Schema.lua).
+    resetProfile = function() Settings.ResetProfileCounted() end,
     profilesPage = true,
     skipRestoreAll = Settings.VetoedFromResetAll,
 })
+-- A host helper fills only a name the library instance does not define, so no library member is
+-- ever shadowed (anti-pattern #47; PGE-41 found O.RestoreAllDefaults replaced this way).
 for k, v in pairs(host) do
-    O[k] = v
+    if O[k] == nil then O[k] = v end
 end
 Settings.Helpers = O
 function O.RefreshAll() O.RefreshScalars() end

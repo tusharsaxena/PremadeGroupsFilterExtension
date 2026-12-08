@@ -25,7 +25,7 @@ env hook (`EnvInject.Apply`) and the Blizzard row painters write nothing.
 | `Env` | `modules/EnvInject.lua` `RefreshPlayer` | `spec=<keyword> classRole=<keyword>`, on a change only (`DebugChanged` key `env.spec`); `env hook not installed: <reason>` at load |
 | `Init` | `core/PGFE.lua` `OnEnable` | `PGF seams ok\|missing <seam>; PremadeRegions loaded\|absent; hooks env= dialog= searchRow= applicantRow=` (`DebugAtEnable`: held until logging is turned on), beside the library's session summary |
 | `Profile` | `core/PGFE.lua` `OnProfileChanged` | `switched to '<name>'` |
-| `Set` | `core/PGFE.lua` `OnProfileCopied` / `OnProfileReset`; `settings/Schema.lua` `RestoreAllDefaults` | `copied profile '<src>' → '<dst>'`; `reset profile '<name>' to defaults (<n> rows)` (without the count when none was taken); `reset profile '<name>' to defaults (stopped by an error)` |
+| `Set` | `core/PGFE.lua` `OnProfileCopied` / `OnProfileReset`; `settings/Schema.lua` `Settings.ResetProfileCounted` | `copied profile '<src>' → '<dst>'`; `reset profile '<name>' to defaults (<n> rows)` (without the count when none was taken); `reset profile '<name>' to defaults (stopped by an error)` |
 
 ## The diagnostics report (debug-logging-§14)
 

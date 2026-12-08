@@ -32,8 +32,12 @@ re-render.
   - *Test mode* → `state.testMode` (session-only; `modules/Panel.lua`'s switch, the one `/pgfe test`,
     the launcher's Test mode entry and the skin picker's preview write; R7-PG). On its own line (the
     frameless packing), with a note saying it shows the filter panel alone. *Reset all settings*
-    turns it off.
-  - *Reset all settings* (button) → confirmation popup → profile reset.
+    turns it off (its session sweep); the reset profile then shows the first-run picker fresh, whose
+    preview turns it on again until the picker closes.
+  - *Reset all settings* (button) → confirmation popup → LibKa0s-Options' `O.RestoreAllDefaults`:
+    the session rows, then the profile reset (the descriptor's `resetProfile`,
+    `Settings.ResetProfileCounted`), then one panel refresh. The host's helper copy fills only names
+    the library does not define, so it never shadows this (anti-pattern #47, PGE-41).
 
   Master controls holds only those mandated rows (options-ui-§15); the two feature switches lead
   their own tabs.

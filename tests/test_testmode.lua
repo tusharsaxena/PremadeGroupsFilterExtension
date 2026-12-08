@@ -123,11 +123,26 @@ test("test mode: the Master controls box is a session row whose write is the mod
     assertEqual(S.Get(PATH), false, "the verb and the box are one switch")
 end)
 
-test("test mode: Reset all settings ends it", function()
+-- The library's O.RestoreAllDefaults (PGE-41) sweeps the session rows, so the player's mode ends,
+-- and then resets the profile; a reset profile shows the first-run picker fresh (core/PGFE.lua
+-- reloadProfile), whose preview IS the test mode, so the mode is on again as the picker's, and the
+-- picker's close puts it away.
+test("test mode: Reset all settings ends it; the fresh picker's preview, closed, leaves it off", function()
     local NS = closedDialog()
+    local H = NS.addon.Settings.Helpers
     NS.SchemaRuntime.Set(PATH, true)
-    NS.addon.Settings.Helpers.RestoreAllDefaults()
-    assertFalse(NS.Panel.IsTestMode())
+    local ended = false
+    local base = NS.Panel.SetTestMode
+    NS.Panel.SetTestMode = function(on, ...)
+        if not on then ended = true end
+        return base(on, ...)
+    end
+    H.RestoreAllDefaults()
+    NS.Panel.SetTestMode = base
+    assertTrue(ended, "the session sweep ended the player's mode")
+    assertTrue(NS.Panel.IsTestMode(), "the reset profile's fresh picker previews in the mode")
+    H.HideSkinPicker()
+    assertFalse(NS.Panel.IsTestMode(), "the picker's close ends it")
     assertFalse(NS.Panel.frame:IsShown())
 end)
 

@@ -553,7 +553,7 @@ Total.
 - test mode: the verb is refused while the addon is disabled
 - test mode: the help lists the verb, right after skin
 - test mode: the Master controls box is a session row whose write is the mode
-- test mode: Reset all settings ends it
+- test mode: Reset all settings ends it; the fresh picker's preview, closed, leaves it off
 - test mode: alone, Apply and Clear are disabled and their tooltips say why
 - test mode: alone beside a minimized PGF dialog, the tooltips do not call the window closed
 - test mode: alone, the panel shows the current filters
@@ -578,13 +578,16 @@ Total.
 - sample names: the guard sees a name literal and lets an English word through
 - sample names: no Sample*/Mock* name literal lives outside tests/, libs/ and the frozen bundles
 
-### test_reset.lua (5)
+### test_reset.lua (8)
 
 - reset: Reset all settings resets only the active profile
 - reset: Reset all settings sweeps the debug console off
 - reset: Reset all settings leaves the minimap button hidden
 - reset: the General page's Defaults leaves the minimap button hidden
 - reset: Reset all settings while disabled comes back enabled and running
+- reset: Reset all settings is the library's RestoreAllDefaults, refreshing the panels once
+- reset: the Reset all popup's accept runs the library's reset
+- reset: a profile reset still logs its counted row line once
 
 ### test_diagnostics.lua (6)
 
@@ -782,7 +785,7 @@ Total.
 | test_skin_verb.lua | 6 |
 | test_testmode.lua | 24 |
 | test_sample_names.lua | 2 |
-| test_reset.lua | 5 |
+| test_reset.lua | 8 |
 | test_diagnostics.lua | 6 |
 | test_glyphs.lua | 3 |
 | test_vendor_sync.lua | 3 |
@@ -796,4 +799,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **606** |
+| **Total** | **609** |

@@ -18,7 +18,7 @@ takes the next free number in its theme and a retired number is never reused.
 | COMBAT-1..2 | Combat | Apply refusal, settings panel in combat |
 | DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
-| TEST-1..5 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, and the panel alone looking like the docked one (R7-PG2) |
+| TEST-1..6 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), and *Reset all settings* through the library's reset (PGE-41) |
 | APPLY-1..28 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
@@ -155,6 +155,14 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   expand it → the same strip and arrow as docked. Open the Group Finder on Dungeons → it docks with no
   change of size; close it → alone again, the same. Fail: a narrower panel, overlapping rows, a title
   running into the arrow, or a Lua error. Result: Passed (owner, 2026-11-04)
+- **TEST-6. Reset all settings is the library's reset (PGE-41, 2026-12-08).** With the Group Finder
+  closed, `/pgfe test` → the panel shows alone. General → *Reset all settings* → Yes → the settings
+  page redraws at the defaults, and the first-run skin picker opens (a reset profile has not seen it)
+  with the panel showing alone under it as its preview. Close the picker → the panel is gone and the
+  Master controls **Test mode** box reads off. With `/pgfe debug` on, the reset writes one
+  `reset profile '<name>' to defaults (<n> rows)` line. Fail: the picker up with no panel under it, the
+  panel staying up after the picker closes, a second reset line, or a Lua error.
+  Result:
 
 ## Profiles
 
