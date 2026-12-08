@@ -177,7 +177,7 @@ Total.
 - filters: ApplySmartLevel sets the level from the season only when Smart is on
 - filters: composition applies only while its box is on
 
-### test_presets.lua (9)
+### test_presets.lua (10)
 
 - presets: save/load round-trip is a deep copy into the same table
 - presets: list sorted, delete, bad names, missing
@@ -187,7 +187,8 @@ Total.
 - presets: save, load, delete and refusals each write one [Preset] line
 - presets: the selected preset survives a reload
 - presets: Save and Load select; Delete of the selected one clears it
-- presets: a selection whose preset is gone from the shared registry reads as none
+- presets: a selection whose preset is gone from the shared registry reads as none, and the read writes nothing
+- presets: login drops a selection whose preset another character deleted
 
 ### test_envinject.lua (14)
 
@@ -774,7 +775,7 @@ Total.
 | test_season.lua | 8 |
 | test_expression.lua | 22 |
 | test_filters.lua | 12 |
-| test_presets.lua | 9 |
+| test_presets.lua | 10 |
 | test_envinject.lua | 14 |
 | test_regiontags.lua | 14 |
 | test_bridge.lua | 18 |
@@ -809,4 +810,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **619** |
+| **Total** | **620** |

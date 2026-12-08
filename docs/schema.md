@@ -48,7 +48,8 @@ deviations` names every writer.
 across reloads and logins. It is the `global.presets` registry's current-member pointer
 (architecture-§5, standard v2.82.0), owned by the registry writer `modules/Presets.lua`:
 `Presets.Save` and `Presets.Load` set it, `Presets.Delete` clears it, and `Presets.GetSelected` reads
-a name gone from `global.presets` as none.
+a name gone from `global.presets` as none, as a pure read. `Presets.PruneSelection`, called once from
+`PGFE:OnInitialize` after the migrations, clears that stale name (PGE-49).
 
 ## `global`
 

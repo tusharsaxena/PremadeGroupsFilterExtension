@@ -117,7 +117,7 @@ Three AceDB scopes on `PremadeGroupsFilterExtensionDB`; full shape and defaults 
     load pass. Its **current-member pointer** is `char.selectedPreset`, the preset the panel's
     dropdown shows as selected, kept per character across reloads and logins. The same writer
     owns it: `Presets.Save` and `Presets.Load` set it, `Presets.Delete` clears it, and
-    `Presets.GetSelected` reads a name gone from `global.presets` as none.
+    `Presets.PruneSelection` (login) drops a name gone from `global.presets`; `GetSelected` is pure.
   - `global.minimap` — LibDBIcon's own table (`hide`, position), handed to the launcher.
 - **The attached panel's own state** (`char.filters`, the per-character filter options, and
   `profile.panelCollapsed`) is written by the panel's controls outside the seam: a ratified

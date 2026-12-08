@@ -8,7 +8,8 @@ local _, NS = ...
 --
 -- The selected preset (the panel dropdown's choice) is per character, in char.selectedPreset, so it
 -- survives a reload or login. Save and Load select; Delete clears it. A name another character
--- deleted from the shared registry reads back as no selection.
+-- deleted from the shared registry reads back as no selection; GetSelected is a pure read, and the
+-- stale name is dropped at login by PruneSelection (PGFE:OnInitialize), never by the getter.
 
 local Presets = NS.Presets or {}
 NS.Presets = Presets
@@ -27,14 +28,23 @@ end
 
 local function char() return NS.addon.db.char end
 
---- @return string|nil name  the selected preset, nil when none is selected or it no longer exists
+--- @return string|nil name  the selected preset, nil when none is selected or it no longer exists.
+--- A pure read: a stale name stays stored until PruneSelection runs.
 function Presets.GetSelected()
+    local name = char().selectedPreset
+    if name ~= nil and store()[name] == nil then return nil end
+    return name
+end
+
+--- Drop a selection whose preset another character deleted from the shared registry. Called once
+--- from PGFE:OnInitialize, after AceDB and the migrations; global.presets cannot change under this
+--- character mid-session except through Delete, which clears its own selection.
+function Presets.PruneSelection()
     local name = char().selectedPreset
     if name ~= nil and store()[name] == nil then
         char().selectedPreset = nil
-        return nil
+        NS.Debug("Preset", "selection '%s' pruned: gone from the registry", name)
     end
-    return name
 end
 
 function Presets.List()

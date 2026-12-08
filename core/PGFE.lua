@@ -107,6 +107,10 @@ function PGFE:OnInitialize()
     -- Before anything reads the profile (savedvariables-§1).
     self:RunMigrations()
 
+    -- A selected preset another character deleted reads as none; drop the stored name once here so
+    -- Presets.GetSelected stays a pure read (PGE-49).
+    if NS.Presets and NS.Presets.PruneSelection then NS.Presets.PruneSelection() end
+
     -- The skin the active profile names (core/SkinSetup.lua), right after the store and its
     -- migrations exist: the owner registered at file load, before AceDB, and has worn Ka0s Default
     -- since. Before any page or the attached panel is built, so the first paint is the profile's.
