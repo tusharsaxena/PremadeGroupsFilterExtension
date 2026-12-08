@@ -22,9 +22,14 @@ end
 -- A feature verb under the perf hold alone (the dispatcher let it through, the disabled hold being
 -- free) answers with the collection's one perf line and does nothing. Production takes no perf hold
 -- (the performance-§12 exemption); the shape is the standard's, pinned by tests/test_disabled.lua.
+-- Under the `disabled` hold it answers with the disabled line: the library's dispatcher refuses
+-- first (isEnabled), so this is reached only from the library-absent stub, which dispatches every
+-- COMMANDS entry (PGE-46, tests/test_slash.lua).
+local Sl   -- forward-declared: the handlers below reach it at call time
 local function feature(fn)
     return function(...)
-        if NS.IsStoodDown() and not disabledHeld() then
+        if disabledHeld() then return NS.Print(Sl:DisabledLine()) end
+        if NS.IsStoodDown() then
             return NS.Print(L["Not available during a performance capture."])
         end
         return fn(...)
@@ -35,7 +40,6 @@ local function trim(s) return (s or ""):gsub("^%s+", ""):gsub("%s+$", "") end
 local ENABLED_PATH = "enabled"
 local TEST_PATH    = "state.testMode"
 
-local Sl   -- forward-declared: the handlers below reach it at call time
 local runConfig, runDebug, runReset, runResetAll, runEnabled, runApply, runClear, runTest
 
 local COMMANDS = {

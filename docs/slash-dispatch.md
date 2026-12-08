@@ -35,4 +35,5 @@ perf line is reached only by `tests/test_disabled.lua`'s step-7 cases. The apply
 the `MSG_*` keys in `locales/enUS.lua`, printed by `NS.Apply.Report`.
 
 With LibKa0s absent the host stub routes the verbs itself, the schema CLI names the missing library,
-and `enable` / `disable` / `profile` / `skin` print the library-absent line without writing.
+and `enable` / `disable` / `profile` / `skin` print the library-absent line without writing. The stub's dispatcher has no `isEnabled`, so under the `disabled` hold the
+`feature` wrapper itself answers each feature verb with the disabled line and runs nothing (PGE-46).
