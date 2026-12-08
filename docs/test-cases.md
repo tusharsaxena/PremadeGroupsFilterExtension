@@ -546,7 +546,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_testmode.lua (23)
+### test_testmode.lua (24)
 
 - test mode: /pgfe test shows the panel alone, centered on UIParent, and again puts it away
 - test mode: /pgfe test on and off set it, and repeat calls change nothing
@@ -560,6 +560,7 @@ Total.
 - test mode: opening PGF's dialog docks the panel normally, closing it shows it alone again
 - test mode: alone, the panel takes the docked width, not the hidden dialog's template width
 - test mode: alone, the panel takes the width it was last docked at
+- test mode: UpdateVisibility's outcomes (docked, alone, hidden, docked width carried)
 - test mode: alone, the panel takes the dialog's effective scale; docked again, its own
 - test mode: alone, the header is the docked one: the plain title centered, the arrow, the band
 - test mode: docking again restores the docked anchors, scale, title, header and buttons
@@ -779,7 +780,7 @@ Total.
 | test_skin_eui.lua | 17 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
-| test_testmode.lua | 23 |
+| test_testmode.lua | 24 |
 | test_sample_names.lua | 2 |
 | test_reset.lua | 5 |
 | test_diagnostics.lua | 6 |
@@ -795,4 +796,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **605** |
+| **Total** | **606** |

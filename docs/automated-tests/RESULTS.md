@@ -98,7 +98,7 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 
 | Function | CCN | Location | Disposition |
 |---|---|---|---|
-| `extent` | 18 | `tests/test_skin.lua` | **Peel next.** This is new in R5-PG2 (2d3ca07). It is a test helper with genuine anchor-resolution branching. Hoist the per-point TOP/BOTTOM/middle classification and the height completion into local helpers before the next tag. |
+| `extent` | 18 | `tests/test_skin.lua` | **Peeled (PGE-33, 2026-12-08).** The per-point classification and the height completion are `anchoredEdges` and `filledEdges`; with `Panel.UpdateVisibility` (21) and `tests/loader.lua`'s `build` (16) split the same day, `--suite complexity --no-bundle` reads 0 warnings, max CCN 14. The row leaves at the next recorded run. |
 
 ### Files by `layout-§1` band
 

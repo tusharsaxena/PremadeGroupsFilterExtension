@@ -209,28 +209,37 @@ local function depthOf(rel, rp, f, H, extent)
     return (top + bottom) / 2
 end
 
+-- The depth each of a region's anchors puts its top, bottom or middle at (nil when none does).
+local function anchoredEdges(r, f, H, extent)
+    local top, bottom, mid
+    for i = 1, #r.__points do
+        local p, rel, rp, _, y = r:GetPoint(i)
+        local d = depthOf(rel or r.__parent, rp or p, f, H, extent) - (y or 0)
+        if p:find("TOP", 1, true) then top = d
+        elseif p:find("BOTTOM", 1, true) then bottom = d
+        else mid = d end
+    end
+    return top, bottom, mid
+end
+
+-- The edges an anchor left open, filled from the region's height.
+local function filledEdges(top, bottom, mid, h)
+    if top and not bottom then bottom = top + h end
+    if bottom and not top then top = bottom - h end
+    if mid and not top then top, bottom = mid - h / 2, mid + h / 2 end
+    return top, bottom
+end
+
 local function extentFn(f, H)
     local extent
     extent = function(r)
-        local points = r.__points or {}
-        if #points == 0 then
+        if #(r.__points or {}) == 0 then
             local parent = r.__parent
             if parent == nil or parent == f then return 0, H end
             return extent(parent)
         end
-        local top, bottom, mid
-        for i = 1, #points do
-            local p, rel, rp, _, y = r:GetPoint(i)
-            local d = depthOf(rel or r.__parent, rp or p, f, H, extent) - (y or 0)
-            if p:find("TOP", 1, true) then top = d
-            elseif p:find("BOTTOM", 1, true) then bottom = d
-            else mid = d end
-        end
-        local h = r.__height or 0
-        if top and not bottom then bottom = top + h end
-        if bottom and not top then top = bottom - h end
-        if mid and not top then top, bottom = mid - h / 2, mid + h / 2 end
-        return top, bottom
+        local top, bottom, mid = anchoredEdges(r, f, H, extent)
+        return filledEdges(top, bottom, mid, r.__height or 0)
     end
     return extent
 end

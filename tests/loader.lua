@@ -160,16 +160,40 @@ return function(root, mockBuilder)
     ---                    (LibKa0s-Skin-1.0's DefaultSkin, so NS.DEFAULT_SKIN and skin.skin's
     ---                    default), set after the library loads and before the addon's first file
     ---                    (skinning-§2; DropWatcher's loader carries the same option).
-    local function build(opts)
-        opts = opts or {}
-        local skipSet = {}
-        for _, rel in ipairs(opts.skip or {}) do skipSet[rel] = true end
-
+    -- A fresh mock with opts' MOCK_OPTS fields seeded and opts.mock run against it.
+    local function seededMock(opts)
         local mock = mockBuilder()
         for _, k in ipairs(MOCK_OPTS) do
             if opts[k] ~= nil then mock[k] = opts[k] end
         end
         if type(opts.mock) == "function" then opts.mock(mock) end
+        return mock
+    end
+
+    -- opts.skin as the client's default skin, once the library has loaded (see opts.skin above).
+    local function chooseSkin(mock, key)
+        local Skin = mock.LibStub and mock.LibStub("LibKa0s-Skin-1.0", true)
+        if Skin then Skin.DefaultSkin = function() return key end end
+    end
+
+    -- Run one source file in env: a library file bare, an addon file with (name, NS) and afterFile.
+    local function runSource(src, env, NS, opts)
+        local chunk = chunkFor(src.path)
+        setfenv(chunk, env)
+        if src.lib then
+            chunk()
+        else
+            chunk(opts.addonName or "PremadeGroupsFilterExtension", NS)
+            if opts.afterFile then opts.afterFile(src.path, NS) end
+        end
+    end
+
+    local function build(opts)
+        opts = opts or {}
+        local skipSet = {}
+        for _, rel in ipairs(opts.skip or {}) do skipSet[rel] = true end
+
+        local mock = seededMock(opts)
         local env = Loader.makeEnv(mock)
         local NS  = {}
 
@@ -181,22 +205,9 @@ return function(root, mockBuilder)
         for _, src in ipairs(sources) do
             if not skinChosen and not src.lib then
                 skinChosen = true
-                local Skin = mock.LibStub and mock.LibStub("LibKa0s-Skin-1.0", true)
-                if Skin then
-                    local key = opts.skin
-                    Skin.DefaultSkin = function() return key end
-                end
+                chooseSkin(mock, opts.skin)
             end
-            if not skipSet[src.path] then
-                local chunk = chunkFor(src.path)
-                setfenv(chunk, env)
-                if src.lib then
-                    chunk()
-                else
-                    chunk(opts.addonName or "PremadeGroupsFilterExtension", NS)
-                    if opts.afterFile then opts.afterFile(src.path, NS) end
-                end
-            end
+            if not skipSet[src.path] then runSource(src, env, NS, opts) end
         end
 
         return NS, mock, mock

@@ -1270,23 +1270,43 @@ end
 --- Shown docked iff the dialog shows it (dialogShowsPanel); else shown alone while the test mode is
 --- on; else hidden, and docked again. The Bridge.HookDialog callback; also runs on
 --- PLAYER_ENTERING_WORLD and on every test-mode change.
-function Panel.UpdateVisibility()
+-- The placement decision: docked (the dialog shows the panel), alone (the test mode, the dialog not
+-- showing it), or neither (hidden).
+local function placement()
     local docked = dialogShowsPanel()
     local alone = not docked and testMode and not stoodDown()
+    return docked, alone and true or false
+end
+
+-- Move the frame between docked and alone when the decision changed.
+local function transition(f, dialog, alone)
+    if alone and not f.alone then standAlone(f, dialog)
+    elseif not alone and f.alone then dock(f, dialog) end
+end
+
+-- Docked and shown, the dialog's width is the panel's: kept for the panel alone (standAlone).
+local function keepDockedWidth(f, dialog)
+    local w = type(dialog.GetWidth) == "function" and dialog:GetWidth()
+    f.dockedWidth = positive(w) or f.dockedWidth
+end
+
+local function visibilityLine(alone, want)
+    if alone then return "shown alone (test mode)" end
+    return want and "shown" or "hidden"
+end
+
+function Panel.UpdateVisibility()
+    local docked, alone = placement()
     local want = docked or alone
     if want and not Panel.frame then Panel.Create() end
     if not Panel.frame then return end
     local f = Panel.frame
     local dialog = NS.Bridge.GetDialog()
-    if alone and not f.alone then standAlone(f, dialog)
-    elseif not alone and f.alone then dock(f, dialog) end
-    -- Docked and shown, the dialog's width is the panel's: kept for the panel alone (standAlone).
-    if docked then
-        f.dockedWidth = positive(type(dialog.GetWidth) == "function" and dialog:GetWidth()) or f.dockedWidth
-    end
+    transition(f, dialog, alone)
+    if docked then keepDockedWidth(f, dialog) end
     f:SetShown(want and true or false)
     -- Written on a change only: the dialog hook and PLAYER_ENTERING_WORLD re-run this often.
-    NS.DebugChanged("panel.vis", "Panel", alone and "shown alone (test mode)" or want and "shown" or "hidden")
+    NS.DebugChanged("panel.vis", "Panel", visibilityLine(alone, want))
     if want then Panel.Refresh() end
 end
 
