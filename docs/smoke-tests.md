@@ -110,6 +110,13 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
   each box once → it toggles as before; `/pgfe list` shows one new row, `state.testMode = false`.
   Fail: a Sim mode box, a moved or missing row, or a Lua error. Expectation changed 2026-11-04 (R7-PG:
   the Test mode box). Result:
+- **PANEL-7. The note gaps (RV-PremadeGroupsFilterExtension, LibKa0s#127, 2026-12-08).** Settings →
+  General → *Region tags*, under Ka0s Default and one other skin → each portal's preview line of colored
+  tags sits one row gap (8px, two pixels more than before) above its color pickers, and each portal
+  heading has the same gap above it as before, the first one included, never a doubled gap. With
+  EllesmereUI loaded and Premade Groups Filter's EllesmereUI skin not installed, *Filters* → the "is not
+  installed" line sits one row gap above its CurseForge link box, not touching it. Fail: a line touching
+  the control under it, a doubled gap, or a Lua error. Result:
 
 ## Test mode
 
@@ -951,4 +958,4 @@ Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-
 
 Owed from the LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE, 2026-12-01): APPLY-28 and SKIN-59, new.
 
-Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, 2026-12-08): TEST-6 (PGE-41), COMBAT-3 (PGE-44) and APPLY-29 (PGE-50), new; APPLY-6 re-checked as amended (PGE-50). From its LibKa0s v1.129.0 re-vendor (RV-PremadeGroupsFilterExtension): APPLY-30, new.
+Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, 2026-12-08): TEST-6 (PGE-41), COMBAT-3 (PGE-44) and APPLY-29 (PGE-50), new; APPLY-6 re-checked as amended (PGE-50). From its LibKa0s v1.129.0 re-vendor (RV-PremadeGroupsFilterExtension): APPLY-30 and PANEL-7, new.

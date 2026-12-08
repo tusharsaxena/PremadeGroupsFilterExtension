@@ -300,3 +300,41 @@ test("layout: the header Defaults describes the reset in Reset all settings' own
     assertEqual(ctx.panel.defaultsTooltip, H.ResetAllTooltip())
     assertTrue(H.ResetAllTooltip() ~= "", "a real tooltip from the library")
 end)
+
+-- ── the note gaps (LibKa0s#127, ISS-LK127) ──────────────────────────────────────────────────────
+
+-- The scroll's direct children after the one at `i`.
+local function nextChild(ctx, i) return ctx.scroll.children[i + 1] end
+
+test("layout: each portal's preview line takes the schema row gap, and each heading one top gap", function()
+    local NS, _, m = T.enableAddon{}
+    local O = m.LibStub("LibKa0s-Options-1.0")
+    local ctx = openTab(NS, m, "Region tags")
+    local S = NS.addon.Settings
+    local previews, headings = 0, 0
+    for i, w in ipairs(ctx.scroll.children) do
+        if w.type == "Label" and (w.text == S.RegionPreviewText("US") or w.text == S.RegionPreviewText("EU")) then
+            previews = previews + 1
+            local sp = nextChild(ctx, i)
+            assertTrue(O.__isSpacer(sp), "a library spacer under the preview")
+            -- red under: the hand-written AddSpacer(scroll, 6) after the preview
+            assertEqual(sp.height, S.Helpers.ROW_VSPACER, "the preview's gap is the row gap")
+        elseif w.type == "Heading" then
+            headings = headings + 1
+            local before = ctx.scroll.children[i - 1]
+            assertTrue(O.__isSpacer(before), "one top gap above each portal heading")
+            assertTrue(not O.__isSpacer(ctx.scroll.children[i - 2]), "never two")
+        end
+    end
+    assertEqual(previews, 2); assertEqual(headings, 2)
+    assertEqual(#T.flushNotes(ctx.scroll, nil, O.__isSpacer), 0, "no note sits flush on the control below it")
+end)
+
+test("layout: under EllesmereUI the missing-skin line sits one row gap above its link box", function()
+    local NS, _, m = T.enableAddon{ mock = function(mm) mm.installEUI{ pgfSkin = "missing" } end }
+    local ctx = openTab(NS, m, "Filters")
+    -- This instance's Options library: the kit's default reader is another load's.
+    local O = m.LibStub("LibKa0s-Options-1.0")
+    -- red under: renderPGFSkinAdvice's TextRow without gapBelow
+    assertEqual(#T.flushNotes(ctx.scroll, nil, O.__isSpacer), 0, "the line is not flush on the link box")
+end)
