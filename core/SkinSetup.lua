@@ -486,6 +486,13 @@ if not Skin then
 
     S.Token = function(name) return NS.SKIN_FALLBACK[name] end
     S.Color = color
+    -- LibKa0s v1.129.0 (Skin 19, LIB-TC-35): the token's inline escape around `text`, as the
+    -- library writes it; `tostring(text)` alone for a token the fallback table does not carry.
+    S.Escape = function(token, text)
+        local r, g, b = color(token)
+        if type(r) ~= "number" then return tostring(text) end
+        return ("|cff%02x%02x%02x%s|r"):format(escapeByte(r), escapeByte(g), escapeByte(b), tostring(text))
+    end
     S.Resolve = function(kind, value, fromSkin)
         if fromSkin or value == S.FROM_SKIN then return S.Token(kind) end
         return value

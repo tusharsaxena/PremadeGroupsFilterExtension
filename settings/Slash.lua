@@ -132,6 +132,8 @@ if not lib then
             return DISABLED_LINE_FORMAT:format(NS.BRAND, "/pgfe enable")
         end,
         __disabledLineFormat = DISABLED_LINE_FORMAT,
+        -- LibKa0s v1.129.0 (Slash 24): the perf-hold line, the same string the library carries.
+        PerfHeldLine = function() return L["Not available during a performance capture."] end,
         CliList         = unavailable,
         CliGet          = unavailable,
         CliSet          = unavailable,

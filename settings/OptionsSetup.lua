@@ -75,6 +75,15 @@ if not lib then
     -- LibKa0s v1.82.0 (OptionsSkinPicker 3): `/pgfe skin`'s act; without the library nothing opens.
     H.SkinVerb             = function() return nil, "absent" end
     H.SkinNotice = function() return nil, "unavailable" end
+    -- LibKa0s v1.129.0 (OptionsSkinPickerQueue 2): the notice's combat retry. No library, nothing
+    -- to ask and nothing armed.
+    H.SkinNoticeArm = function()
+        return {
+            Ask     = function() return nil, "unavailable" end,
+            Cancel  = function() end,
+            Pending = function() return false end,
+        }
+    end
     -- A label's font (LibKa0s v1.85.0, OptionsWidgets minor 43), owed by every Options stub. No
     -- library, no widget to set it on.
     H.LabelFont            = function() end
