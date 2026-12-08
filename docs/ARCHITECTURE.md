@@ -72,6 +72,10 @@ libraries → `locales/enUS.lua` → the `core/` setup files (the skin seam `cor
 `modules/` → `settings/`, with every addon file's TOC line annotated. Full per-file
 table and the load-order reasoning: [`module-map.md`](module-map.md).
 
+All features serve Retail; the addon is Retail-only by owner decision. Its core does not exist on
+WoW Forever: Premade Groups Filter, the addon it extends, and the Mythic+ Group Finder it filters
+are Retail-only, so no feature carries a per-client declaration (clients-§2, clients-§4).
+
 `LibKa0s` majors wired, one setup file each: Core (`core/CoreSetup.lua`), Skin (`core/SkinSetup.lua`), Media
 (`core/MediaSetup.lua`), Compat (`core/Compat.lua`), Env (`core/EnvSetup.lua`), DebugLog
 (`core/DebugLogSetup.lua`), Launcher (`core/LauncherSetup.lua`), Lifecycle

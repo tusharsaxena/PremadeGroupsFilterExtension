@@ -6,7 +6,8 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-614%2F614_passing-green)
 
-Retail only. A small companion to [Premade Groups Filter](https://www.curseforge.com/wow/addons/premade-groups-filter)
+Retail only, because Mythic+ and Premade Groups Filter, the two things it builds on, do not exist on
+WoW Forever. A small companion to [Premade Groups Filter](https://www.curseforge.com/wow/addons/premade-groups-filter)
 for Mythic+. You type the key level you want to push (or let Smart pick it), and it ticks every
 dungeon you haven't timed at that level yet. It can also narrow the list to leaders from the server
 regions you pick and to the playstyles you want, hide groups that already have your spec or your
