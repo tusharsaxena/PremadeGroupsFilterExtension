@@ -455,7 +455,7 @@ Total.
 - skin: a skin with no input.text gives the boxes text.body
 - skin: the title follows title.align on a switch
 - skin: a pick while stood down builds nothing; the stand-up shows the same panel in the new skin
-- skin: modules/Panel.lua types no color: no literal SetTextColor, tooltip color or markup
+- skin: modules/Panel.lua and modules/PanelRows.lua type no color: no literal SetTextColor, tooltip color or markup
 
 ### test_titlebar.lua (12)
 

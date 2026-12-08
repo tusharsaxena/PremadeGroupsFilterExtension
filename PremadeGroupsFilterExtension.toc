@@ -103,7 +103,10 @@ modules\EnvInject.lua
 modules\RegionTags.lua
 # Conventional: publishes NS.Apply; reads the other modules and NS.Bridge at call time.
 modules\Apply.lua
-# LOAD-BEARING: reads NS.L (locales\enUS.lua) and NS.addon, appends
+# LOAD-BEARING: reads NS.L (locales\enUS.lua) at load and publishes NS.PanelRows, which
+# modules\Panel.lua takes as file-scope upvalues at load, so it stays above it.
+modules\PanelRows.lua
+# LOAD-BEARING: reads NS.L (locales\enUS.lua), NS.PanelRows (modules\PanelRows.lua) and NS.addon, appends
 # NS.FEATURE_EVENTS/NS.STAND_DOWN/NS.STAND_UP (core\PGFE.lua), calls NS.Bridge.HookDialog
 # (core\PGFBridge.lua) at load.
 modules\Panel.lua

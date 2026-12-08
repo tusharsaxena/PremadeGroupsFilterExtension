@@ -659,16 +659,18 @@ end)
 
 -- ── no typed look values ────────────────────────────────────────────────────────────────────────
 
-test("skin: modules/Panel.lua types no color: no literal SetTextColor, tooltip color or markup", function()
+test("skin: modules/Panel.lua and modules/PanelRows.lua type no color: no literal SetTextColor, tooltip color or markup", function()
     -- anti-pattern #107: an addon's own frames read colors from the skin, never literals.
-    local fh = assert(io.open(T.root .. "/modules/Panel.lua", "rb"))
-    local src = fh:read("*a")
-    fh:close()
-    for line in src:gmatch("[^\n]+") do
-        local code = line:gsub("%-%-.*$", "")
-        assertFalse(code:find("SetTextColor%(%s*[%d%.]") ~= nil, "a typed text color: " .. line)
-        assertFalse(code:find("SetColorTexture%(%s*[%d%.]") ~= nil, "a typed texture color: " .. line)
-        assertFalse(code:find("SetText%([^,]+,%s*[%d%.]") ~= nil, "a typed tooltip color: " .. line)
-        assertFalse(code:find("|c%x%x%x%x%x%x%x%x") ~= nil, "a typed color escape: " .. line)
+    for _, rel in ipairs({ "modules/Panel.lua", "modules/PanelRows.lua" }) do
+        local fh = assert(io.open(T.root .. "/" .. rel, "rb"))
+        local src = fh:read("*a")
+        fh:close()
+        for line in src:gmatch("[^\n]+") do
+            local code = line:gsub("%-%-.*$", "")
+            assertFalse(code:find("SetTextColor%(%s*[%d%.]") ~= nil, "a typed text color: " .. line)
+            assertFalse(code:find("SetColorTexture%(%s*[%d%.]") ~= nil, "a typed texture color: " .. line)
+            assertFalse(code:find("SetText%([^,]+,%s*[%d%.]") ~= nil, "a typed tooltip color: " .. line)
+            assertFalse(code:find("|c%x%x%x%x%x%x%x%x") ~= nil, "a typed color escape: " .. line)
+        end
     end
 end)

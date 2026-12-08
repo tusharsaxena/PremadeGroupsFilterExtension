@@ -19,6 +19,8 @@ Profiles page. The constraints that fix the order:
   at load; its degraded facade routes `Shell` to CoreSetup's `NS.ApplySkin`.
 - `core/Constants.lua` before `modules/`: `modules/Panel.lua` takes `NS.Constants.LAYERS` as a
   file-scope upvalue.
+- `modules/PanelRows.lua` before `modules/Panel.lua`: Panel takes the row builders and helpers off
+  `NS.PanelRows` as file-scope upvalues.
 - `core/MediaSetup.lua` before `core/PGFE.lua`: `NS.FONT_MONO` is resolved from `NS.MediaFont` at load.
 - `core/PGFE.lua` before every other addon file below it: it promotes `NS` to the AceAddon object
   and publishes `NS.PREFIX`, `NS.State`, `NS.FONT_MONO`, `NS.FEATURE_EVENTS`, `NS.STAND_DOWN` and
@@ -66,6 +68,7 @@ Profiles page. The constraints that fix the order:
 | `modules/EnvInject.lua` | The PGF env post-hook body and the player's cached spec keywords; installs the hook at load |
 | `modules/RegionTags.lua` | The region tag on Group Finder rows and applicants; installs its two Blizzard hooks at load |
 | `modules/Apply.lua` | Apply / Clear orchestration: prechecks, validation, targeting, expression merge, bridge writes, search |
+| `modules/PanelRows.lua` | The panel's rows: widgets, tooltips, dropdowns, the presets row, the action row and the copy box; publishes `NS.PanelRows` (the builders, in order, and the helpers `modules/Panel.lua` calls) |
 | `modules/Panel.lua` | The panel attached under PGF's dialog, one frame painted through the skin under every skin and EllesmereUI; the session-only test mode that shows it alone (`Panel.SetTestMode`, R7-PG); installs the dialog hook at load |
 | `modules/Diagnostics.lua` | The sections of `/pgfe diagnostics` (`NS.Diagnostics.Sections()`, wired as the DebugLog descriptor's `diagnostics` hook in `core/DebugLogSetup.lua`) |
 | `settings/SchemaSetup.lua` | `LibKa0s-Schema-1.0` or its host stub |

@@ -84,7 +84,7 @@ The feature modules, one purpose each:
 | Env injector | `modules/EnvInject.lua` | The env post-hook body: `pgfe_*` and, without PremadeRegions, the region variables |
 | Apply | `modules/Apply.lua` | Apply and Clear: refusals first, then the bridge writes, then the search |
 | Region tags | `modules/RegionTags.lua` | The leader's / applicant's colored server region on Group Finder rows (replaces PremadeRegions' display) |
-| Panel | `modules/Panel.lua` | The frame attached under PGF's dialog, and the session-only test mode that shows it alone (`Panel.IsTestMode`, `Panel.SetTestMode`, `Panel.IsShown`; R7-PG) |
+| Panel | `modules/Panel.lua`, `modules/PanelRows.lua` | The frame attached under PGF's dialog, its header, paint and events, and the session-only test mode that shows it alone (`Panel.IsTestMode`, `Panel.SetTestMode`, `Panel.IsShown`; R7-PG); its rows (widgets, tooltips, dropdowns, presets, the action row, the copy box) are `modules/PanelRows.lua`'s, published on `NS.PanelRows` and loaded first (split out under layout-§1's on-notice band, PGE-43) |
 | Diagnostics | `modules/Diagnostics.lua` | The addon's sections of `/pgfe diagnostics` (identity, settings, filters, dependencies with the seam check and hook installs, skin with the library's EllesmereUI gate, registration, launcher); reads only, safe while stood down and in combat |
 
 ## Settings Schema
@@ -397,4 +397,4 @@ deviation not in this table is not ratified.
 The layout-§1 census of authored `.lua` files over the 1500-line cap. Vendored code (`libs/`,
 `tests/_kit/`) is out of scope, and the repository has no generated data.
 
-Nothing is over the cap today.
+Nothing is over the cap today. Nothing authored is in the 1000-1500 on-notice band either: `modules/Panel.lua`, which was, gave its rows to `modules/PanelRows.lua` (PGE-43).

@@ -16,7 +16,7 @@
 
 1. Add the default to `NS.C.CHAR_DEFAULTS.filters` in `defaults/Profile.lua`.
 2. Read and write it through `modules/Filters.lua`; feed it to `Expression.BuildClauses` via
-   `Filters.ToClauseOpts`; add its widget in `modules/Panel.lua`.
+   `Filters.ToClauseOpts`; add its widget in `modules/PanelRows.lua`.
 3. Update `docs/schema.md`.
 
 ## Add an expression clause

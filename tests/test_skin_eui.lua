@@ -81,7 +81,7 @@ end)
 test("eui: no addon file reads EllesmereUIDB or registers with EllesmereUI itself", function()
     -- skinning-§5, anti-pattern #107: SkinEUI.lua is the one reader. red under: a host gate copy.
     local files = { "core/SkinSetup.lua", "core/Database.lua", "core/PGFE.lua", "modules/Panel.lua",
-        "modules/Diagnostics.lua", "settings/Panel.lua" }
+        "modules/PanelRows.lua", "modules/Diagnostics.lua", "settings/Panel.lua" }
     for _, rel in ipairs(files) do
         local fh = assert(io.open(T.root .. "/" .. rel, "rb"))
         local src = fh:read("*a"); fh:close()
@@ -164,7 +164,7 @@ end)
 
 test("eui: no addon file reaches the library-internal __DrawsKey", function()
     -- LibKa0s v1.81.0 made it public as Skin:DrawsKey (R-9); __DrawsKey is an alias for one release.
-    for _, rel in ipairs({ "core/SkinSetup.lua", "modules/Panel.lua", "modules/Diagnostics.lua",
+    for _, rel in ipairs({ "core/SkinSetup.lua", "modules/Panel.lua", "modules/PanelRows.lua", "modules/Diagnostics.lua",
         "tests/test_skin_eui.lua" }) do
         local fh = assert(io.open(T.root .. "/" .. rel, "rb"))
         local src = fh:read("*a")

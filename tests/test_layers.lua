@@ -28,7 +28,7 @@ local function readSource(rel)
 end
 
 local SOURCES = {
-    "core/Constants.lua", "core/Popup.lua", "modules/Panel.lua",
+    "core/Constants.lua", "core/Popup.lua", "modules/Panel.lua", "modules/PanelRows.lua",
     "settings/Panel.lua", "settings/Slash.lua", "settings/Schema.lua",
 }
 
@@ -165,7 +165,7 @@ test("layers: no strata literal, no absolute level, no direct StaticPopup_Show",
         assertFalse(src:find('SetFrameStrata%("') ~= nil, rel .. " restates a strata")
         assertFalse(src:find("SetFrameLevel%(%s*%d") ~= nil, rel .. " sets an absolute level")
         if rel ~= "core/Popup.lua" then
-            -- red under: StaticPopup_Show(POPUP_SAVE_AS) in modules/Panel.lua
+            -- red under: StaticPopup_Show(POPUP_SAVE_AS) in modules/PanelRows.lua
             assertFalse(src:find("StaticPopup_Show%(") ~= nil, rel .. " calls StaticPopup_Show directly")
         end
     end
