@@ -283,7 +283,7 @@ Total.
 - apply: a Clear refusal and a Clear success each write one [Clear] line
 - apply: a filtersActive toggle writes one [Apply] toggled line
 
-### test_panel.lua (49)
+### test_panel.lua (50)
 
 - panel: the module publishes its namespace table
 - panel: anchored under PGF dialog, both edges
@@ -312,6 +312,7 @@ Total.
 - panel: one event after a rollover already sends the re-armed request
 - panel: PLAYER_ENTERING_WORLD re-arms the request
 - panel: the affix event recomputes Smart and leaves loading
+- panel: a season event reads the season once and leaves a hidden readout for the next show
 - panel: a stand-down hides a tooltip the panel showed
 - panel: a stand-down leaves a tooltip owned outside the panel shown
 - panel: the dialog hook install is recorded
@@ -778,7 +779,7 @@ Total.
 | test_regiontags.lua | 14 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 36 |
-| test_panel.lua | 49 |
+| test_panel.lua | 50 |
 | test_panel_layout.lua | 37 |
 | test_layers.lua | 9 |
 | test_settings_layout.lua | 13 |
@@ -808,4 +809,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **618** |
+| **Total** | **619** |

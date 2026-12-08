@@ -543,17 +543,22 @@ local addon = NS.addon
 
 -- Season data arrived or changed: Smart recomputes the level (the panel need not exist), then the
 -- readout is rebuilt. The level box and copy box are rewritten only under Smart, so a level the
--- player is typing is not overwritten.
+-- player is typing is not overwritten. The season is read once and shared by both (PGE-47), and
+-- only when something needs it: a hidden panel is left alone, because UpdateVisibility's Refresh
+-- rebuilds the readout and the boxes as it shows the panel.
 function addon.OnPanelSeasonData()
     if stoodDown() then return end
-    NS.Filters.ApplySmartLevel()
     local f = Panel.frame
-    if not f then return end
+    local shown = f ~= nil and f:IsShown() == true
+    if not shown and not isSmart() then return end
+    local dungeons = NS.Season.GetDungeons() or false
+    NS.Filters.ApplySmartLevel(dungeons)
+    if not shown then return end
     if isSmart() then
         f.levelBox:SetText(tostring(NS.Filters.Get().keyLevel or ""))
         updateRange(f)
     end
-    updateReadout(f)
+    updateReadout(f, dungeons)
 end
 
 -- A loading screen re-arms the season-data request, so one lost on the way recovers here.

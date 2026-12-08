@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1736636)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-618%2F618_passing-green)
+![Tests](https://img.shields.io/badge/Tests-619%2F619_passing-green)
 
 Retail only, because Mythic+ and Premade Groups Filter, the two things it builds on, do not exist on
 WoW Forever. A small companion to [Premade Groups Filter](https://www.curseforge.com/wow/addons/premade-groups-filter)

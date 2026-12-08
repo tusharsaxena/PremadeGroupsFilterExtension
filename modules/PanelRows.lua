@@ -215,8 +215,9 @@ end
 
 -- ── readout and range ───────────────────────────────────────────────────────────────────────────
 
-local function updateReadout(f)
-    local dungeons = NS.Season.GetDungeons()
+-- `dungeons`: a list the caller already read (false for "still loading"); nil reads it here.
+local function updateReadout(f, dungeons)
+    if dungeons == nil then dungeons = NS.Season.GetDungeons() end
     if not dungeons then
         f.readout:SetText(L.READOUT_LOADING) -- Season.GetDungeons already asked the server
         return

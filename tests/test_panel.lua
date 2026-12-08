@@ -239,6 +239,7 @@ end)
 test("panel: readout says loading until the season data arrives", function()
     local NS, _, m = T.enableAddon{}
     NS.Panel.Create(); NS.Panel.Refresh()
+    NS.Panel.frame:Show()   -- a season event rebuilds a shown panel's readout only (PGE-47)
     assertEqual(NS.Panel.frame.readout:GetText(), NS.L.READOUT_LOADING)
     seasonFromScreenshot(m)
     m.fireEvent("CHALLENGE_MODE_MAPS_UPDATE")
@@ -288,6 +289,7 @@ test("panel: one event after a rollover already sends the re-armed request", fun
     NS.Filters.Get().smartKeyLevel = false
     seasonFromScreenshot(m)
     NS.Panel.Create(); NS.Panel.Refresh()
+    NS.Panel.frame:Show()   -- shown, so the readout reads the season (PGE-47: hidden, nothing reads)
     local before = m.mapInfoRequests
     m.mapTable = {}
     m.fireEvent("CHALLENGE_MODE_MAPS_UPDATE")
@@ -309,6 +311,7 @@ test("panel: the affix event recomputes Smart and leaves loading", function()
     local NS, _, m = T.enableAddon{}
     NS.Filters.Get().smartKeyLevel = true
     local f = NS.Panel.Create(); NS.Panel.Refresh()
+    f:Show()   -- a season event rewrites a shown panel's boxes and readout only (PGE-47)
     assertEqual(f.readout:GetText(), NS.L.READOUT_LOADING)
     seasonFromScreenshot(m)
     m.fireEvent("MYTHIC_PLUS_CURRENT_AFFIX_UPDATE")
@@ -316,6 +319,35 @@ test("panel: the affix event recomputes Smart and leaves loading", function()
     assertEqual(NS.Filters.Get().keyLevel, 14)
     assertEqual(f.levelBox:GetText(), "14")
     assertTrue(f.readout:GetText() ~= NS.L.READOUT_LOADING)
+end)
+
+-- PGE-47: a season event reads the season once (Smart's level and the readout share the list), and
+-- a hidden panel's readout is left for its next showing, whose Refresh rebuilds it.
+test("panel: a season event reads the season once and leaves a hidden readout for the next show", function()
+    local NS, _, m = T.enableAddon{}
+    NS.Filters.Get().smartKeyLevel = true
+    seasonFromScreenshot(m)
+    local f = NS.Panel.Create(); NS.Panel.Refresh()
+    f:Show()
+    local reads = 0
+    local get = m.C_ChallengeMode.GetMapTable
+    m.C_ChallengeMode.GetMapTable = function(...) reads = reads + 1; return get(...) end
+    m.fireEvent("CHALLENGE_MODE_COMPLETED")
+    -- red under: ApplySmartLevel and updateReadout each reading Season.GetDungeons
+    assertEqual(reads, 1, "one season read per event")
+    f:Hide()
+    local before = f.readout:GetText()
+    for id in pairs(m.seasonBest) do m.seasonBest[id] = { intime = { level = 25 } } end
+    reads = 0
+    m.fireEvent("CHALLENGE_MODE_COMPLETED")
+    -- red under: rebuilding a hidden panel's readout on every season event
+    assertEqual(f.readout:GetText(), before, "a hidden panel's readout is not rebuilt")
+    assertEqual(reads, 1, "Smart still reads once with the panel hidden")
+    assertEqual(NS.Filters.Get().keyLevel, 26, "Smart still recomputes the level")
+    NS.Panel.Refresh()   -- what UpdateVisibility runs as it shows the panel
+    assertTrue(f.readout:GetText() ~= before, "the next show rebuilds it")
+    assertTrue(f.readout:GetText():find("25", 1, true) ~= nil, f.readout:GetText())
+    m.C_ChallengeMode.GetMapTable = get
 end)
 
 -- C-29 (Panel half): every tooltip handler gates on the stand-down, so OnLeave cannot hide a
