@@ -260,7 +260,7 @@ substitute its numbers.
 - **APPLY-10. Experienced leader.** *Experienced leader* on at N=14, Apply → the block holds
   `( mpmapintime and mpmapmaxkey >= 14 )`; open a few listed groups' leader tooltips → each has timed
   that dungeon at 14 or higher. Result: pass (owner-marked 2026-10-10)
-- **APPLY-11. Max group age.** *Max group age* on, 5 minutes, Apply → no listing older than five
+- **APPLY-11. Maximum group age.** *Maximum group age* on, 5 minutes, Apply → no listing older than five
   minutes appears (PGF's age column or the listing tooltip). Result: pass (owner-marked 2026-10-10)
 - **APPLY-12. PGF minimized.** Minimize PGF's dialog while on Dungeons → the attached panel hides;
   `/pgfe apply` → `Maximize the Premade Groups Filter dialog first; nothing was applied.`, no search
@@ -298,7 +298,7 @@ substitute its numbers.
   hover a few listings → each is listed as Relaxed. Result: pass (owner-marked 2026-10-10)
 - **APPLY-19. Tooltips.** Hover each checkbox row, on the box and on its label → a tooltip names
   the option and says what it does (Untimed dungeons, Smart, Server regions, Playstyle,
-  Composition, Experienced leader, Max group age); clicking the label
+  Composition, Experienced leader, Maximum group age); clicking the label
   toggles the box. Hover the three number boxes, the four dropdown buttons, Save, Save
   as…, Delete, Apply, Clear and the copy field → each has a tooltip. Open the Server regions, Playstyle
   and Composition menus and hover each row, *Any* included → the row names the entry and says what it
@@ -309,7 +309,7 @@ substitute its numbers.
   checked here is unchanged.
 - **APPLY-20. Smart key level.** On a character that never used the addon, *Smart* is ticked and
   the panel matches the owner's defaults: Toggle, Untimed dungeons, Smart, Server regions, Playstyle and
-  Composition ticked (all three dropdowns read Any); Experienced leader and Max group age (15)
+  Composition ticked (all three dropdowns read Any); Experienced leader and Maximum group age (15)
   unticked. Note your best timed levels on the Mythic+ tab. Tick *Smart* →
   the level box grays out and cannot be focused or typed in (hovering it still shows its tooltip), and shows the lowest best timed level
   + 1 (best timed 12, 13, 13, 14 → 13; all four at 13 → 14); the readout and the copy field follow.

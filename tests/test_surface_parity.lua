@@ -202,3 +202,15 @@ test("parity: every locale key used is defined in enUS, and every enUS key is us
     T.assertTrue(#missing == 0 and #unused == 0, ("%d missing from enUS:\n  %s\n%d defined but unused:\n  %s")
         :format(#missing, table.concat(missing, "\n  "), #unused, table.concat(unused, "\n  ")))
 end)
+
+-- PGE-39 (options-ui-§21): a label says "Maximum ..." in full, never "Max ...". Every enUS value
+-- is scanned, so a chat line that borrows a label's wording is held to it too.
+-- red under: L.MAX_AGE = "Max group age" (locales/enUS.lua)
+test("parity: no enUS value starts with the abbreviation \"Max \"", function()
+    local bad = {}
+    for k, v in pairs(T.newAddon().L) do
+        if type(v) == "string" and v:find("^Max ") then bad[#bad + 1] = k .. " = " .. v end
+    end
+    table.sort(bad)
+    T.assertTrue(#bad == 0, "abbreviated:\n  " .. table.concat(bad, "\n  "))
+end)

@@ -21,7 +21,7 @@ Total.
 - harness: every addon file in the TOC is annotated
 - harness: AceTimer is not embedded
 
-### test_surface_parity.lua (12)
+### test_surface_parity.lua (13)
 
 - parity: the Core seam's namespace surface survives the library's absence
 - parity: the DebugLog stub carries the whole live surface
@@ -35,6 +35,7 @@ Total.
 - parity: no module reads PGF outside the bridge
 - parity: the register holds the ratified rows and the §5 row names every Filters writer
 - parity: every locale key used is defined in enUS, and every enUS key is used
+- parity: no enUS value starts with the abbreviation "Max "
 
 ### test_setup.lua (20)
 
@@ -760,7 +761,7 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_harness.lua | 10 |
-| test_surface_parity.lua | 12 |
+| test_surface_parity.lua | 13 |
 | test_setup.lua | 20 |
 | test_slash.lua | 9 |
 | test_disabled.lua | 22 |
@@ -804,4 +805,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **614** |
+| **Total** | **615** |
