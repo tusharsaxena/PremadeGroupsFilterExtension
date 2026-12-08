@@ -394,6 +394,14 @@ substitute its numbers.
   Apply and a Clear → Clear still restores them. With key targeting off, Apply then Clear → the ticks
   are left as they were. Fail: Clear leaving Apply's ticks, restoring the first Apply's ticks instead
   of yours, or a Lua error. Result:
+- **APPLY-30. The panel's edges after a scale change (RV-PremadeGroupsFilterExtension, LibKa0s#132,
+  2026-12-08).** Open PGF's dialog on Dungeons with the panel under it; note the 1px edges of the four
+  dropdowns (Region, Playstyle, Composition, preset). Change the UI scale in the game's settings and
+  reopen the Group Finder → the dropdown edges are still one crisp pixel, not blurred or two pixels
+  wide. Turn on the test mode (`/pgfe test`) with PGF closed, then off → the edges stay crisp in both
+  placements. `/fstack` over the dialog shows nothing new, and no Lua error or taint message appears
+  when opening the Group Finder or starting a search. Fail: a blurred or doubled edge, a Lua error, or
+  an "interface action failed" message. Result:
 
 ## EllesmereUI skin
 
@@ -943,4 +951,4 @@ Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-
 
 Owed from the LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE, 2026-12-01): APPLY-28 and SKIN-59, new.
 
-Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, 2026-12-08): TEST-6 (PGE-41), COMBAT-3 (PGE-44) and APPLY-29 (PGE-50), new; APPLY-6 re-checked as amended (PGE-50).
+Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, 2026-12-08): TEST-6 (PGE-41), COMBAT-3 (PGE-44) and APPLY-29 (PGE-50), new; APPLY-6 re-checked as amended (PGE-50). From its LibKa0s v1.129.0 re-vendor (RV-PremadeGroupsFilterExtension): APPLY-30, new.

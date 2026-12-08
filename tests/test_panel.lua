@@ -637,3 +637,74 @@ test("panel: visibility logs on change only, and again after a stand-down", func
     -- red under: drop the DebugForget on the STAND_DOWN hide
     assertEqual(logged(NS, "[Panel] shown"), 3)
 end)
+
+-- ── the pixel watch stops at the panel (LibKa0s#132, ISS-LK132) ─────────────────────────────────
+
+-- PGF's dialog and PVEFrame made frame-shaped, so LibKa0s-Core's pixel walk (GetObjectType,
+-- GetParent, SetScale) can climb from the panel into them. The PGF fake's dialog is a plain table,
+-- which ended the walk at the panel by accident; this gives the walk somewhere to go.
+local function frameShapedParents(m)
+    local function shape(t, parent)
+        t.GetObjectType = function() return "Frame" end
+        t.GetParent = function() return parent end
+        t.SetScale = function(self, s) self.__scale = s end
+        t.GetScale = function(self) return self.__scale or 1 end
+        return t
+    end
+    local pve = shape({}, m.UIParent)
+    shape(m.pgf.dialog, pve)
+    -- BackdropTemplate's SetBackdrop is a per-frame mixin method in the client, which is what
+    -- LibKa0s-Core's pixel backdrop reads (rawget); the mock answers it from the metatable, so a
+    -- flat dropdown would never start a pixel watch here. Model the mixin on the frames that ask.
+    local create = m.CreateFrame
+    m.CreateFrame = function(frameType, name, parent, template)
+        local fr = create(frameType, name, parent, template)
+        if template and template:find("BackdropTemplate", 1, true) then
+            local info
+            rawset(fr, "SetBackdrop", function(_, i) info = i end)
+            rawset(fr, "GetBackdrop", function() return info end)
+        end
+        return fr
+    end
+    return m.pgf.dialog, pve
+end
+
+local function scaleHooksOn(m, target)
+    local n = 0
+    for _, h in ipairs(m.hooks) do
+        if h.target == target and h.name == "SetScale" then n = n + 1 end
+    end
+    return n
+end
+
+test("panel: the flat dropdowns' pixel watch post-hooks no SetScale on PGF's dialog or PVEFrame", function()
+    local NS, _, m = T.enableAddon{}
+    local dialog, pve = frameShapedParents(m)
+    local f = NS.Panel.Create()
+    local Core = m.LibStub("LibKa0s-Core-1.0")
+    -- red under: drop the Core.PixelStop(f) in modules/Panel.lua's buildFrame
+    assertTrue(Core.__pxStops[f] == true, "the panel is a registered pixel stop")
+    assertEqual(scaleHooksOn(m, dialog), 0, "PremadeGroupsFilter's dialog is another addon's frame")
+    assertEqual(scaleHooksOn(m, pve), 0, "PVEFrame is Blizzard's")
+    assertTrue(scaleHooksOn(m, f) >= 1, "the panel's own scale is still watched (the stop is inclusive)")
+end)
+
+test("panel: a changed docked scale re-lays the pixel edges once, and an unchanged one not at all", function()
+    local NS, _, m = T.enableAddon{}
+    NS.Panel.Create()
+    local Core = m.LibStub("LibKa0s-Core-1.0")
+    local uiScale = m.UIParent.GetEffectiveScale
+    m.UIParent.GetEffectiveScale = function() return 1 end
+    local refreshes, orig = 0, Core.RefreshPixels
+    Core.RefreshPixels = function(...) refreshes = refreshes + 1; return orig(...) end
+    NS.Panel.UpdateVisibility(); NS.Panel.UpdateVisibility()
+    assertEqual(refreshes, 0, "the scale the panel was built at")
+    m.pgf.dialog.scale = 1.25
+    -- red under: drop relayPixels from Panel.UpdateVisibility
+    NS.Panel.UpdateVisibility()
+    assertEqual(refreshes, 1)
+    NS.Panel.UpdateVisibility()
+    assertEqual(refreshes, 1, "the same scale again re-lays nothing")
+    Core.RefreshPixels = orig
+    m.UIParent.GetEffectiveScale = uiScale
+end)

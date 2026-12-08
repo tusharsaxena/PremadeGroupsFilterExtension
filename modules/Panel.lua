@@ -348,6 +348,9 @@ end
 
 local function buildFrame(dialog)
     local f = CreateFrame("Frame", FRAME_NAME, dialog, "PortraitFrameTemplateMinimizable")
+    -- First, before any row is built: every pixel watch under the panel stops at it, so the flat
+    -- dropdowns write no SetScale hook onto PGF's dialog or PVEFrame (core/CoreSetup.lua).
+    NS.PixelStop(f)
     layerWithDialog(f, dialog)
     f:SetBorder(BORDER_LAYOUT)
     f:SetPortraitShown(false)
@@ -369,6 +372,7 @@ local function buildFrame(dialog)
     centerTitle(f)
     buildHeaderClick(f)
     paint(f)
+    f.pxScale = dockedScale(dialog)
     return f
 end
 
@@ -516,6 +520,16 @@ local function visibilityLine(alone, want)
     return want and "shown" or "hidden"
 end
 
+-- The dialog's effective scale is above the pixel stop, so a change to it reaches no hook: re-lay the
+-- pixel edges when the scale the panel draws at differs from the one they were laid at. A compare,
+-- not a re-lay, on the many calls where nothing moved (the dialog hook, PLAYER_ENTERING_WORLD).
+local function relayPixels(f, dialog)
+    local s = dockedScale(dialog)
+    if s == f.pxScale then return end
+    f.pxScale = s
+    NS.RefreshPixels()
+end
+
 function Panel.UpdateVisibility()
     local docked, alone = placement()
     local want = docked or alone
@@ -526,6 +540,7 @@ function Panel.UpdateVisibility()
     transition(f, dialog, alone)
     if docked then keepDockedWidth(f, dialog) end
     f:SetShown(want and true or false)
+    if want then relayPixels(f, dialog) end
     -- Written on a change only: the dialog hook and PLAYER_ENTERING_WORLD re-run this often.
     NS.DebugChanged("panel.vis", "Panel", visibilityLine(alone, want))
     if want then Panel.Refresh() end

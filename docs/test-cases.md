@@ -291,7 +291,7 @@ Total.
 - apply: a second Apply keeps the first snapshot, so Clear still restores the player's picks
 - apply: a refused Apply takes no snapshot, and a Clear with none leaves the ticks alone
 
-### test_panel.lua (50)
+### test_panel.lua (52)
 
 - panel: the module publishes its namespace table
 - panel: anchored under PGF dialog, both edges
@@ -343,6 +343,8 @@ Total.
 - panel: collapsed shows only the skin's title band; no metal header copies are built
 - panel: Apply leaves focus alone; Enter in the copy box focuses the search box
 - panel: visibility logs on change only, and again after a stand-down
+- panel: the flat dropdowns' pixel watch post-hooks no SetScale on PGF's dialog or PVEFrame
+- panel: a changed docked scale re-lays the pixel edges once, and an unchanged one not at all
 
 ### test_panel_layout.lua (37)
 
@@ -787,7 +789,7 @@ Total.
 | test_regiontags.lua | 15 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 39 |
-| test_panel.lua | 50 |
+| test_panel.lua | 52 |
 | test_panel_layout.lua | 37 |
 | test_layers.lua | 9 |
 | test_settings_layout.lua | 13 |
@@ -817,4 +819,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **627** |
+| **Total** | **629** |

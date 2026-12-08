@@ -46,6 +46,9 @@ if not lib then
     NS.SKIN            = {}
     NS.ApplySkin       = function() end
     NS.MakeCloseButton = function() return nil end
+    -- No pixel watch without the library (CorePixel), so nothing to bound and nothing to re-lay.
+    NS.PixelStop       = function() return nil end
+    NS.RefreshPixels   = function() end
 
     -- The SafeRegister* family as ONE-RUNG pcall bodies (events-frames-taint-§1).
     local function reject(rejected, event)
@@ -91,6 +94,20 @@ end
 -- built through here, because a two-argument call to the factory silently draws the fallback glyph.
 NS.MakeCloseButton = function(parent, onClick)
     return lib.MakeCloseButton(parent, onClick, addonName)
+end
+
+-- THE PIXEL STOP (LibKa0s v1.129.0, CorePixel 3, LibKa0s#132). The panel lives under PGF's dialog,
+-- another addon's frame, and PVEFrame; a pixel watch started under a registered stop post-hooks
+-- SetScale up to it and nothing above, so no key lands on either. Register the root BEFORE building
+-- under it: a hook already made cannot be unmade. Feature-detected, as an older Core copy loaded
+-- first by another addon has neither member.
+NS.PixelStop = function(root)
+    if type(lib.PixelStop) == "function" then return lib.PixelStop(root) end
+    return nil
+end
+-- The re-lay for a scale change above the stop, which no hook sees.
+NS.RefreshPixels = function()
+    if type(lib.RefreshPixels) == "function" then lib.RefreshPixels() end
 end
 
 -- `sink` is the Lua global print so the headless harness captures every chat line.

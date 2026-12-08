@@ -249,6 +249,9 @@ hook went in is kept on the module that installed it (`EnvInject.hooked`, `Panel
 - `C_LFGList.Search` is hardware-event protected: the search runs only through
   `PremadeGroupsFilterDialog.RefreshButton:Click()` inside the Apply button's `OnClick` or a typed
   `/pgfe apply`.
+- The panel is a LibKa0s pixel stop (`NS.PixelStop`, `core/CoreSetup.lua`, LibKa0s#132), registered before
+  any row is built, so the flat dropdowns' pixel watch post-hooks `SetScale` up to the panel and never on
+  PGF's dialog or PVEFrame; a changed dialog scale is re-laid by `NS.RefreshPixels` on the next show.
 - Apply refuses under `InCombatLockdown()`. The settings panel's combat lock is the library's.
 - Under the `eui` source the library's provider hands this addon's own frames to EllesmereUI's
   facade (the attached panel, the library's windows it draws for the owner); it never hands
