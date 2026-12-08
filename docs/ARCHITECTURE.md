@@ -553,10 +553,13 @@ and `docs/investigations/`.
 | `slash-dispatch.md` | Present | 17 commands in `NS.COMMANDS` |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
 | `debug.md` | Present | The diagnostics dump ships in every addon (debug-logging-§14) |
-| `midnight-quirks.md` | Present | Always (documentation-§3): the vendored client-quirks catalog (client-quirks-§1); the addon's own section is empty |
+| `midnight-quirks.md` | Present | Clients value `Retail` (client-quirks-§1): the vendored client-quirks catalog; the addon's own section is empty |
 | `forever-quirks.md` | Not applicable | Clients value `Retail`: forever-quirks-§1 binds only an addon that ships on WoW Forever |
 | `compat-layer.md` | Not applicable | `core/Compat.lua` publishes 6 shims, all supplied by `LibKa0s-Compat-1.0` (none addon-specific) |
 | `message-bus.md` | Not applicable | No AceEvent messages are defined |
+| `known-limitations.md` | Not applicable | [Known Limitations](#known-limitations) is about 33 lines, under the ~60-line spill trigger |
+| `taint.md` | Not applicable | [Taint Notes](#taint-notes) is about 34 lines, under the ~60-line spill trigger |
+| `forever-probes.md` | Not applicable | Clients value `Retail`: the addon does not ship on WoW Forever and has never carried a Forever probe |
 
 ### Verification and record (documentation-§3)
 
