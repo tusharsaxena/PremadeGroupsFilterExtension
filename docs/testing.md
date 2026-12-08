@@ -31,7 +31,7 @@ each taking an `opts` table and returning `(NS, env, mock)`:
 
 Named suites the standard requires: `test_surface_parity` (testing-§8), `test_vendor_sync`
 (testing-§11, delegating to the kit), `test_disabled` (slash-commands-§7: the ten steps, built from
-`T.enableAddon()` and the kit recorders, with the six feature events pinned by name and the
+`T.enableAddon()` and the kit recorders, with the feature events pinned by name (`NS.FEATURE_EVENTS`, listed in `performance.md`) and the
 library's `perf` hold taken as a test-only second holder). Kit suites, declared by
 directory: `test_eol`, `test_prose`, `test_layout_cap`, `test_diagnostics_contract`,
 `test_lizard_sighted`, `test_skin_values` and `test_skin_switch` (skinning-§1, kit revision 50),

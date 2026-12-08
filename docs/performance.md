@@ -43,12 +43,12 @@ repeating timer or AceTimer (removed, C-35). There is one one-shot timer site,
 color picker's 50 ms drag throttle: one cancelable `C_Timer.NewTimer` per drag step, on a player
 action. The stand-down commits a pending step at once and cancels its timer, so nothing wakes after it
 (PGE-31, slash-commands-§7). The skin notice's combat retry is the combat edge on `NS.addon` since
-PGE-30, no longer a timer. There are three registration sites, every one on `NS.addon` (no private
+PGE-30, no longer a timer. There are three registration sites (`core/PGFE.lua` `registerFeatureEvents`, `core/SkinSetup.lua`'s held-start retry and `modules/Panel.lua` `watchCombat`, as measured on 2026-12-08), every one on `NS.addon` (no private
 event frame, events-frames-taint-§1, PGE-32), and every hook runs on a player UI action.
 
 | Site | Hit | Work per event or call | Runs in combat? |
 |---|---|---|---|
-| `core/PGFE.lua` | `registerFeatureEvents`, through `NS.SafeRegisterEvent` (`core/CoreSetup.lua`) | The feature registration site. It registers the 6 `NS.FEATURE_EVENTS` rows below on enable and stand-up, and unregisters them on stand-down | — |
+| `core/PGFE.lua` | `registerFeatureEvents`, through `NS.SafeRegisterEvent` (`core/CoreSetup.lua`) | The feature registration site. It registers the `NS.FEATURE_EVENTS` rows below (the four rows naming them) on enable and stand-up, and unregisters them on stand-down | — |
 | `modules/EnvInject.lua`, its `NS.FEATURE_EVENTS` rows | `ACTIVE_PLAYER_SPECIALIZATION_CHANGED`, `PLAYER_SPECIALIZATION_CHANGED` | `RefreshPlayer`: 3 calls (spec index, spec info, `UnitClass`) | Rare (a spec change) |
 | `modules/Panel.lua`, its `NS.FEATURE_EVENTS` rows | `CHALLENGE_MODE_MAPS_UPDATE`, `CHALLENGE_MODE_COMPLETED`, `MYTHIC_PLUS_CURRENT_AFFIX_UPDATE` | `OnPanelSeasonData`: Smart level, then the readout rebuilt over 8 dungeons. 34 calls, about 8 KB | Rare (a season-data reply, a completed key, an affix change) |
 | `modules/Panel.lua`, its `NS.FEATURE_EVENTS` row | `PLAYER_ENTERING_WORLD` | Re-arms the season request, then `Panel.UpdateVisibility` (the readout as above). 35 calls | At a loading screen |
