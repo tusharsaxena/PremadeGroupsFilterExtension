@@ -71,12 +71,15 @@ Total.
 - slash: player-facing lines go through NS.L (LibKa0s absent, the stub paths)
 - slash: player-facing lines go through NS.L (LibKa0s present)
 
-### test_disabled.lua (14)
+### test_disabled.lua (17)
 
 - disabled 1: enabled, the addon registers exactly the six events it declares
 - disabled 2-5: through /pgfe disable, nothing is registered, scheduled or shown
 - disabled 2-5: through the write seam, nothing is registered, scheduled or shown
 - disabled 6: survivors reached anyway write, say and show nothing
+- disabled 6: the test mode's combat edge, reached after the stand-down, writes and says nothing
+- disabled 6: a skin notice held by combat leaves nothing armed past the stand-down
+- disabled: no authored file makes a parentless frame (events go through NS.addon)
 - disabled 6: the EllesmereUI callback, arriving while stood down, builds nothing and shows nothing
 - disabled 7: every verb answers while disabled; apply and clear refuse with one line
 - disabled 7: bare /pgfe and /pgfe debug diagnostics answer while disabled
@@ -481,15 +484,16 @@ Total.
 - menu selected: the selected preset stands off a plain preset under every shipped skin
 - menu selected: a ticked multi-select entry stands off an unticked one, and wears no value color
 
-### test_skin_picker.lua (16)
+### test_skin_picker.lua (17)
 
 - skin picker: skin.pickerSeen defaults to false, a skip-render row on the Skin tab
 - skin picker: the spec names this owner, its seams, the General page's Skin tab, and the test-mode eye
 - skin picker: it shows once at login on an unseen profile, scheduling nothing
 - skin picker: a profile that has seen it shows nothing at login
-- skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once, on a private frame
+- skin picker: in combat a start waits for PLAYER_REGEN_ENABLED on NS.addon, once
 - skin picker: a held start is dropped by the stand-down
-- skin picker: a dropped held start lets go of its frame, and the next one makes its own
+- skin picker: a dropped held start lets go of the combat edge, and the next one takes it again
+- skin notice: held by combat, shown on the combat edge, scheduling nothing
 - skin picker: never while the addon is switched off
 - skin picker: a new profile and a reset profile show it again; a seen one does not
 - skin picker: the player's close marks it seen; this addon's own hide does not
@@ -750,7 +754,7 @@ Total.
 | test_surface_parity.lua | 12 |
 | test_setup.lua | 20 |
 | test_slash.lua | 9 |
-| test_disabled.lua | 14 |
+| test_disabled.lua | 17 |
 | test_regions.lua | 12 |
 | test_targeting.lua | 9 |
 | test_season.lua | 8 |
@@ -771,7 +775,7 @@ Total.
 | test_titlebar.lua | 12 |
 | test_tooltips.lua | 10 |
 | test_menu_selected.lua | 2 |
-| test_skin_picker.lua | 16 |
+| test_skin_picker.lua | 17 |
 | test_skin_eui.lua | 17 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
@@ -791,4 +795,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **601** |
+| **Total** | **605** |

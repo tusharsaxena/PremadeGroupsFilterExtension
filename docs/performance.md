@@ -7,7 +7,7 @@ stays reserved and unregistered) and no suspend contract. `libs/LibKa0s/` stays 
 `Perf.lua` included.
 
 - **Criterion (a)** holds, and the sweep below is its proof: no `OnUpdate` handler, no repeating
-  ticker (the two `C_Timer.After` sites below are one-shots), and no event handler doing more than
+  ticker (the one `C_Timer.After` site below is a one-shot), and no event handler doing more than
   occasional work in combat.
 - **Criterion (b)** applies too. The capture windows open on the player's combat state
   (performance-§7), and this addon's hot paths run while the player browses the Group Finder, so
@@ -38,11 +38,11 @@ stays reserved and unregistered) and no suspend contract. `libs/LibKa0s/` stays 
 
 Swept with `grep -rn -E 'RegisterEvent|RegisterUnitEvent|OnUpdate|C_Timer|NewTicker|ScheduleTimer|ScheduleRepeatingTimer|hooksecurefunc|HookScript|SetScript'`
 over every file outside `libs/`, `tests/` and `docs/`. The search found no `OnUpdate`, ticker,
-repeating timer or AceTimer (removed, C-35). There are two one-shot `C_Timer.After` sites. One is
+repeating timer or AceTimer (removed, C-35). There is one one-shot `C_Timer.After` site,
 `settings/OptionsSetup.lua`'s `scheduleTimer`, the settings color picker's 50 ms drag throttle: one call per
-drag step, on a player action. The other is the skin notice's combat retry in
-`core/SkinSetup.lua`'s `NS.MaybeShowSkinNotice` (see the table). There are three registration sites, and every hook runs on a player
-UI action.
+drag step, on a player action. The skin notice's combat retry is the combat edge on `NS.addon` since
+PGE-30, no longer a timer. There are three registration sites, every one on `NS.addon` (no private
+event frame, events-frames-taint-§1, PGE-32), and every hook runs on a player UI action.
 
 | Site | Hit | Work per event or call | Runs in combat? |
 |---|---|---|---|
@@ -56,12 +56,11 @@ UI action.
 | `modules/RegionTags.lua`, `PAINTER_HOOKS` | `LFGListSearchEntry_Update`, `LFGListApplicationViewer_UpdateApplicantMember` | One row tag: 5.2 calls, 160 bytes | Only while the Group Finder repaints |
 | `modules/Panel.lua`, `tooltip` | Tooltip `OnEnter` / `OnLeave` | Fill and show `GameTooltip`; hide it | Player action |
 | `modules/Panel.lua`, `settings/Panel.lua` | `SetScript` / `HookScript` on the addon's own widgets (click, edit box, focus, settings `OnShow`) | One handler per player action | Player action |
-| `modules/Panel.lua`, `watchCombat` | `PLAYER_REGEN_DISABLED` on a private frame, the test mode's combat watch (R7-PG) | Registered only while the session-only test mode is on; its one act ends the mode through `state.testMode` (the panel docks or hides). Unregistered whenever the mode ends, so it fires at most once per test mode | Once, as combat starts, and only with test mode on |
-| `core/SkinSetup.lua`, `NS.MaybeShowSkinPicker` | `PLAYER_REGEN_ENABLED` on a private one-shot frame (D11) | Registered only while the first-run skin picker is held in combat; it unregisters and drops its frame when it fires, then shows the picker once. The stand-down drops it the same way | Once, as combat ends |
-| `core/SkinSetup.lua`, `NS.MaybeShowSkinNotice` | `C_Timer.After(NOTICE_RETRY, …)`, the skin notice's combat retry (SG-L3) | Only while the library's skin notice answers `combat`: one 5 s one-shot that asks again, and arms the next while combat lasts (one at a time, `noticeWaiting`). Once combat ends it shows the notice or nothing and stops | Every 5 s while a held notice waits |
+| `modules/Panel.lua`, `watchCombat` | `PLAYER_REGEN_DISABLED` on `NS.addon` (`OnTestModeCombat`), the test mode's combat watch (R7-PG) | Registered only while the session-only test mode is on; its one act ends the mode through `state.testMode` (the panel docks or hides). Unregistered whenever the mode ends, so it fires at most once per test mode | Once, as combat starts, and only with test mode on |
+| `core/SkinSetup.lua`, `NS.MaybeShowSkinPicker` and `NS.MaybeShowSkinNotice` | `PLAYER_REGEN_ENABLED` on `NS.addon` (`OnSkinCombatEnd`), one registration shared by the held first-run start (D11) and the held skin notice (SG-L3) | Registered only while a start or a notice is held in combat; it unregisters when it fires, then asks once again (the picker, or the notice alone). The stand-down drops both holds and the registration | Once, as combat ends |
 | `modules/Apply.lua`, `precheck` | `InCombatLockdown()` in `precheck` | Apply refuses in combat | Refused |
 
-`PLAYER_REGEN_DISABLED` and every other combat event are unregistered (the picker's one-shot
-`PLAYER_REGEN_ENABLED` exists only while a held start waits, and the test mode's
+`PLAYER_REGEN_DISABLED` and every other combat event are unregistered (the one-shot
+`PLAYER_REGEN_ENABLED` exists only while a held start or notice waits, and the test mode's
 `PLAYER_REGEN_DISABLED` watch only while that session-only mode is on). `combatEvents` fires them
 with `InCombatLockdown` true and finds no handler and no call.

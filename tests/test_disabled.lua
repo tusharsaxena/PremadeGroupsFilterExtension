@@ -160,7 +160,8 @@ end
 -- ── step 6: survivors reached anyway write, say and show nothing ────────────────────────────────
 
 -- Every feature handler fired unconditionally (AceEvent's recorded handler is gone, so the method
--- each NS.FEATURE_EVENTS row names is called too), plus PLAYER_REGEN_DISABLED; every hook body
+-- each NS.FEATURE_EVENTS row names is called too; the test mode's combat edge has its own case
+-- below, PGE-05); every hook body
 -- that cannot be unhooked, driven through the function it hooks; and every panel widget callback.
 test("disabled 6: survivors reached anyway write, say and show nothing", function()
     local NS, m = running()
@@ -170,10 +171,10 @@ test("disabled 6: survivors reached anyway write, say and show nothing", functio
     quiet(m)
 
     for _, row in ipairs(NS.FEATURE_EVENTS) do
-        m.__fireUnconditional(NS.addon, row[1], "player")
+        -- red under: a row whose method is missing (the fire would reach nothing)
+        assertTrue(m.__fireUnconditional(NS.addon, row[1], "player") >= 1, row[1] .. " reached")
         NS.addon[row[2]](NS.addon, row[1], "player")
     end
-    m.__fireUnconditional(NS.addon, "PLAYER_REGEN_DISABLED")
 
     -- The PGF env hook.
     local env = { beastmastery_hunters = 1 }
@@ -222,6 +223,61 @@ test("disabled 6: survivors reached anyway write, say and show nothing", functio
     assertEqual(newlyShown(m, before), 0, "nothing shown")
     assertEqual(registered(m), "", "nothing re-registered")
     assertEqual(#m.__timers(), 0, "nothing scheduled")
+end)
+
+-- PGE-32 / PGE-05(a): the test mode's combat edge is an AceEvent handler on NS.addon, registered
+-- only while the mode is on, so the fire below has a handler to reach (a bare PLAYER_REGEN_DISABLED
+-- fire at NS.addon with the mode off reached nothing, and asserted on its own silence).
+test("disabled 6: the test mode's combat edge, reached after the stand-down, writes and says nothing", function()
+    local NS, m = running()
+    NS.SchemaRuntime.Set("state.testMode", true)
+    assertTrue(NS.Panel.IsTestMode())
+    local onAddon = false
+    for _, r in ipairs(m.__registrations()) do
+        if r.event == "PLAYER_REGEN_DISABLED" and r.target == NS.addon then onAddon = true end
+    end
+    -- red under: restore the private combatWatch frame in modules/Panel.lua
+    assertTrue(onAddon, "the combat edge is registered on NS.addon")
+    NS.addon:OnSlashCommand("disable")
+    quiet(m)
+    assertEqual(registered(m), "", "the stand-down let go of the combat edge")
+    assertTrue(m.__fireUnconditional(NS.addon, "PLAYER_REGEN_DISABLED") >= 1, "the handler was reached")
+    assertEqual(#m.__svWrites(), 0, "no SavedVariables write")
+    assertEqual(said(m), 0, "nothing said")
+end)
+
+-- PGE-30: the one-time skin notice, refused in combat, waits for the combat edge on NS.addon and
+-- never on an uncancelable C_Timer.After, so the stand-down leaves nothing armed that could write
+-- db.global.skinNotice later.
+test("disabled 6: a skin notice held by combat leaves nothing armed past the stand-down", function()
+    local NS, m = running({ inCombat = true })
+    NS.db.global.skinNotice = nil
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    NS.addon:OnSlashCommand("disable")
+    quiet(m)
+    m.inCombat = false
+    -- red under: restore C_Timer.After in NS.MaybeShowSkinNotice (core/SkinSetup.lua)
+    assertEqual(#m.__timers(), 0, "no pending retry")
+    for _, r in ipairs(m.__registrations()) do
+        -- The library's own combat lock (OptionsCombat) may hold the edge on its frame; not ours.
+        assertFalse(r.target == NS.addon, "the combat edge on NS.addon was let go of: " .. r.event)
+    end
+    assertTrue(m.__fireUnconditional(NS.addon, "PLAYER_REGEN_ENABLED") >= 1, "the handler was reached")
+    assertEqual(#m.__svWrites(), 0, "no SavedVariables write")
+    assertEqual(said(m), 0, "nothing said")
+end)
+
+-- events-frames-taint-§1: an addon that embeds AceEvent-3.0 hears events on it, never on a private
+-- parentless frame. A frame with a parent is UI, not an event carrier.
+test("disabled: no authored file makes a parentless frame (events go through NS.addon)", function()
+    for _, rel in ipairs(T.loadAddon.tocFiles) do
+        local path = rel:gsub("\\", "/")
+        local fh = assert(io.open(path, "rb"))
+        local src = fh:read("*a"); fh:close()
+        -- red under: restore the private combatWatch / pickerTarget frames
+        assertEqual(src:find("CreateFrame%(%s*[\"']Frame[\"']%s*%)"), nil, path)
+    end
 end)
 
 -- C-37's survivor: EllesmereUI's RegisterSkin cannot be undone, so its callback can arrive while

@@ -1208,11 +1208,11 @@ end
 -- the Master controls box, the launcher entry and the skin picker's preview stay one switch. While it
 -- is on and the dialog does not show the panel, the panel shows alone (standAlone) with the current
 -- filters; the dialog showing it docks it as before, and the mode stays on. Refused in combat and
--- ended when combat starts: PLAYER_REGEN_DISABLED is heard on a private frame registered only while
+-- ended when combat starts: PLAYER_REGEN_DISABLED is heard on NS.addon (OnTestModeCombat,
+-- events-frames-taint-§1: no private frame in an addon that embeds AceEvent), registered only while
 -- the mode is on, so nothing listens in combat at rest (the performance-§12 exemption). Reset all
 -- settings ends it (the row's default), and so does the stand-down.
 local testMode = false
-local combatWatch
 
 local function endOnCombat()
     if not testMode then return end
@@ -1220,15 +1220,15 @@ local function endOnCombat()
     NS.Print(L.TEST_MODE_COMBAT_END)
 end
 
+--- PLAYER_REGEN_DISABLED on NS.addon, while the test mode is on. Reached with the mode off (after
+--- the stand-down), endOnCombat returns at once.
+function NS.addon.OnTestModeCombat() endOnCombat() end
+
 local function watchCombat(on)
     if on then
-        if not combatWatch then
-            combatWatch = CreateFrame("Frame")
-            combatWatch:SetScript("OnEvent", endOnCombat)
-        end
-        NS.SafeRegisterEvent(combatWatch, "PLAYER_REGEN_DISABLED", nil, NS.rejectedEvents)
-    elseif combatWatch then
-        combatWatch:UnregisterAllEvents()
+        NS.SafeRegisterEvent(NS.addon, "PLAYER_REGEN_DISABLED", "OnTestModeCombat", NS.rejectedEvents)
+    else
+        NS.addon:UnregisterEvent("PLAYER_REGEN_DISABLED")
     end
 end
 
