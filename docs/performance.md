@@ -7,7 +7,7 @@ stays reserved and unregistered) and no suspend contract. `libs/LibKa0s/` stays 
 `Perf.lua` included.
 
 - **Criterion (a)** holds, and the sweep below is its proof: no `OnUpdate` handler, no repeating
-  ticker (the one `C_Timer.After` site below is a one-shot), and no event handler doing more than
+  ticker (the one `C_Timer.NewTimer` site below is a cancelable one-shot), and no event handler doing more than
   occasional work in combat.
 - **Criterion (b)** applies too. The capture windows open on the player's combat state
   (performance-§7), and this addon's hot paths run while the player browses the Group Finder, so
@@ -38,9 +38,11 @@ stays reserved and unregistered) and no suspend contract. `libs/LibKa0s/` stays 
 
 Swept with `grep -rn -E 'RegisterEvent|RegisterUnitEvent|OnUpdate|C_Timer|NewTicker|ScheduleTimer|ScheduleRepeatingTimer|hooksecurefunc|HookScript|SetScript'`
 over every file outside `libs/`, `tests/` and `docs/`. The search found no `OnUpdate`, ticker,
-repeating timer or AceTimer (removed, C-35). There is one one-shot `C_Timer.After` site,
-`settings/OptionsSetup.lua`'s `scheduleTimer`, the settings color picker's 50 ms drag throttle: one call per
-drag step, on a player action. The skin notice's combat retry is the combat edge on `NS.addon` since
+repeating timer or AceTimer (removed, C-35). There is one one-shot timer site,
+`settings/OptionsSetup.lua`'s `Settings.ScheduleTimer` (the descriptor's `scheduleTimer`), the settings
+color picker's 50 ms drag throttle: one cancelable `C_Timer.NewTimer` per drag step, on a player
+action. The stand-down commits a pending step at once and cancels its timer, so nothing wakes after it
+(PGE-31, slash-commands-§7). The skin notice's combat retry is the combat edge on `NS.addon` since
 PGE-30, no longer a timer. There are three registration sites, every one on `NS.addon` (no private
 event frame, events-frames-taint-§1, PGE-32), and every hook runs on a player UI action.
 

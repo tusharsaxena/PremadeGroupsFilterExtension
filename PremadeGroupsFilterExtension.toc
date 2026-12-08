@@ -117,7 +117,7 @@ settings\SchemaSetup.lua
 # settings\Panel.lua and settings\Slash.lua read NS.SchemaRuntime at load.
 settings\Schema.lua
 # LOAD-BEARING: publishes the LibKa0s-Options instance as Settings.Helpers; settings\Panel.lua calls
-# Helpers.MasterControls at file scope.
+# Helpers.MasterControls at file scope. Appends NS.STAND_DOWN (core\PGFE.lua): the color throttle's flush.
 settings\OptionsSetup.lua
 # LOAD-BEARING: reads NS.addon, NS.C (defaults\Profile.lua), Settings.Helpers (settings\OptionsSetup.lua),
 # NS.SchemaRuntime.AddRows and Settings.StampClosureRows (settings\Schema.lua) at file scope.

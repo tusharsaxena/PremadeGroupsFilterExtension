@@ -71,7 +71,7 @@ Total.
 - slash: player-facing lines go through NS.L (LibKa0s absent, the stub paths)
 - slash: player-facing lines go through NS.L (LibKa0s present)
 
-### test_disabled.lua (20)
+### test_disabled.lua (22)
 
 - disabled 1: enabled, the addon registers exactly the six events it declares
 - disabled 2-5: through /pgfe disable, nothing is registered, scheduled or shown
@@ -79,6 +79,8 @@ Total.
 - disabled 6: survivors reached anyway write, say and show nothing
 - disabled 6: the test mode's combat edge, reached after the stand-down, writes and says nothing
 - disabled 6: a skin notice held by combat leaves nothing armed past the stand-down
+- disabled 6: a pending color-drag commit runs once at the stand-down, and nothing wakes after
+- disabled 6: a color-drag commit that already fired is not run again at the stand-down
 - disabled: no authored file makes a parentless frame (events go through NS.addon)
 - disabled 6: the EllesmereUI callback, arriving while stood down, builds nothing and shows nothing
 - disabled 7: every verb answers while disabled; apply and clear refuse with one line
@@ -761,7 +763,7 @@ Total.
 | test_surface_parity.lua | 12 |
 | test_setup.lua | 20 |
 | test_slash.lua | 9 |
-| test_disabled.lua | 20 |
+| test_disabled.lua | 22 |
 | test_regions.lua | 12 |
 | test_targeting.lua | 9 |
 | test_season.lua | 8 |
@@ -802,4 +804,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **612** |
+| **Total** | **614** |

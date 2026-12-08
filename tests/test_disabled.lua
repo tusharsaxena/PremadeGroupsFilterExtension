@@ -268,6 +268,32 @@ test("disabled 6: a skin notice held by combat leaves nothing armed past the sta
     assertEqual(said(m), 0, "nothing said")
 end)
 
+-- PGE-31: the settings color picker's 50 ms drag throttle runs on a cancelable timer. The
+-- stand-down commits the player's last drag step at once and cancels the timer, so nothing wakes
+-- after it and no input is lost.
+test("disabled 6: a pending color-drag commit runs once at the stand-down, and nothing wakes after", function()
+    local NS, m = running()
+    local commits = 0
+    NS.addon.Settings.ScheduleTimer(function() commits = commits + 1 end, 0.05)
+    assertEqual(#m.__timers(), 1, "the throttle is armed")
+    NS.addon:OnSlashCommand("disable")
+    -- red under: restore C_Timer.After in Settings.ScheduleTimer (settings/OptionsSetup.lua)
+    assertEqual(commits, 1, "the stand-down committed the pending drag step")
+    assertEqual(#m.__timers(), 0, "no live timer past the stand-down")
+    assertEqual(m.__fireTimers(), 0, "nothing fires afterwards")
+    assertEqual(commits, 1, "committed exactly once")
+end)
+
+test("disabled 6: a color-drag commit that already fired is not run again at the stand-down", function()
+    local NS, m = running()
+    local commits = 0
+    NS.addon.Settings.ScheduleTimer(function() commits = commits + 1 end, 0.05)
+    assertEqual(m.__fireTimers(), 1)
+    assertEqual(commits, 1)
+    NS.addon:OnSlashCommand("disable")
+    assertEqual(commits, 1, "a fired throttle is not flushed again")
+end)
+
 -- events-frames-taint-§1: an addon that embeds AceEvent-3.0 hears events on it, never on a private
 -- parentless frame. A frame with a parent is UI, not an event carrier.
 test("disabled: no authored file makes a parentless frame (events go through NS.addon)", function()

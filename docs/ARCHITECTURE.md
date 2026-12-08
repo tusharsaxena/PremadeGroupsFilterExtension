@@ -219,6 +219,12 @@ asks the library's one-time skin notice (`NS.MaybeShowSkinNotice`, SG-L3; its re
 by both holds, let go of once neither waits), and the stand-down drops it too, so nothing armed
 outlives the stand-down to write `global.skinNotice` (PGE-30; it was an uncancelable `C_Timer.After`).
 
+The settings color picker's 50 ms drag throttle is the one timer (`Settings.ScheduleTimer`,
+`settings/OptionsSetup.lua`, the descriptor's `scheduleTimer`): a cancelable `C_Timer.NewTimer`,
+tracked until it fires. The stand-down runs a pending commit at once, so the player's last drag step
+is kept, and cancels its timer, so nothing wakes after the stand-down (PGE-31; it was an uncancelable
+`C_Timer.After`).
+
 EllesmereUI's skin callback is not this addon's: LibKa0s-Skin-1.0 registers the owner with
 `EllesmereUI.RegisterSkin` when `core/SkinSetup.lua` calls `RegisterOwner` at file load, and takes
 the facade when EllesmereUI calls back (see [EllesmereUI seams](#ellesmereui-seams)).

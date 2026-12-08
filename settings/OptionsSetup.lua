@@ -107,6 +107,31 @@ if not lib then
     return
 end
 local host = Settings.Helpers
+-- Backs the color picker's 50 ms drag throttle (the Region tags tab). The addon embeds no AceTimer,
+-- so the client's C_Timer; without it the drag commits every frame. The timer is a cancelable
+-- C_Timer.NewTimer, tracked until it fires (PGE-31, slash-commands-§7): the stand-down runs each
+-- pending callback at once, committing the player's last drag step, and cancels its timer, so
+-- nothing wakes after the stand-down and no input is lost.
+local pendingTimers = {}   -- handle -> the callback it will run
+function Settings.ScheduleTimer(fn, delay)
+    if not (C_Timer and C_Timer.NewTimer) then return fn() end
+    local handle
+    handle = C_Timer.NewTimer(delay, function()
+        pendingTimers[handle] = nil
+        fn()
+    end)
+    pendingTimers[handle] = fn
+    return handle
+end
+NS.STAND_DOWN = NS.STAND_DOWN or {}
+NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
+    local due = pendingTimers
+    pendingTimers = {}
+    for handle, fn in pairs(due) do
+        handle:Cancel()
+        fn()
+    end
+end
 local O = lib:New({
     parentTitle = "Ka0s Premade Groups Filter Extension",
     mainPanelName = "PremadeGroupsFilterExtensionParentPanel",
@@ -123,12 +148,7 @@ local O = lib:New({
     allRows     = function() return Settings.Schema end,
     validate = function() host.ValidateSchema() end,
     buildMain = function(ctx) Settings.Helpers.BuildMainContent(ctx) end,
-    -- Backs the color picker's 50 ms drag throttle (the Region tags tab). The addon embeds no
-    -- AceTimer, so the client's C_Timer.After; without it the drag commits every frame.
-    scheduleTimer = function(fn, delay)
-        if C_Timer and C_Timer.After then return C_Timer.After(delay, fn) end
-        fn()
-    end,
+    scheduleTimer = function(fn, delay) return Settings.ScheduleTimer(fn, delay) end,
     -- No colorDecode/colorEncode: the library's default keyed shape { r =, g =, b =, a = } is what
     -- defaults/Profile.lua stores and what `/pgfe set` parses a color into.
     bulkBegin = NS.SchemaRuntime.BulkBegin,
