@@ -107,6 +107,21 @@ test("apply: a damaged managed block refuses Apply and Clear", function()
     assertEqual(select(2, NS.Apply.Clear()), "MSG_DAMAGED")
 end)
 
+test("apply: user text ending in an inline -- comment refuses, writes nothing, prints why", function()
+    local NS, _, m = T.enableAddon{}
+    seasonFromScreenshot(m)
+    local user = "mprating >= 2500 -- my rating"
+    m.pgf.panel.state.expression = user
+    local f = NS.Filters.Get(); f.keyLevel = 14; f.compositionEnabled = true; f.noSameSpec = true
+    m.prints = {}
+    -- red under: drop the inline-comment check in Expression.Merge
+    NS.addon:OnSlashCommand("apply")
+    assertEqual(m.pgf.panel.state.expression, user, "the player's text is not rewritten")
+    assertEqual(m.pgf.calls.trigger, 0)
+    assertTrue(printed(m, NS.L.MSG_INLINE_COMMENT))
+    assertFalse(printed(m, NS.L.MSG_APPLIED:format(4, "14-14")))
+end)
+
 test("apply: /pgfe apply searches and prints; /pgfe clear prints", function()
     local NS, _, m = T.enableAddon{}
     seasonFromScreenshot(m)
@@ -274,6 +289,8 @@ local REFUSALS = {
     { "MSG_ALL_TIMED",    function(_, _, f) f.keyLevel = 2 end },
     { "MSG_DAMAGED",      function(NS, m)
         m.pgf.panel.state.expression = NS.Expression.MARK_BEGIN .. "\n( age <= 5 )" end },
+    { "MSG_INLINE_COMMENT", function(_, m, f)
+        f.noSameSpec = true; m.pgf.panel.state.expression = "voice -- note" end },
     -- Past Expression.MAX_LENGTH (2000) once the managed block is merged in front.
     { "MSG_TOOLONG",      function(_, m, f)
         f.noSameSpec = true; m.pgf.panel.state.expression = ("voice or "):rep(250) .. "voice" end },

@@ -18,7 +18,7 @@ NS.Apply = Apply
 Apply.LastRange = nil
 
 local VALIDATION_MSG = { badLevel = "MSG_BAD_LEVEL", badAge = "MSG_BAD_AGE" }
-local EXPR_MSG = { damaged = "MSG_DAMAGED", toolong = "MSG_TOOLONG" }
+local EXPR_MSG = { damaged = "MSG_DAMAGED", comment = "MSG_INLINE_COMMENT", toolong = "MSG_TOOLONG" }
 
 -- One debug line per Run/Clear outcome; the arguments pass through unchanged. MSG_NO_PGF names
 -- the missing seam.

@@ -131,6 +131,40 @@ test("expression: round trip keeps blank edge lines", function()
     assertEqual(X.Merge(merged, c), merged)
 end)
 
+-- PGF's normalizer (UI/Common.lua PGF.UI_NormalizeExpression) drops whole-line comments only and
+-- joins the rest with spaces, so an inline `--` on any user line would comment out the wrapper's
+-- closing `)` and PGF's loadstring would fail (no filtering at all).
+test("expression: user text with a trailing inline comment is refused, not wrapped", function()
+    local X = E()
+    -- red under: drop the inline-comment check in Expression.Merge
+    for _, s in ipairs{ "mprating >= 2500 -- my rating", "voice -- note\nor myrealm",
+                        "voice\nor myrealm --x" } do
+        local out, err = X.Merge(s, { "age <= 15" })
+        assertNil(out, s); assertEqual(err, "comment", s)
+    end
+end)
+
+test("expression: a -- inside a string literal or a whole-line comment is not an inline comment", function()
+    local X = E()
+    for _, s in ipairs{ 'name == "a--b"', "name == 'x -- y'", "-- note\nvoice", "  -- indented note\nvoice" } do
+        local out = X.Merge(s, { "age <= 15" })
+        assertTrue(out ~= nil, s)
+    end
+end)
+
+test("expression: an inline comment does not block Clear (nothing is wrapped)", function()
+    local X = E()
+    assertEqual(X.Merge("voice -- note", {}), "voice -- note")
+end)
+
+test("expression: the normalized form of an accepted merge never carries --", function()
+    local X = E()
+    for _, s in ipairs{ "", "voice", "-- note", "voice\n-- note\nor myrealm", "\nvoice\n" } do
+        local out = X.Merge(s, { "age <= 15", "pgfe_samespec == 0" })
+        assertNil(X.Normalize(out):find("--", 1, true), s)
+    end
+end)
+
 test("expression: over 2000 chars → toolong", function()
     local X = E()
     local out, err = X.Merge(string.rep("x", 1990), { "age <= 15" })

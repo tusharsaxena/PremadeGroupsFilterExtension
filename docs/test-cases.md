@@ -126,7 +126,7 @@ Total.
 - season: Apply with no panel still requests season data
 - season: short names fall back to initials without PGF's keyword table
 
-### test_expression.lua (18)
+### test_expression.lua (22)
 
 - expression: clauses in fixed order
 - expression: empty user text → bare block
@@ -143,6 +143,10 @@ Total.
 - expression: strip keeps blank edge lines
 - expression: clear keeps the user's blank edge lines
 - expression: round trip keeps blank edge lines
+- expression: user text with a trailing inline comment is refused, not wrapped
+- expression: a -- inside a string literal or a whole-line comment is not an inline comment
+- expression: an inline comment does not block Clear (nothing is wrapped)
+- expression: the normalized form of an accepted merge never carries --
 - expression: over 2000 chars → toolong
 - expression: the block passes everything when the env hook did not run
 - expression: without the hook, the user's own text still decides
@@ -229,7 +233,7 @@ Total.
 - bridge: env hook refuses when the seam is missing
 - bridge: HookDialog wires SwitchToPanel and both scripts
 
-### test_apply.lua (33)
+### test_apply.lua (35)
 
 - apply: the module publishes its namespace table
 - apply: N=14 ticks AOF/RLP/BV/KR, writes block, triggers, searches
@@ -239,6 +243,7 @@ Total.
 - apply: key targeting off leaves checkboxes alone; no search when not requested
 - apply: keeps user text; clear restores it
 - apply: a damaged managed block refuses Apply and Clear
+- apply: user text ending in an inline -- comment refuses, writes nothing, prints why
 - apply: /pgfe apply searches and prints; /pgfe clear prints
 - apply: /pgfe apply prints the refusal with its argument
 - apply: after Apply then /pgfe disable, PGF's evaluation passes groups again
@@ -258,6 +263,7 @@ Total.
 - apply: a MSG_LOADING refusal writes an [Apply] refused line
 - apply: a MSG_ALL_TIMED refusal writes an [Apply] refused line
 - apply: a MSG_DAMAGED refusal writes an [Apply] refused line
+- apply: a MSG_INLINE_COMMENT refusal writes an [Apply] refused line
 - apply: a MSG_TOOLONG refusal writes an [Apply] refused line
 - apply: a success writes the wrote and ok lines, and search only when searching
 - apply: a targeting-off success says the dungeon rows were untouched
@@ -748,13 +754,13 @@ Total.
 | test_regions.lua | 12 |
 | test_targeting.lua | 9 |
 | test_season.lua | 8 |
-| test_expression.lua | 18 |
+| test_expression.lua | 22 |
 | test_filters.lua | 12 |
 | test_presets.lua | 9 |
 | test_envinject.lua | 14 |
 | test_regiontags.lua | 14 |
 | test_bridge.lua | 18 |
-| test_apply.lua | 33 |
+| test_apply.lua | 35 |
 | test_panel.lua | 49 |
 | test_panel_layout.lua | 37 |
 | test_layers.lua | 9 |
@@ -785,4 +791,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **595** |
+| **Total** | **601** |

@@ -479,7 +479,10 @@ the `)` line after it. Three shapes are **damage**: a begin without an end, a cl
 refuse and leave the text alone. Deleting both the close marker and its `)` is refused the same way,
 on purpose: the text may well be recoverable, but Strip never guesses. Everything outside the block
 is kept line for line, blank edge lines included. No clauses means no block. Over 2000 characters
-(PGF's edit-box limit) refuses.
+(PGF's edit-box limit) refuses. User text with a `--` after other text on a line (outside a quoted
+string) refuses Apply with `MSG_INLINE_COMMENT`: PGF keeps that line and joins it with the next, so
+the comment would swallow the close `)` and the joined expression would not compile. Clear still
+works, since it wraps nothing.
 
 ## Known Limitations
 

@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1736636)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-595%2F595_passing-green)
+![Tests](https://img.shields.io/badge/Tests-601%2F601_passing-green)
 
 Retail only. A small companion to [Premade Groups Filter](https://www.curseforge.com/wow/addons/premade-groups-filter)
 for Mythic+. You type the key level you want to push (or let Smart pick it), and it ticks every
@@ -99,6 +99,7 @@ PGF's window match. `/pgfe` opens the settings and `/pgfe help` lists the comman
 | The Apply button is grayed out, or `/pgfe apply` says the extension's filters are off | Apply stays off while the filters are off. Tick **Use the extension's filters** (the panel's first box), then apply again. |
 | Apply says the advanced filter would exceed 2000 characters | Shorten your own text in Premade Groups Filter's advanced filter, then press Apply again. |
 | The panel says season data is loading | The game sends it a few seconds after login. Wait, then look again. |
+| Apply says your advanced filter has a -- comment after other text | Premade Groups Filter joins the advanced filter's lines into one, so a comment at the end of a line would cut off the rest. Move the comment onto its own line, then press Apply. |
 | Apply says the [pgfe] block is damaged | The lines between the `-- [pgfe]` markers in the advanced filter were changed by hand. Delete the block, markers included, and press Apply again. |
 | Something looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
