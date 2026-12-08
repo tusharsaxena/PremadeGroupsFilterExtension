@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1736636)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-620%2F620_passing-green)
+![Tests](https://img.shields.io/badge/Tests-623%2F623_passing-green)
 
 Retail only, because Mythic+ and Premade Groups Filter, the two things it builds on, do not exist on
 WoW Forever. A small companion to [Premade Groups Filter](https://www.curseforge.com/wow/addons/premade-groups-filter)
@@ -47,8 +47,8 @@ Type a key level, or leave **Smart** ticked and the addon picks the lowest level
 dungeon is still untimed. The panel lists your best timed level in each dungeon this season, with the
 ones you still need in gold. Set regions, playstyle, composition and the rest (hover any option to
 see what it does), then press **Apply**: Premade Groups Filter's dungeon checkboxes and advanced
-filter update and the search runs. **Clear** takes the extension's part back out and leaves your own
-text alone. `/pgfe apply` does the same as the button, so it works in a macro.
+filter update and the search runs. **Clear** takes the extension's part back out, puts the dungeon
+checkboxes back as you had them before Apply, and leaves your own text alone. `/pgfe apply` does the same as the button, so it works in a macro.
 
 Addons can't type into the Group Finder's search box, so the panel shows the key range (`14-14`, say)
 in **Copy into search box**. Click it, press Ctrl+C, then Enter to jump to the search box, then Ctrl+V

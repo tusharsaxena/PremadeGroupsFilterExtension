@@ -245,7 +245,7 @@ Total.
 - bridge: env hook refuses when the seam is missing
 - bridge: HookDialog wires SwitchToPanel and both scripts
 
-### test_apply.lua (36)
+### test_apply.lua (39)
 
 - apply: the module publishes its namespace table
 - apply: N=14 ticks AOF/RLP/BV/KR, writes block, triggers, searches
@@ -283,6 +283,9 @@ Total.
 - apply: a Clear refused in combat says it cannot clear, not apply (PGE-44)
 - apply: a Clear refusal and a Clear success each write one [Clear] line
 - apply: a filtersActive toggle writes one [Apply] toggled line
+- apply: Clear restores the dungeon ticks Apply replaced
+- apply: a second Apply keeps the first snapshot, so Clear still restores the player's picks
+- apply: a refused Apply takes no snapshot, and a Clear with none leaves the ticks alone
 
 ### test_panel.lua (50)
 
@@ -779,7 +782,7 @@ Total.
 | test_envinject.lua | 14 |
 | test_regiontags.lua | 14 |
 | test_bridge.lua | 18 |
-| test_apply.lua | 36 |
+| test_apply.lua | 39 |
 | test_panel.lua | 50 |
 | test_panel_layout.lua | 37 |
 | test_layers.lua | 9 |
@@ -810,4 +813,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **620** |
+| **Total** | **623** |

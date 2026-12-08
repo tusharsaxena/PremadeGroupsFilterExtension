@@ -385,3 +385,57 @@ test("apply: a filtersActive toggle writes one [Apply] toggled line", function()
     NS.Apply.OnFiltersToggled(true)
     assertEqual(logged(NS, "[Apply] filters toggled on"), 1)
 end)
+
+-- PGE-50 (owner ruling: option (a)): Apply snapshots the dungeon ticks it replaces; Clear puts them
+-- back, so "Clear takes the extension's part back out" holds for the checkboxes as for the text.
+local function ticks(s)
+    local out = {}
+    for i = 1, 8 do out[#out + 1] = s["dungeon" .. i] and "1" or "0" end
+    return table.concat(out)
+end
+
+-- red under: drop the snapshot restore from Apply.Clear
+test("apply: Clear restores the dungeon ticks Apply replaced", function()
+    local NS, _, m = T.enableAddon{}
+    seasonFromScreenshot(m)
+    local s = m.pgf.panel.state
+    s.dungeon1, s.dungeon3 = true, true      -- the player's own picks
+    NS.Filters.Get().keyLevel = 14
+    assertTrue(NS.Apply.Run{})
+    assertEqual(ticks(s), "00001111")
+    assertTrue(NS.Apply.Clear())
+    assertEqual(ticks(s), "10100000")
+    assertEqual(NS.addon.db.char.dungeonSnapshot, nil, "the snapshot is spent")
+end)
+
+-- red under: snapshot on every Apply instead of only when none is held
+test("apply: a second Apply keeps the first snapshot, so Clear still restores the player's picks", function()
+    local NS, _, m = T.enableAddon{}
+    seasonFromScreenshot(m)
+    local s = m.pgf.panel.state
+    s.dungeon2 = true
+    NS.Filters.Get().keyLevel = 14
+    assertTrue(NS.Apply.Run{})
+    NS.Filters.Get().keyLevel = 15
+    assertTrue(NS.Apply.Run{})
+    assertTrue(NS.Apply.Clear())
+    assertEqual(ticks(s), "01000000")
+end)
+
+test("apply: a refused Apply takes no snapshot, and a Clear with none leaves the ticks alone", function()
+    local NS, _, m = T.enableAddon{}
+    seasonFromScreenshot(m)
+    local s = m.pgf.panel.state
+    s.dungeon4 = true
+    NS.Filters.Get().smartKeyLevel = false
+    NS.Filters.Get().keyLevel = 2            -- everything timed: refused
+    assertFalse(NS.Apply.Run{})
+    assertEqual(NS.addon.db.char.dungeonSnapshot, nil)
+    NS.Filters.Get().keyTargeting = false     -- an Apply that leaves the checkboxes alone
+    NS.Filters.Get().keyLevel = 14
+    assertTrue(NS.Apply.Run{})
+    assertEqual(NS.addon.db.char.dungeonSnapshot, nil)
+    s.dungeon6 = true
+    assertTrue(NS.Apply.Clear())
+    assertEqual(ticks(s), "00010100")
+end)

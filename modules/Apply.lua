@@ -9,6 +9,11 @@ local _, NS = ...
 -- (Filters.ApplySmartLevel), so `/pgfe apply` and the button target the same level. Search() is
 -- called only when the caller is inside a hardware event (opts.search). Every return passes through
 -- done(), which writes one `[Apply]` / `[Clear]` debug line (`ok: KEY` or `refused: KEY`).
+--
+-- The dungeon checkboxes Apply replaces are the player's: the first Apply that writes them stores the
+-- ticks it found in char.dungeonSnapshot ([cmID] = true, kept across a reload like PGF's own state),
+-- and Clear hands them back to Bridge.SetDungeons and drops the snapshot (PGE-50). A later Apply while
+-- one is held keeps it, so Clear restores the player's picks, never an earlier Apply's.
 
 local Apply = NS.Apply or {}
 NS.Apply = Apply
@@ -71,7 +76,12 @@ function Apply.Run(opts)
         NS.Expression.BuildClauses(NS.Filters.ToClauseOpts(portal)))
     if not text then return done("Apply", false, EXPR_MSG[xErr]) end
     -- The rows PGF actually has for the targets, not #targets (a row without a cmId is skipped).
-    local ticked = targets and NS.Bridge.SetDungeons(NS.Targeting.ToSet(targets))
+    local ticked
+    if targets then
+        local char = NS.addon.db.char
+        if char.dungeonSnapshot == nil then char.dungeonSnapshot = NS.Bridge.GetDungeons() or {} end
+        ticked = NS.Bridge.SetDungeons(NS.Targeting.ToSet(targets))
+    end
     NS.Bridge.SetExpression(text)
     NS.Bridge.Commit()
     Apply.LastRange = targets and NS.Targeting.RangeText(f.keyLevel) or nil
@@ -85,7 +95,8 @@ function Apply.Run(opts)
     return done("Apply", true, "MSG_APPLIED", ticked, Apply.LastRange)
 end
 
---- Remove the managed block, restoring the user's own expression text.
+--- Remove the managed block, restoring the user's own expression text and the dungeon ticks the
+--- first Apply replaced (char.dungeonSnapshot), when it holds one.
 --- @return boolean ok
 --- @return string msgKey
 function Apply.Clear()
@@ -94,8 +105,14 @@ function Apply.Clear()
     local text, xErr = NS.Expression.Merge(NS.Bridge.GetExpression(), {})
     if not text then return done("Clear", false, EXPR_MSG[xErr]) end
     NS.Bridge.SetExpression(text)
+    local char = NS.addon.db.char
+    local snap = char.dungeonSnapshot
+    if snap then
+        NS.Bridge.SetDungeons(snap)
+        char.dungeonSnapshot = nil
+    end
     NS.Bridge.Commit()
-    NS.Debug("Clear", "wrote %d expr chars", #text)
+    NS.Debug("Clear", "wrote %d expr chars, dungeon rows %s", #text, snap and "restored" or "untouched")
     return done("Clear", true, "MSG_CLEARED")
 end
 

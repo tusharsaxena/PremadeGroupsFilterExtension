@@ -19,7 +19,7 @@ takes the next free number in its theme and a retired number is never reused.
 | DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | TEST-1..6 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), and *Reset all settings* through the library's reset (PGE-41) |
-| APPLY-1..28 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE) |
+| APPLY-1..29 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -245,7 +245,7 @@ substitute its numbers.
   group has a damage-dealing hunter of any spec. Switch spec without re-applying and refresh the
   search → the exclusion follows the new spec. Result: pass (owner-marked 2026-10-10)
 - **APPLY-6. User expression kept.** Type `voice` in PGF's advanced filter, Apply → the marked block
-  wraps your text; Clear → exactly `voice` remains and the dungeon ticks are unchanged. Repeat with
+  wraps your text; Clear → exactly `voice` remains and the dungeon ticks are back as before the Apply (amended for PGE-50, 2026-12-08; APPLY-29). Repeat with
   `mprating > 2000 or partyfit` → results honor both the block and the `or`. Result: pass (owner-marked 2026-10-10)
 - **APPLY-7. Presets across characters.** Save a preset with Save as…, log in on another character,
   pick it from the Presets menu → the options match; the first character's own options are
@@ -387,6 +387,13 @@ substitute its numbers.
   panel. Fail: a tooltip in a new place, a tooltip that stays after the pointer leaves its control, a
   tooltip of another frame that blinks out as the pointer leaves a panel control, or a Lua error.
   Result:
+- **APPLY-29. Clear puts the dungeon ticks back (PGE-50, 2026-12-08).** Open PGF's dialog on Dungeons,
+  tick two dungeons by hand and note which. Apply with key targeting on → the ticks change to the
+  untimed dungeons. Apply again at another key level, then press Clear → exactly your two hand-picked
+  dungeons are ticked again and the advanced filter holds only your own text. `/reload` between an
+  Apply and a Clear → Clear still restores them. With key targeting off, Apply then Clear → the ticks
+  are left as they were. Fail: Clear leaving Apply's ticks, restoring the first Apply's ticks instead
+  of yours, or a Lua error. Result:
 
 ## EllesmereUI skin
 
@@ -936,4 +943,4 @@ Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-
 
 Owed from the LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE, 2026-12-01): APPLY-28 and SKIN-59, new.
 
-Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, 2026-12-08): TEST-6 (PGE-41) and COMBAT-3 (PGE-44), new.
+Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, 2026-12-08): TEST-6 (PGE-41), COMBAT-3 (PGE-44) and APPLY-29 (PGE-50), new; APPLY-6 re-checked as amended (PGE-50).
