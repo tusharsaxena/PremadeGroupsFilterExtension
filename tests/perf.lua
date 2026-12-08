@@ -24,41 +24,45 @@
 -- bytes. PGF's own work inside PutPremadeRegionInfo (including its PremadeRegions lookup) is PGF's,
 -- not counted. Region lookups (`NS.Regions.GetRegion`) are counted separately as `lookups`.
 --
--- CEILINGS (measured 2026-10-31, Lua 5.1.5). A byte ceiling is the measured figure rounded up plus
+-- CEILINGS (measured 2026-10-31, Lua 5.1.5; the row painters and envNoPR's calls re-measured
+-- 2026-12-08 for PGE-51). A byte ceiling is the measured figure rounded up plus
 -- 24 bytes, smaller than one extra table per iteration (64 bytes here), so the smallest added
 -- allocation trips it. `envStoodDown` is pinned hard at 0 bytes and 0 calls: the early return must
 -- cost nothing. Call counts are pinned exactly. Raise one only by re-measuring and saying why; a
 -- rise is the finding.
 --
 --   scenario           bytes/iter  ceiling  api/iter (pinned)
---   envNoPR                 80.1       105  1.2  (1 GetCurrentRegion; GetRealmName for 1 leader in 5)
+--   envNoPR                 80.1       105  1.001  (1 GetCurrentRegion; the session's one GetRealmName
+--                                                 lands here, the first scenario, so 1001 calls)
 --   envWithPR                0.0        24  0
 --   envStoodDown             0.0         0  0
---   searchRowPaint         160.6       185  5.2  (2 GetCurrentRegion, 1 GetSearchResultInfo,
---                                                 1 GetText, 1 SetText; GetRealmName 1 in 5)
---   applicantRowPaint      160.4       185  5.2  (the same, GetApplicantMemberInfo for the read)
+--   searchRowPaint          81.3       106  4.0  (1 GetCurrentRegion, 1 GetSearchResultInfo,
+--                                                 1 GetText, 1 SetText)
+--   applicantRowPaint       81.1       106  4.0  (the same, GetApplicantMemberInfo for the read)
 --   combatEvents         18097.1     18122   92  (one firing of each event; EVENT_API has the split)
 --
--- envNoPR's 80 bytes and the row painters' 160 are the C-32 concat probe and nothing else:
--- LibKa0s's IsConcatSafe (`libs/LibKa0s/Core.lua:64`) builds a one-element table per call, once in
--- Regions.GetRegion and once more in RegionTags.Tag. combatEvents is dominated by
+-- envNoPR's 80 bytes and the row painters' 81 are the C-32 concat probe and nothing else:
+-- LibKa0s's IsConcatSafe (`libs/LibKa0s/Core.lua`) builds a one-element table per call, once per
+-- result in Regions.GetRegion and once per paint in RegionTags.Tag, which then calls
+-- Regions.GetRegionUnchecked. Before PGE-51 a paint probed twice and read the portal twice (160
+-- bytes, 5.2 calls), and a suffix-less name read GetRealmName each time (envNoPR 1.2). combatEvents is dominated by
 -- PLAYER_ENTERING_WORLD's full Panel.Refresh (about 7.6 KB) and the three season-data events, each
 -- reading the season once for Smart's level and the readout together (about 3.5 KB each; two reads,
 -- about 7 KB each, until PGE-47 took combatEvents from 28113.1 bytes and 143 calls).
 --
--- searchRowPaint's .6 over applicantRowPaint's .4 is a one-off of about 200 bytes across the loop,
--- not a per-paint cost: at 10000 iterations it reads 160.1. combatEvents read 30641.4 at the
--- 2026-10-31 run; the cause was the chevron and skin work on the Refresh path (a closure in
+-- searchRowPaint's .3 over applicantRowPaint's .1 is a one-off of about 200 bytes across the loop,
+-- not a per-paint cost: at 10000 iterations it reads about 80 (160.1 before PGE-51). combatEvents
+-- read 30641.4 at the 2026-10-31 run; the cause was the chevron and skin work on the Refresh path (a closure in
 -- SkinEscape, GetEUIStatus's tables, a throwaway list per tint, a re-anchor per layout) and all of
 -- it was removed, which took the figure below the 2026-10-10 one.
 
 local BYTE_CEILING = {
     envNoPR = 105, envWithPR = 24, envStoodDown = 0,
-    searchRowPaint = 185, applicantRowPaint = 185, combatEvents = 18122,
+    searchRowPaint = 106, applicantRowPaint = 106, combatEvents = 18122,
 }
 local API_PER_ITER = {
-    envNoPR = 1.2, envWithPR = 0, envStoodDown = 0,
-    searchRowPaint = 5.2, applicantRowPaint = 5.2, combatEvents = 92,
+    envNoPR = 1.001, envWithPR = 0, envStoodDown = 0,
+    searchRowPaint = 4.0, applicantRowPaint = 4.0, combatEvents = 92,
 }
 -- combatEvents: the calls ONE firing of each event makes, with InCombatLockdown answering true.
 -- The sweep in docs/performance.md names the work behind each figure.

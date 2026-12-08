@@ -8,7 +8,7 @@ local _, NS = ...
 -- off, or while PremadeRegions itself is loaded (it paints the same tag; two would stack). The tag
 -- goes onto Blizzard's font string through SetText with `..`, never string.format or table.concat,
 -- so a protected ("secret") string passes through untouched; a leader or applicant name that is not
--- concat-safe gets no tag (Regions.GetRegion would have to match on it).
+-- concat-safe gets no tag (Regions.GetRegionUnchecked would have to match on it).
 
 local RegionTags = NS.RegionTags or {}
 NS.RegionTags = RegionTags
@@ -64,8 +64,12 @@ end
 --- or a name that is not a plain string.
 --- @return string|nil
 function RegionTags.Tag(name)
-    if type(name) ~= "string" or not NS.IsConcatSafe(name) or not NS.Regions.GetPortal() then return nil end
-    local key = NS.Regions.GetRegion(name)
+    if type(name) ~= "string" or not NS.IsConcatSafe(name) then return nil end
+    local portal = NS.Regions.GetPortal()
+    if not portal then return nil end
+    -- The checks GetRegion would repeat are made: one portal read and one probe per paint (PGE-51).
+    -- An empty name keeps the unknown mark it had through GetRegion.
+    local key = name ~= "" and NS.Regions.GetRegionUnchecked(portal, name) or nil
     if not key then return unknownTag() end
     return RegionTags.Colored(key)
 end

@@ -99,7 +99,7 @@ Total.
 - disabled 10: a perf hold then disable, and disable then a perf hold, share one latch
 - disabled: a profile stored disabled stands down at the next enable
 
-### test_regions.lua (12)
+### test_regions.lua (14)
 
 - regions: the module publishes its namespace table
 - regions: normalize strips spaces, punctuation, case
@@ -113,6 +113,8 @@ Total.
 - regions: key and label tables cover all twelve buckets
 - regions: data integrity — no realm in two buckets, only known keys
 - regions: every bucket is populated
+- regions: the player's realm is read once for any number of suffix-less names
+- regions: GetRegionUnchecked answers for a portal the caller already read
 
 ### test_targeting.lua (9)
 
@@ -207,7 +209,7 @@ Total.
 - envinject: a protected leader name injects no region
 - envinject: a spec refresh logs the keywords once, and again only when they change
 
-### test_regiontags.lua (14)
+### test_regiontags.lua (15)
 
 - regiontags: a search row gets the leader's colored region in front of its activity
 - regiontags: a leader on the player's own realm, an unknown realm, an unsupported portal
@@ -223,6 +225,7 @@ Total.
 - regiontags: a changed color paints the next tag, and reset puts the default back
 - regiontags: /pgfe set takes a color in 0-255
 - regiontags: the Region tags tab shows each portal's tags and a picker per region
+- regiontags: a row paint reads the portal once and probes the name once
 
 ### test_bridge.lua (18)
 
@@ -773,14 +776,14 @@ Total.
 | test_setup.lua | 21 |
 | test_slash.lua | 10 |
 | test_disabled.lua | 22 |
-| test_regions.lua | 12 |
+| test_regions.lua | 14 |
 | test_targeting.lua | 9 |
 | test_season.lua | 8 |
 | test_expression.lua | 22 |
 | test_filters.lua | 12 |
 | test_presets.lua | 10 |
 | test_envinject.lua | 14 |
-| test_regiontags.lua | 14 |
+| test_regiontags.lua | 15 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 39 |
 | test_panel.lua | 50 |
@@ -813,4 +816,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **623** |
+| **Total** | **626** |
