@@ -119,6 +119,20 @@ function Bridge.GetDungeonState()
     return st.dungeon
 end
 
+--- The challenge-mode ids of the rows ticked now: the snapshot Apply takes before SetDungeons
+--- replaces them (PGE-50), handed back to SetDungeons by Clear.
+--- @return table|nil set  [cmID] = true; nil when there is no dungeon state
+function Bridge.GetDungeons()
+    local st, p = Bridge.GetDungeonState(), panel()
+    if not st then return nil end
+    local set = {}
+    for i = 1, NUM_DUNGEON_ROWS do
+        local row = p.Dungeons and p.Dungeons["Dungeon" .. i]
+        if row and row.cmId and st["dungeon" .. i] then set[row.cmId] = true end
+    end
+    return set
+end
+
 --- Tick exactly the rows whose challenge-mode id is in `set` and clear the rest. Rows are
 --- positional: row i holds cmId (UI/DungeonPanel.lua:210-211) and its state key is "dungeon"..i
 --- (UI/DungeonPanel.lua:168, 252).

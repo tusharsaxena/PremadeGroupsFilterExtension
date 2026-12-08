@@ -411,6 +411,7 @@ test("panel: Smart keeps the stored level until season data arrives, then follow
     local NS, _, m = T.enableAddon{}
     NS.Filters.Get().smartKeyLevel = true
     local f = NS.Panel.Create(); NS.Panel.Refresh()
+    f:Show()   -- a season event rewrites a shown panel's boxes only (PGE-47)
     assertEqual(NS.Filters.Get().keyLevel, 10, "no season data yet")
     seasonFromScreenshot(m)
     m.fireEvent("CHALLENGE_MODE_MAPS_UPDATE")

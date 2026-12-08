@@ -48,7 +48,7 @@ end
 NS.Launcher = lib:New({
     name  = addonName,
     icon  = ICON,
-    label = "Ka0s Premade Groups Filter Extension",
+    label = NS.BRAND,
 
     minimap = minimapStore,
 

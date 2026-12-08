@@ -46,7 +46,7 @@ test("diagnostics: dependencies reports the PGF seams as present", function()
     assertTrue(has(text, "PGF seams ok=true missing=none"), text)
 end)
 
--- red under: drop the store at EnvInject:89 (EnvInject.hooked = NS.Bridge.InstallEnvHook(...))
+-- red under: drop the module-level store in modules/EnvInject.lua (EnvInject.hooked = NS.Bridge.InstallEnvHook(...))
 test("diagnostics: dependencies reports every hook as installed", function()
     local NS = T.enableAddon{}
     local text = section(NS, "dependencies")

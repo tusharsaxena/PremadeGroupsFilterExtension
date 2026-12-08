@@ -108,6 +108,33 @@ test("slash: the library-absent stub still answers version and refuses enable ho
     assertTrue(printed(m, "unavailable"))
 end)
 
+-- PGE-46: the library-absent dispatcher runs every COMMANDS entry, so a feature verb must refuse on
+-- its own while the `disabled` hold is taken, with the one disabled line, as the library's would.
+test("slash: the library-absent stub refuses feature verbs while disabled (PGE-46)", function()
+    local NS, _, m = T.bootAddon{ skip = T.loadAddon.libFiles }
+    NS.Lifecycle:Hold(NS.HOLD_DISABLED)
+    assertTrue(NS.IsStoodDown())
+    local runs, clears = 0, 0
+    local run, clear = NS.Apply.Run, NS.Apply.Clear
+    NS.Apply.Run = function(...) runs = runs + 1; return run(...) end
+    NS.Apply.Clear = function(...) clears = clears + 1; return clear(...) end
+    local line = NS.SlashCommands:DisabledLine()
+    NS.addon:OnSlashCommand("version")   -- the first slash prints the one missing-library notice
+    for _, verb in ipairs({ "apply", "clear", "test", "skin" }) do
+        m.prints = {}
+        NS.addon:OnSlashCommand(verb)
+        -- red under: a degraded feature verb running while the disabled hold is taken
+        assertEqual(#m.prints, 1, verb .. ": " .. table.concat(m.prints, " | "))
+        assertTrue(m.prints[1]:find(line, 1, true) ~= nil, verb .. ": " .. tostring(m.prints[1]))
+    end
+    assertEqual(runs, 0, "Apply.Run not called")
+    assertEqual(clears, 0, "Apply.Clear not called")
+    m.prints = {}
+    NS.addon:OnSlashCommand("version")
+    assertTrue(printed(m, "1.0.0"), "a live verb still answers")
+    NS.Apply.Run, NS.Apply.Clear = run, clear
+end)
+
 -- C-25 (localization-§2): every player-facing line goes through NS.L. A swap "before loading" is
 -- not reachable (tests/loader.lua builds NS, and locales/enUS.lua builds NS.L at load), and a swap
 -- after load misses the strings built at load time. So the loader's afterFile hook wipes NS.L IN

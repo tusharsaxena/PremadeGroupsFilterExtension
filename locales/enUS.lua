@@ -6,6 +6,10 @@ local _, NS = ...
 -- game data is matched on stable ids and tokens (cmID, specID, classFile, role tokens), never on a
 -- localized display string.
 
+-- The brand, typed once (PGE-52): this is the TOC's first authored file, so every later file reads
+-- NS.BRAND at load. A proper name, never translated.
+NS.BRAND = "Ka0s Premade Groups Filter Extension"
+
 local L = setmetatable({}, {
     __index = function(_, k) return k end,
 })
@@ -24,8 +28,7 @@ L["all settings reset to defaults"] = "all settings reset to defaults"
 
 -- Slash command descriptions (NS.COMMANDS)
 L["List available commands"] = "List available commands"
-L["Open the Ka0s Premade Groups Filter Extension settings panel"] =
-    "Open the Ka0s Premade Groups Filter Extension settings panel"
+L["Open the %s settings panel"] = "Open the %s settings panel"
 L["Choose a skin: open the skin picker"] = "Choose a skin: open the skin picker"
 L["Test mode: show the filter panel on its own, without the Group Finder \226\128\148 `/pgfe test on|off`"] =
     "Test mode: show the filter panel on its own, without the Group Finder \226\128\148 `/pgfe test on|off`"
@@ -57,14 +60,16 @@ L["Remove this addon's block from the Advanced Filter Expression"] =
 
 -- Apply / Clear messages (modules/Apply.lua; the key is a message id, the value its format)
 L.MSG_COMBAT       = "Cannot apply in combat."
+L.MSG_COMBAT_CLEAR = "Cannot clear in combat."
 L.MSG_NO_PGF       = "Premade Groups Filter is missing or changed (%s not found); nothing was applied."
 L.MSG_NOT_DUNGEONS = "Open Premade Groups Filter on the Dungeons category first; nothing was applied."
 L.MSG_MINIMIZED    = "Maximize the Premade Groups Filter dialog first; nothing was applied."
 L.MSG_LOADING      = "Mythic+ season data is still loading; try again in a moment."
 L.MSG_ALL_TIMED    = "Every dungeon is already timed at +%d; nothing to target."
 L.MSG_BAD_LEVEL    = "Key level must be a whole number from 2 to 40."
-L.MSG_BAD_AGE      = "Max age must be a whole number of minutes from 1 to 240."
+L.MSG_BAD_AGE      = "Maximum age must be a whole number of minutes from 1 to 240."
 L.MSG_DAMAGED      = "The [pgfe] block in the Advanced Filter Expression is damaged; fix or delete it by hand."
+L.MSG_INLINE_COMMENT = "Your Advanced Filter Expression has a -- comment after other text on a line; move it onto its own line, then Apply."
 L.MSG_TOOLONG      = "The Advanced Filter Expression would exceed 2000 characters; nothing was applied."
 L.MSG_APPLIED      = "Applied: %d dungeon(s) targeted, key range %s."
 L.MSG_APPLIED_NO_TARGETING = "Applied (dungeon checkboxes left as they were)."
@@ -72,7 +77,7 @@ L.MSG_CLEARED      = "Removed this addon's block from the Advanced Filter Expres
 L.MSG_INACTIVE     = "The extension's filters are off; tick Use the extension's filters first."
 
 -- The attached panel (modules/Panel.lua; the key is a widget id, the value its text)
-L.PANEL_TITLE           = "Ka0s Premade Groups Filter Extension"
+L.PANEL_TITLE           = NS.BRAND
 L.PANEL_COLLAPSE_TIP    = "Collapse"
 L.PANEL_EXPAND_TIP      = "Expand"
 L.PANEL_SETTINGS_TIP    = "Open settings"
@@ -160,7 +165,7 @@ L.PLAYSTYLE_CARRY       = "Carry Offered"
 L.SELECT_ANY            = "Any"
 L.SELECT_ANY_TOOLTIP    = "No filter: every option passes. Ticking every option means the same."
 L.SELECT_COUNT          = "%d selected"
-L.MAX_AGE               = "Max group age"
+L.MAX_AGE               = "Maximum group age"
 L.MAX_AGE_TOOLTIP       = "Hide listings older than this many minutes."
 L.AGE_BOX_TOOLTIP       = "Minutes, a whole number from 1 to 240, kept on Enter."
 L.MINUTES               = "min"
@@ -210,6 +215,8 @@ L["Debug console"] = "Debug console"
 L["unknown command '%s'"] = "unknown command '%s'"
 L["v%s slash commands"] = "v%s slash commands"
 L["Settings panel is not available."] = "Settings panel is not available."
+-- slash-commands-§7 "Which refusal, by hold": the collection's wording, verbatim (PGE-12)
+L["Not available during a performance capture."] = "Not available during a performance capture."
 L["Debug console not ready yet"] = "Debug console not ready yet"
 L["|cffFFFF00%s|r takes a setting path: |cffFFFF00%s|r (try |cffFFFF00%s|r). To reset everything: |cffFFFF00%s|r."] =
     "|cffFFFF00%s|r takes a setting path: |cffFFFF00%s|r (try |cffFFFF00%s|r). To reset everything: |cffFFFF00%s|r."

@@ -209,28 +209,37 @@ local function depthOf(rel, rp, f, H, extent)
     return (top + bottom) / 2
 end
 
+-- The depth each of a region's anchors puts its top, bottom or middle at (nil when none does).
+local function anchoredEdges(r, f, H, extent)
+    local top, bottom, mid
+    for i = 1, #r.__points do
+        local p, rel, rp, _, y = r:GetPoint(i)
+        local d = depthOf(rel or r.__parent, rp or p, f, H, extent) - (y or 0)
+        if p:find("TOP", 1, true) then top = d
+        elseif p:find("BOTTOM", 1, true) then bottom = d
+        else mid = d end
+    end
+    return top, bottom, mid
+end
+
+-- The edges an anchor left open, filled from the region's height.
+local function filledEdges(top, bottom, mid, h)
+    if top and not bottom then bottom = top + h end
+    if bottom and not top then top = bottom - h end
+    if mid and not top then top, bottom = mid - h / 2, mid + h / 2 end
+    return top, bottom
+end
+
 local function extentFn(f, H)
     local extent
     extent = function(r)
-        local points = r.__points or {}
-        if #points == 0 then
+        if #(r.__points or {}) == 0 then
             local parent = r.__parent
             if parent == nil or parent == f then return 0, H end
             return extent(parent)
         end
-        local top, bottom, mid
-        for i = 1, #points do
-            local p, rel, rp, _, y = r:GetPoint(i)
-            local d = depthOf(rel or r.__parent, rp or p, f, H, extent) - (y or 0)
-            if p:find("TOP", 1, true) then top = d
-            elseif p:find("BOTTOM", 1, true) then bottom = d
-            else mid = d end
-        end
-        local h = r.__height or 0
-        if top and not bottom then bottom = top + h end
-        if bottom and not top then top = bottom - h end
-        if mid and not top then top, bottom = mid - h / 2, mid + h / 2 end
-        return top, bottom
+        local top, bottom, mid = anchoredEdges(r, f, H, extent)
+        return filledEdges(top, bottom, mid, r.__height or 0)
     end
     return extent
 end
@@ -650,16 +659,18 @@ end)
 
 -- ── no typed look values ────────────────────────────────────────────────────────────────────────
 
-test("skin: modules/Panel.lua types no color: no literal SetTextColor, tooltip color or markup", function()
+test("skin: modules/Panel.lua and modules/PanelRows.lua type no color: no literal SetTextColor, tooltip color or markup", function()
     -- anti-pattern #107: an addon's own frames read colors from the skin, never literals.
-    local fh = assert(io.open(T.root .. "/modules/Panel.lua", "rb"))
-    local src = fh:read("*a")
-    fh:close()
-    for line in src:gmatch("[^\n]+") do
-        local code = line:gsub("%-%-.*$", "")
-        assertFalse(code:find("SetTextColor%(%s*[%d%.]") ~= nil, "a typed text color: " .. line)
-        assertFalse(code:find("SetColorTexture%(%s*[%d%.]") ~= nil, "a typed texture color: " .. line)
-        assertFalse(code:find("SetText%([^,]+,%s*[%d%.]") ~= nil, "a typed tooltip color: " .. line)
-        assertFalse(code:find("|c%x%x%x%x%x%x%x%x") ~= nil, "a typed color escape: " .. line)
+    for _, rel in ipairs({ "modules/Panel.lua", "modules/PanelRows.lua" }) do
+        local fh = assert(io.open(T.root .. "/" .. rel, "rb"))
+        local src = fh:read("*a")
+        fh:close()
+        for line in src:gmatch("[^\n]+") do
+            local code = line:gsub("%-%-.*$", "")
+            assertFalse(code:find("SetTextColor%(%s*[%d%.]") ~= nil, "a typed text color: " .. line)
+            assertFalse(code:find("SetColorTexture%(%s*[%d%.]") ~= nil, "a typed texture color: " .. line)
+            assertFalse(code:find("SetText%([^,]+,%s*[%d%.]") ~= nil, "a typed tooltip color: " .. line)
+            assertFalse(code:find("|c%x%x%x%x%x%x%x%x") ~= nil, "a typed color escape: " .. line)
+        end
     end
 end)

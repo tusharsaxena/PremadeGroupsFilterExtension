@@ -107,6 +107,21 @@ test("apply: a damaged managed block refuses Apply and Clear", function()
     assertEqual(select(2, NS.Apply.Clear()), "MSG_DAMAGED")
 end)
 
+test("apply: user text ending in an inline -- comment refuses, writes nothing, prints why", function()
+    local NS, _, m = T.enableAddon{}
+    seasonFromScreenshot(m)
+    local user = "mprating >= 2500 -- my rating"
+    m.pgf.panel.state.expression = user
+    local f = NS.Filters.Get(); f.keyLevel = 14; f.compositionEnabled = true; f.noSameSpec = true
+    m.prints = {}
+    -- red under: drop the inline-comment check in Expression.Merge
+    NS.addon:OnSlashCommand("apply")
+    assertEqual(m.pgf.panel.state.expression, user, "the player's text is not rewritten")
+    assertEqual(m.pgf.calls.trigger, 0)
+    assertTrue(printed(m, NS.L.MSG_INLINE_COMMENT))
+    assertFalse(printed(m, NS.L.MSG_APPLIED:format(4, "14-14")))
+end)
+
 test("apply: /pgfe apply searches and prints; /pgfe clear prints", function()
     local NS, _, m = T.enableAddon{}
     seasonFromScreenshot(m)
@@ -274,6 +289,8 @@ local REFUSALS = {
     { "MSG_ALL_TIMED",    function(_, _, f) f.keyLevel = 2 end },
     { "MSG_DAMAGED",      function(NS, m)
         m.pgf.panel.state.expression = NS.Expression.MARK_BEGIN .. "\n( age <= 5 )" end },
+    { "MSG_INLINE_COMMENT", function(_, m, f)
+        f.noSameSpec = true; m.pgf.panel.state.expression = "voice -- note" end },
     -- Past Expression.MAX_LENGTH (2000) once the managed block is merged in front.
     { "MSG_TOOLONG",      function(_, m, f)
         f.noSameSpec = true; m.pgf.panel.state.expression = ("voice or "):rep(250) .. "voice" end },
@@ -331,12 +348,29 @@ test("apply: Clear refuses a wrapped block with its close marker deleted, and lo
     assertEqual(m.pgf.panel.state.expression, d, "nothing written")
 end)
 
+test("apply: a Clear refused in combat says it cannot clear, not apply (PGE-44)", function()
+    local NS, _, m = T.enableAddon{}
+    m.inCombat = true
+    m.prints = {}
+    local ok, key = NS.Apply.Clear()
+    assertFalse(ok)
+    -- red under: precheck answering MSG_COMBAT for Clear as for Run
+    assertEqual(key, "MSG_COMBAT_CLEAR")
+    NS.addon:OnSlashCommand("clear")
+    assertTrue(printed(m, "Cannot clear in combat."))
+    assertFalse(printed(m, NS.L.MSG_COMBAT))
+    m.prints = {}
+    NS.addon:OnSlashCommand("apply")
+    assertTrue(printed(m, NS.L.MSG_COMBAT), "Apply keeps its own line")
+    m.inCombat = false
+end)
+
 test("apply: a Clear refusal and a Clear success each write one [Clear] line", function()
     local NS, m = debugReady()
     m.inCombat = true
-    assertEqual(select(2, NS.Apply.Clear()), "MSG_COMBAT")
+    assertEqual(select(2, NS.Apply.Clear()), "MSG_COMBAT_CLEAR")
     -- red under: drop the done() logging
-    assertEqual(logged(NS, "[Clear] refused: MSG_COMBAT"), 1)
+    assertEqual(logged(NS, "[Clear] refused: MSG_COMBAT_CLEAR"), 1)
     m.inCombat = false
     NS.DebugLog:Clear()
     assertTrue((NS.Apply.Clear()))
@@ -350,4 +384,58 @@ test("apply: a filtersActive toggle writes one [Apply] toggled line", function()
     assertEqual(logged(NS, "[Apply] filters toggled off"), 1)
     NS.Apply.OnFiltersToggled(true)
     assertEqual(logged(NS, "[Apply] filters toggled on"), 1)
+end)
+
+-- PGE-50 (owner ruling: option (a)): Apply snapshots the dungeon ticks it replaces; Clear puts them
+-- back, so "Clear takes the extension's part back out" holds for the checkboxes as for the text.
+local function ticks(s)
+    local out = {}
+    for i = 1, 8 do out[#out + 1] = s["dungeon" .. i] and "1" or "0" end
+    return table.concat(out)
+end
+
+-- red under: drop the snapshot restore from Apply.Clear
+test("apply: Clear restores the dungeon ticks Apply replaced", function()
+    local NS, _, m = T.enableAddon{}
+    seasonFromScreenshot(m)
+    local s = m.pgf.panel.state
+    s.dungeon1, s.dungeon3 = true, true      -- the player's own picks
+    NS.Filters.Get().keyLevel = 14
+    assertTrue(NS.Apply.Run{})
+    assertEqual(ticks(s), "00001111")
+    assertTrue(NS.Apply.Clear())
+    assertEqual(ticks(s), "10100000")
+    assertEqual(NS.addon.db.char.dungeonSnapshot, nil, "the snapshot is spent")
+end)
+
+-- red under: snapshot on every Apply instead of only when none is held
+test("apply: a second Apply keeps the first snapshot, so Clear still restores the player's picks", function()
+    local NS, _, m = T.enableAddon{}
+    seasonFromScreenshot(m)
+    local s = m.pgf.panel.state
+    s.dungeon2 = true
+    NS.Filters.Get().keyLevel = 14
+    assertTrue(NS.Apply.Run{})
+    NS.Filters.Get().keyLevel = 15
+    assertTrue(NS.Apply.Run{})
+    assertTrue(NS.Apply.Clear())
+    assertEqual(ticks(s), "01000000")
+end)
+
+test("apply: a refused Apply takes no snapshot, and a Clear with none leaves the ticks alone", function()
+    local NS, _, m = T.enableAddon{}
+    seasonFromScreenshot(m)
+    local s = m.pgf.panel.state
+    s.dungeon4 = true
+    NS.Filters.Get().smartKeyLevel = false
+    NS.Filters.Get().keyLevel = 2            -- everything timed: refused
+    assertFalse(NS.Apply.Run{})
+    assertEqual(NS.addon.db.char.dungeonSnapshot, nil)
+    NS.Filters.Get().keyTargeting = false     -- an Apply that leaves the checkboxes alone
+    NS.Filters.Get().keyLevel = 14
+    assertTrue(NS.Apply.Run{})
+    assertEqual(NS.addon.db.char.dungeonSnapshot, nil)
+    s.dungeon6 = true
+    assertTrue(NS.Apply.Clear())
+    assertEqual(ticks(s), "00010100")
 end)

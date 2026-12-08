@@ -12,25 +12,47 @@ local PGFE = NS.addon
 local L    = NS.L
 
 local function helpers() return PGFE.Settings and PGFE.Settings.Helpers end
+
+-- slash-commands-§7, "Which refusal, by hold": the dispatcher's disabled line is chosen by the
+-- `disabled` hold, never by the bare latch, which a perf hold closes too.
+local function disabledHeld()
+    return NS.Lifecycle ~= nil and NS.Lifecycle:IsHeld(NS.HOLD_DISABLED) == true
+end
+
+-- A feature verb under the perf hold alone (the dispatcher let it through, the disabled hold being
+-- free) answers with the collection's one perf line and does nothing. Production takes no perf hold
+-- (the performance-§12 exemption); the shape is the standard's, pinned by tests/test_disabled.lua.
+-- Under the `disabled` hold it answers with the disabled line: the library's dispatcher refuses
+-- first (isEnabled), so this is reached only from the library-absent stub, which dispatches every
+-- COMMANDS entry (PGE-46, tests/test_slash.lua).
+local Sl   -- forward-declared: the handlers below reach it at call time
+local function feature(fn)
+    return function(...)
+        if disabledHeld() then return NS.Print(Sl:DisabledLine()) end
+        if NS.IsStoodDown() then
+            return NS.Print(L["Not available during a performance capture."])
+        end
+        return fn(...)
+    end
+end
 local function trim(s) return (s or ""):gsub("^%s+", ""):gsub("%s+$", "") end
 
 local ENABLED_PATH = "enabled"
 local TEST_PATH    = "state.testMode"
 
-local Sl   -- forward-declared: the handlers below reach it at call time
 local runConfig, runDebug, runReset, runResetAll, runEnabled, runApply, runClear, runTest
 
 local COMMANDS = {
     {"help",     L["List available commands"],
         function() Sl:PrintHelp() end},
-    {"config",   L["Open the Ka0s Premade Groups Filter Extension settings panel"],
+    {"config",   L["Open the %s settings panel"]:format(NS.BRAND),
         function() runConfig() end},
     -- The reserved skin verb (LibKa0s v1.82.0's O.SkinVerb, ruling D-16): the picker on demand.
     {"skin",     L["Choose a skin: open the skin picker"],
-        function() NS.RunSkinVerb() end},
+        feature(function() NS.RunSkinVerb() end)},
     -- The test mode (R7-PG): the attached panel on its own. A feature verb, refused while disabled.
     {"test",     L["Test mode: show the filter panel on its own, without the Group Finder \226\128\148 `/pgfe test on|off`"],
-        function(rest) runTest(rest) end},
+        feature(function(rest) runTest(rest) end)},
     {"enable",   L["Enable the addon"],
         function() runEnabled(true) end},
     {"disable",  L["Disable the addon"],
@@ -54,9 +76,9 @@ local COMMANDS = {
     {"diagnostics", L["Write the diagnostics report to the debug console"],
         function() NS.DebugLog:RunDiagnostics() end},
     {"apply",    L["Apply the filter options to Premade Groups Filter and search"],
-        function() runApply() end},
+        feature(function() runApply() end)},
     {"clear",    L["Remove this addon's block from the Advanced Filter Expression"],
-        function() runClear() end},
+        feature(function() runClear() end)},
 }
 NS.COMMANDS = COMMANDS
 PGFE.COMMANDS = COMMANDS
@@ -107,9 +129,11 @@ if not lib then
         end,
         HelpHeader   = function() return L["v%s slash commands"]:format(NS.Version()) end,
         DisabledLine = function()
-            return DISABLED_LINE_FORMAT:format("Ka0s Premade Groups Filter Extension", "/pgfe enable")
+            return DISABLED_LINE_FORMAT:format(NS.BRAND, "/pgfe enable")
         end,
         __disabledLineFormat = DISABLED_LINE_FORMAT,
+        -- LibKa0s v1.129.0 (Slash 24): the perf-hold line, the same string the library carries.
+        PerfHeldLine = function() return L["Not available during a performance capture."] end,
         CliList         = unavailable,
         CliGet          = unavailable,
         CliSet          = unavailable,
@@ -133,8 +157,8 @@ else
         slash        = "/pgfe",
         slashAliases = { "/premadegroupsfilterextension" },
         commands     = COMMANDS,                       -- passed IN, never owned by the library
-        isEnabled    = function() return not NS.IsStoodDown() end,
-        brandName    = "Ka0s Premade Groups Filter Extension",
+        isEnabled    = function() return not disabledHeld() end,
+        brandName    = NS.BRAND,
         liveVerbs    = liveVerbs,
         profiles     = function() return PGFE.db end,
         print        = function(line) NS.Print(line) end,

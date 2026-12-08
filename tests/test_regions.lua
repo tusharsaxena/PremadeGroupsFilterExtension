@@ -100,3 +100,21 @@ test("regions: every bucket is populated", function()
         end
     end
 end)
+
+-- PGE-51: the player's realm is read from the client once, not once per suffix-less name.
+-- red under: call GetRealmName() in Regions.GetRegionUnchecked on every suffix-less name
+test("regions: the player's realm is read once for any number of suffix-less names", function()
+    local NS, _, m = T.newAddon(); m.currentRegion = 1; m.realmName = "Frostmourne"
+    local real, calls = m.GetRealmName, 0
+    m.GetRealmName = function() calls = calls + 1; return real() end
+    for _ = 1, 5 do assertEqual(NS.Regions.GetRegion("Bob"), "oce") end
+    assertEqual(calls, 1)
+end)
+
+test("regions: GetRegionUnchecked answers for a portal the caller already read", function()
+    local NS, _, m = T.newAddon(); m.realmName = "Frostmourne"
+    assertEqual(NS.Regions.GetRegionUnchecked("US", "Bob-Barthilas"), "oce")
+    assertEqual(NS.Regions.GetRegionUnchecked("US", "Bob"), "oce")
+    assertEqual(NS.Regions.GetRegionUnchecked("EU", "Bob-Pozzodell'Eternità"), "ita")
+    assertNil(NS.Regions.GetRegionUnchecked("US", "Bob-NotARealm"))
+end)

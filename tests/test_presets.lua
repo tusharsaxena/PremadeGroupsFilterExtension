@@ -125,10 +125,25 @@ test("presets: Save and Load select; Delete of the selected one clears it", func
     NS.Presets.Delete("x"); assertEqual(NS.Presets.GetSelected(), nil)
 end)
 
-test("presets: a selection whose preset is gone from the shared registry reads as none", function()
+-- red under: GetSelected clearing char.selectedPreset itself (a getter writing SavedVariables, PGE-49)
+test("presets: a selection whose preset is gone from the shared registry reads as none, and the read writes nothing", function()
     local NS = T.bootAddon()
     NS.Presets.Save("shared")
     NS.addon.db.global.presets.shared = nil   -- deleted on another character
     assertEqual(NS.Presets.GetSelected(), nil)
-    assertEqual(NS.addon.db.char.selectedPreset, nil)
+    assertEqual(NS.addon.db.char.selectedPreset, "shared", "the getter leaves the stored name alone")
+end)
+
+-- red under: drop the Presets.PruneSelection call from PGFE:OnInitialize
+test("presets: login drops a selection whose preset another character deleted", function()
+    local NS = T.bootAddon()
+    NS.Presets.Save("gone"); NS.Presets.Save("kept")
+    assertTrue(NS.Presets.Load("gone"))
+    NS.addon.db.global.presets.gone = nil     -- deleted on another character
+    local NS2 = reboot(_G.PremadeGroupsFilterExtensionDB)
+    assertEqual(NS2.addon.db.char.selectedPreset, nil)
+    assertEqual(NS2.Presets.GetSelected(), nil)
+    assertTrue(NS2.Presets.Load("kept"))
+    local NS3 = reboot(_G.PremadeGroupsFilterExtensionDB)
+    assertEqual(NS3.addon.db.char.selectedPreset, "kept", "a live selection survives the prune")
 end)

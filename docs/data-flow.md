@@ -11,7 +11,7 @@ return is `ok, msgKey, ...` and `Apply.Report` prints `NS.L[msgKey]:format(...)`
 
 1. **Trigger.** The panel's Apply button `OnClick` (`Apply.Run{ search = true }`), or a typed
    `/pgfe apply`. Both are hardware events, which the search needs.
-2. **Prechecks.** `InCombatLockdown()` → `MSG_COMBAT`. `Bridge.Check()` names a missing PGF seam →
+2. **Prechecks.** `InCombatLockdown()` → `MSG_COMBAT` (Clear's own `MSG_COMBAT_CLEAR`, PGE-44). `Bridge.Check()` names a missing PGF seam →
    `MSG_NO_PGF`. `Bridge.IsDungeonCategory()` false (the dialog is on another category, or was
    never opened) → `MSG_NOT_DUNGEONS`. `Bridge.IsDungeonPanelActive()` false (the dialog is
    minimized, so PGF filters with its mini panel and the dungeon state would not take effect) →
@@ -34,9 +34,13 @@ return is `ok, msgKey, ...` and `Apply.Report` prints `NS.L[msgKey]:format(...)`
 6. **Expression.** `Filters.ToClauseOpts(portal)` → `Expression.BuildClauses` →
    `Expression.Merge(Bridge.GetExpression(), clauses)`. The read clears the edit box's focus first,
    so text the player is still typing is committed by PGF before it is read. A damaged block →
-   `MSG_DAMAGED`; over 2000 characters → `MSG_TOOLONG`. Block format:
-   [`ARCHITECTURE.md` → Expression block format](ARCHITECTURE.md#expression-block-format).
-7. **Writes.** `Bridge.SetDungeons(Targeting.ToSet(targets))` ticks row `i` when its `cmId` is a
+   `MSG_DAMAGED`; user text with a `--` comment after other text on a line → `MSG_INLINE_COMMENT`
+   (PGF joins the kept lines with spaces, so the comment would swallow the wrapper's closing `)`;
+   `Expression.HasInlineComment`); over 2000 characters → `MSG_TOOLONG`. Block format:
+   [`expression-block.md`](expression-block.md).
+7. **Writes.** While no `char.dungeonSnapshot` is held, `Bridge.GetDungeons()` stores the `cmId`s
+   ticked now there, for Clear to restore (PGE-50). Then
+   `Bridge.SetDungeons(Targeting.ToSet(targets))` ticks row `i` when its `cmId` is a
    target and clears it otherwise (positional keys `dungeon1..8`, mapped by scanning the rows, never
    hard-coded). `Bridge.SetExpression(text)`. Both land in `activeState.dungeon`.
 8. **Commit.** `Bridge.Commit()`: when the dungeon panel is the active panel, `panel:Init(state)` and
@@ -54,8 +58,12 @@ With key targeting off, step 5 is skipped and PGF's dungeon checkboxes are left 
 
 ## Clear
 
-`Apply.Clear()`: the same prechecks, then `Expression.Merge(text, {})` (strip only), write the
-expression back, commit. Dungeon checkboxes are untouched; a damaged block refuses (`MSG_DAMAGED`).
+`Apply.Clear()`: the same prechecks (refused in combat with `MSG_COMBAT_CLEAR`, *Cannot clear in combat.*), then `Expression.Merge(text, {})` (strip only), write the
+expression back, then, when `char.dungeonSnapshot` holds one, hand it to `Bridge.SetDungeons` and drop
+it, then commit; a damaged block refuses (`MSG_DAMAGED`). The snapshot is the set of `cmId`s ticked
+before the first Apply that wrote the checkboxes (`Bridge.GetDungeons`, taken in step 7 only while none
+is held), so Clear restores the player's own ticks, even after a reload (PGE-50). With no snapshot (no
+Apply with key targeting since the last Clear) the checkboxes are untouched.
 
 ## Per search result
 

@@ -172,3 +172,19 @@ test("regiontags: the Region tags tab shows each portal's tags and a picker per 
     for _, w in ipairs(ctx.scroll.children) do walk(w) end
     assertTrue(table.concat(labels, "\n"):find("|cffffffffRUS|r", 1, true) ~= nil, "preview refreshed")
 end)
+
+-- PGE-51: a row paint reads the portal once and probes the name once (RegionTags.Tag's own checks,
+-- then Regions.GetRegionUnchecked), not twice each through Regions.GetRegion.
+-- red under: call NS.Regions.GetRegion(name) from RegionTags.Tag
+test("regiontags: a row paint reads the portal once and probes the name once", function()
+    local NS, _, m = T.enableAddon{}
+    local realRegion, regionCalls = m.GetCurrentRegion, 0
+    m.GetCurrentRegion = function() regionCalls = regionCalls + 1; return realRegion() end
+    local realSafe, probes = NS.IsConcatSafe, 0
+    NS.IsConcatSafe = function(v) probes = probes + 1; return realSafe(v) end
+    local row = searchRow(m, 1, "Bob-Barthilas", "X")
+    NS.IsConcatSafe = realSafe
+    assertEqual(row.ActivityName.text, "|cffa330c9OCE|r X")
+    assertEqual(regionCalls, 1)
+    assertEqual(probes, 1)
+end)

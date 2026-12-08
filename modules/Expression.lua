@@ -84,11 +84,36 @@ function Expression.Strip(text)
     return table.concat(out, "\n"), true
 end
 
--- Returns the new expression text, or nil and "damaged" / "toolong".
+-- True when a line that PGF keeps (not a whole-line comment) carries a `--` outside a quoted
+-- string. PGF joins the kept lines with spaces, so such a comment swallows everything after it,
+-- the wrapper's closing `)` included, and the joined expression no longer compiles.
+function Expression.HasInlineComment(text)
+    for line in (text or ""):gmatch("([^\n]+)") do
+        if not line:match("^%s*%-%-") then
+            local quote, i, n = nil, 1, #line
+            while i <= n do
+                local ch = line:sub(i, i)
+                if quote then
+                    if ch == "\\" then i = i + 1 elseif ch == quote then quote = nil end
+                elseif ch == '"' or ch == "'" then
+                    quote = ch
+                elseif ch == "-" and line:sub(i + 1, i + 1) == "-" then
+                    return true
+                end
+                i = i + 1
+            end
+        end
+    end
+    return false
+end
+
+-- Returns the new expression text, or nil and "damaged" / "comment" / "toolong". "comment" is user
+-- text with an inline `--` (HasInlineComment): wrapping it would hand PGF an unclosed `(`.
 function Expression.Merge(text, clauses)
     local user, ok = Expression.Strip(text)
     if not ok then return nil, "damaged" end
     if #clauses == 0 then return user end
+    if Expression.HasInlineComment(user) then return nil, "comment" end
     -- `not pgfe_on or`: the block lives in PGF's state, which outlives this addon's runtime (a
     -- stand-down, an AddOns-list disable, an uninstall). Only the env hook sets pgfe_on, so when it
     -- did not run the block passes every group instead of comparing nil pgfe_* values.

@@ -35,7 +35,7 @@ libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 libs\LibKa0s\LibKa0s.xml
 
 # Locales
-# LOAD-BEARING: publishes NS.L, which core\CoreSetup.lua and every later file read at load.
+# LOAD-BEARING: publishes NS.L and NS.BRAND (PGE-52), which core\CoreSetup.lua and every later file read at load.
 locales\enUS.lua
 
 # Core -- dependency-correct order (layout-§1)
@@ -103,7 +103,10 @@ modules\EnvInject.lua
 modules\RegionTags.lua
 # Conventional: publishes NS.Apply; reads the other modules and NS.Bridge at call time.
 modules\Apply.lua
-# LOAD-BEARING: reads NS.L (locales\enUS.lua) and NS.addon, appends
+# LOAD-BEARING: reads NS.L (locales\enUS.lua) at load and publishes NS.PanelRows, which
+# modules\Panel.lua takes as file-scope upvalues at load, so it stays above it.
+modules\PanelRows.lua
+# LOAD-BEARING: reads NS.L (locales\enUS.lua), NS.PanelRows (modules\PanelRows.lua) and NS.addon, appends
 # NS.FEATURE_EVENTS/NS.STAND_DOWN/NS.STAND_UP (core\PGFE.lua), calls NS.Bridge.HookDialog
 # (core\PGFBridge.lua) at load.
 modules\Panel.lua
@@ -117,7 +120,7 @@ settings\SchemaSetup.lua
 # settings\Panel.lua and settings\Slash.lua read NS.SchemaRuntime at load.
 settings\Schema.lua
 # LOAD-BEARING: publishes the LibKa0s-Options instance as Settings.Helpers; settings\Panel.lua calls
-# Helpers.MasterControls at file scope.
+# Helpers.MasterControls at file scope. Appends NS.STAND_DOWN (core\PGFE.lua): the color throttle's flush.
 settings\OptionsSetup.lua
 # LOAD-BEARING: reads NS.addon, NS.C (defaults\Profile.lua), Settings.Helpers (settings\OptionsSetup.lua),
 # NS.SchemaRuntime.AddRows and Settings.StampClosureRows (settings\Schema.lua) at file scope.

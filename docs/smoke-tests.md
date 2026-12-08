@@ -15,11 +15,11 @@ takes the next free number in its theme and a retired number is never reused.
 | PANEL-1..6 | Settings panel | Landing page, General page, Defaults, the General page's layout after item 020, the Filters tab's note line, Master controls after the Sim checkbox re-cut (and, since R7-PG, its Test mode box) |
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
-| COMBAT-1..2 | Combat | Apply refusal, settings panel in combat |
+| COMBAT-1..3 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44) |
 | DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
-| TEST-1..5 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, and the panel alone looking like the docked one (R7-PG2) |
-| APPLY-1..28 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE) |
+| TEST-1..6 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), and *Reset all settings* through the library's reset (PGE-41) |
+| APPLY-1..29 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -110,6 +110,13 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
   each box once → it toggles as before; `/pgfe list` shows one new row, `state.testMode = false`.
   Fail: a Sim mode box, a moved or missing row, or a Lua error. Expectation changed 2026-11-04 (R7-PG:
   the Test mode box). Result:
+- **PANEL-7. The note gaps (RV-PremadeGroupsFilterExtension, LibKa0s#127, 2026-12-08).** Settings →
+  General → *Region tags*, under Ka0s Default and one other skin → each portal's preview line of colored
+  tags sits one row gap (8px, two pixels more than before) above its color pickers, and each portal
+  heading has the same gap above it as before, the first one included, never a doubled gap. With
+  EllesmereUI loaded and Premade Groups Filter's EllesmereUI skin not installed, *Filters* → the "is not
+  installed" line sits one row gap above its CurseForge link box, not touching it. Fail: a line touching
+  the control under it, a doubled gap, or a Lua error. Result:
 
 ## Test mode
 
@@ -155,6 +162,14 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   expand it → the same strip and arrow as docked. Open the Group Finder on Dungeons → it docks with no
   change of size; close it → alone again, the same. Fail: a narrower panel, overlapping rows, a title
   running into the arrow, or a Lua error. Result: Passed (owner, 2026-11-04)
+- **TEST-6. Reset all settings is the library's reset (PGE-41, 2026-12-08).** With the Group Finder
+  closed, `/pgfe test` → the panel shows alone. General → *Reset all settings* → Yes → the settings
+  page redraws at the defaults, and the first-run skin picker opens (a reset profile has not seen it)
+  with the panel showing alone under it as its preview. Close the picker → the panel is gone and the
+  Master controls **Test mode** box reads off. With `/pgfe debug` on, the reset writes one
+  `reset profile '<name>' to defaults (<n> rows)` line. Fail: the picker up with no panel under it, the
+  panel staying up after the picker closes, a second reset line, or a Lua error.
+  Result:
 
 ## Profiles
 
@@ -179,6 +194,10 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   Result: pass (owner-marked 2026-10-10)
 - **COMBAT-2. Settings in combat.** In combat, `/pgfe config` → a gray refusal; no taint error after
   combat. Result: pass (owner-marked 2026-10-10)
+- **COMBAT-3. Clear refused in combat (PGE-44, 2026-12-08).** Attack a training dummy, press Clear (and
+  type `/pgfe clear`) → the line `Cannot clear in combat.`; nothing in PGF changes. Fail: the line
+  `Cannot apply in combat.`, a changed filter expression, or a Lua error.
+  Result:
 
 ## Diagnostics
 
@@ -233,7 +252,7 @@ substitute its numbers.
   group has a damage-dealing hunter of any spec. Switch spec without re-applying and refresh the
   search → the exclusion follows the new spec. Result: pass (owner-marked 2026-10-10)
 - **APPLY-6. User expression kept.** Type `voice` in PGF's advanced filter, Apply → the marked block
-  wraps your text; Clear → exactly `voice` remains and the dungeon ticks are unchanged. Repeat with
+  wraps your text; Clear → exactly `voice` remains and the dungeon ticks are back as before the Apply (amended for PGE-50, 2026-12-08; APPLY-29). Repeat with
   `mprating > 2000 or partyfit` → results honor both the block and the `or`. Result: pass (owner-marked 2026-10-10)
 - **APPLY-7. Presets across characters.** Save a preset with Save as…, log in on another character,
   pick it from the Presets menu → the options match; the first character's own options are
@@ -252,7 +271,7 @@ substitute its numbers.
 - **APPLY-10. Experienced leader.** *Experienced leader* on at N=14, Apply → the block holds
   `( mpmapintime and mpmapmaxkey >= 14 )`; open a few listed groups' leader tooltips → each has timed
   that dungeon at 14 or higher. Result: pass (owner-marked 2026-10-10)
-- **APPLY-11. Max group age.** *Max group age* on, 5 minutes, Apply → no listing older than five
+- **APPLY-11. Maximum group age.** *Maximum group age* on, 5 minutes, Apply → no listing older than five
   minutes appears (PGF's age column or the listing tooltip). Result: pass (owner-marked 2026-10-10)
 - **APPLY-12. PGF minimized.** Minimize PGF's dialog while on Dungeons → the attached panel hides;
   `/pgfe apply` → `Maximize the Premade Groups Filter dialog first; nothing was applied.`, no search
@@ -290,7 +309,7 @@ substitute its numbers.
   hover a few listings → each is listed as Relaxed. Result: pass (owner-marked 2026-10-10)
 - **APPLY-19. Tooltips.** Hover each checkbox row, on the box and on its label → a tooltip names
   the option and says what it does (Untimed dungeons, Smart, Server regions, Playstyle,
-  Composition, Experienced leader, Max group age); clicking the label
+  Composition, Experienced leader, Maximum group age); clicking the label
   toggles the box. Hover the three number boxes, the four dropdown buttons, Save, Save
   as…, Delete, Apply, Clear and the copy field → each has a tooltip. Open the Server regions, Playstyle
   and Composition menus and hover each row, *Any* included → the row names the entry and says what it
@@ -301,7 +320,7 @@ substitute its numbers.
   checked here is unchanged.
 - **APPLY-20. Smart key level.** On a character that never used the addon, *Smart* is ticked and
   the panel matches the owner's defaults: Toggle, Untimed dungeons, Smart, Server regions, Playstyle and
-  Composition ticked (all three dropdowns read Any); Experienced leader and Max group age (15)
+  Composition ticked (all three dropdowns read Any); Experienced leader and Maximum group age (15)
   unticked. Note your best timed levels on the Mythic+ tab. Tick *Smart* →
   the level box grays out and cannot be focused or typed in (hovering it still shows its tooltip), and shows the lowest best timed level
   + 1 (best timed 12, 13, 13, 14 → 13; all four at 13 → 14); the readout and the copy field follow.
@@ -375,6 +394,21 @@ substitute its numbers.
   panel. Fail: a tooltip in a new place, a tooltip that stays after the pointer leaves its control, a
   tooltip of another frame that blinks out as the pointer leaves a panel control, or a Lua error.
   Result:
+- **APPLY-29. Clear puts the dungeon ticks back (PGE-50, 2026-12-08).** Open PGF's dialog on Dungeons,
+  tick two dungeons by hand and note which. Apply with key targeting on → the ticks change to the
+  untimed dungeons. Apply again at another key level, then press Clear → exactly your two hand-picked
+  dungeons are ticked again and the advanced filter holds only your own text. `/reload` between an
+  Apply and a Clear → Clear still restores them. With key targeting off, Apply then Clear → the ticks
+  are left as they were. Fail: Clear leaving Apply's ticks, restoring the first Apply's ticks instead
+  of yours, or a Lua error. Result:
+- **APPLY-30. The panel's edges after a scale change (RV-PremadeGroupsFilterExtension, LibKa0s#132,
+  2026-12-08).** Open PGF's dialog on Dungeons with the panel under it; note the 1px edges of the four
+  dropdowns (Region, Playstyle, Composition, preset). Change the UI scale in the game's settings and
+  reopen the Group Finder → the dropdown edges are still one crisp pixel, not blurred or two pixels
+  wide. Turn on the test mode (`/pgfe test`) with PGF closed, then off → the edges stay crisp in both
+  placements. `/fstack` over the dialog shows nothing new, and no Lua error or taint message appears
+  when opening the Group Finder or starting a search. Fail: a blurred or doubled edge, a Lua error, or
+  an "interface action failed" message. Result:
 
 ## EllesmereUI skin
 
@@ -923,3 +957,5 @@ Owed from the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BA
 Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md`, FB2-PGFE-01, LibKa0s v1.113.0, 2026-11-24): SKIN-58, new. No sim check: this addon runs no sim mode.
 
 Owed from the LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE, 2026-12-01): APPLY-28 and SKIN-59, new.
+
+Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, 2026-12-08): TEST-6 (PGE-41), COMBAT-3 (PGE-44) and APPLY-29 (PGE-50), new; APPLY-6 re-checked as amended (PGE-50). From its LibKa0s v1.129.0 re-vendor (RV-PremadeGroupsFilterExtension): APPLY-30 and PANEL-7, new.

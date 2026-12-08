@@ -48,7 +48,13 @@ deviations` names every writer.
 across reloads and logins. It is the `global.presets` registry's current-member pointer
 (architecture-§5, standard v2.82.0), owned by the registry writer `modules/Presets.lua`:
 `Presets.Save` and `Presets.Load` set it, `Presets.Delete` clears it, and `Presets.GetSelected` reads
-a name gone from `global.presets` as none.
+a name gone from `global.presets` as none, as a pure read. `Presets.PruneSelection`, called once from
+`PGFE:OnInitialize` after the migrations, clears that stale name (PGE-49).
+
+`char.dungeonSnapshot` (no default): `[cmID] = true` for each PGF dungeon row ticked before the
+first Apply that wrote the checkboxes. Owner `modules/Apply.lua`: `Apply.Run` stores it (through
+`Bridge.GetDungeons`) only while none is held, and `Apply.Clear` hands it back to
+`Bridge.SetDungeons` and clears it (PGE-50). Per character and saved, like PGF's own dungeon state.
 
 ## `global`
 

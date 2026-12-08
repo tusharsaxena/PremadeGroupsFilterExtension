@@ -148,11 +148,14 @@ function Filters.Validate()
 end
 
 -- Smart key level: with smartKeyLevel on, keyLevel is set to Targeting.SmartLevel over the season's
--- dungeons; with no season data yet the stored level stands. Returns the key level.
-function Filters.ApplySmartLevel()
+-- dungeons; with no season data yet the stored level stands. Returns the key level. `dungeons` is a
+-- list the caller already read (Season.GetDungeons; false for "still loading"), so one event reads
+-- the season once (PGE-47); nil reads it here.
+function Filters.ApplySmartLevel(dungeons)
     local f = Filters.Get()
     if not f.smartKeyLevel then return f.keyLevel end
-    local level = NS.Targeting.SmartLevel(NS.Season.GetDungeons())
+    if dungeons == nil then dungeons = NS.Season.GetDungeons() end
+    local level = NS.Targeting.SmartLevel(dungeons or nil)
     if level then f.keyLevel = level end
     return f.keyLevel
 end

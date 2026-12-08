@@ -92,7 +92,7 @@ local addonName, NS = ...
 
 local Skin = LibStub and LibStub("LibKa0s-Skin-1.0", true)
 
-local BRAND = "Ka0s Premade Groups Filter Extension"
+local BRAND = NS.BRAND
 local SOURCE_PATH, SKIN_PATH = "skin.source", "skin.skin"
 local PANEL_PATH, FONTS_PATH = "skin.ignorePanel", "skin.ignoreFonts"
 local FONT_PATH, TEXTURE_PATH = "skin.font", "skin.texture"
@@ -263,7 +263,14 @@ end
 
 local PICKER_PATH = "skin.pickerSeen"
 local TEST_PATH   = "state.testMode"
-local pickerTarget       -- the one-shot PLAYER_REGEN_ENABLED frame, while a start is held
+-- THE COMBAT EDGE (events-frames-taint-§1, slash-commands-§7; PGE-30, PGE-32). A picker start or a
+-- skin notice refused in combat waits for PLAYER_REGEN_ENABLED on NS.addon (this file loads above
+-- core/PGFE.lua, but NS IS the AceAddon object, so the method below is the addon's), registered only
+-- while one of them is held: nothing listens at rest. The handler unregisters before it re-asks, the
+-- stand-down drops both holds and the registration, and a handler reached anyway with nothing held
+-- returns at once, so nothing outlives the stand-down to write db.global.skinNotice.
+local pickerHeld   = false -- a first-run start waits for the combat edge
+local noticeWaiting = false -- the one-time skin notice waits for the combat edge
 local quietClose = false -- true while NS.HideSkinPicker takes the picker down
 
 local function options()
@@ -301,8 +308,36 @@ function NS.SkinPickerSpec()
     }
 end
 
+local function holdForCombatEnd()
+    local addon = NS.addon
+    if addon and NS.SafeRegisterEvent then
+        NS.SafeRegisterEvent(addon, "PLAYER_REGEN_ENABLED", "OnSkinCombatEnd", NS.rejectedEvents)
+    end
+end
+
+local function releaseCombatEnd()
+    if pickerHeld or noticeWaiting then return end
+    local addon = NS.addon
+    if addon and type(addon.UnregisterEvent) == "function" then addon:UnregisterEvent("PLAYER_REGEN_ENABLED") end
+end
+
 local function dropPickerDeferral()
-    if pickerTarget then pickerTarget:UnregisterAllEvents(); pickerTarget = nil end
+    pickerHeld = false
+    releaseCombatEnd()
+end
+
+local function dropNoticeWait()
+    noticeWaiting = false
+    releaseCombatEnd()
+end
+
+--- The combat edge (PLAYER_REGEN_ENABLED on NS.addon): ask again for whatever was held.
+function NS.OnSkinCombatEnd()
+    local picker, notice = pickerHeld, noticeWaiting
+    if not (picker or notice) then return end
+    pickerHeld, noticeWaiting = false, false
+    releaseCombatEnd()
+    if picker then NS.MaybeShowSkinPicker() else NS.MaybeShowSkinNotice() end
 end
 
 --- True while this profile has not closed the picker and the addon stands up.
@@ -337,15 +372,8 @@ function NS.MaybeShowSkinPicker()
         return nil
     end
     if inCombat() then
-        if not pickerTarget then
-            if type(_G.CreateFrame) ~= "function" then return nil end
-            pickerTarget = _G.CreateFrame("Frame")
-            pickerTarget:SetScript("OnEvent", function()
-                dropPickerDeferral()
-                NS.MaybeShowSkinPicker()
-            end)
-        end
-        NS.SafeRegisterEvent(pickerTarget, "PLAYER_REGEN_ENABLED", nil, NS.rejectedEvents)
+        pickerHeld = true
+        holdForCombatEnd()
         return nil
     end
     return O.SkinPicker(NS.SkinPickerSpec())
@@ -355,9 +383,7 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
-local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+-- switch never shows it twice. In combat nothing is claimed; it asks again on the combat edge (above).
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
@@ -379,12 +405,9 @@ function NS.MaybeShowSkinNotice()
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
+    if why == "combat" then
         noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
-            NS.MaybeShowSkinNotice()
-        end)
+        holdForCombatEnd()
     end
     return frame, why
 end
@@ -413,9 +436,13 @@ function NS.RunSkinVerb()
 end
 
 -- The picker goes down unmarked with the addon, so it comes back on the next login the addon stands
--- up for. This file loads above core/PGFE.lua, which keeps the list it finds.
+-- up for; a notice waiting for the combat edge is dropped with it. This file loads above
+-- core/PGFE.lua, which keeps the list it finds.
 NS.STAND_DOWN = NS.STAND_DOWN or {}
-NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function() NS.HideSkinPicker() end
+NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
+    NS.HideSkinPicker()
+    dropNoticeWait()
+end
 
 -- AceGUI keeps ONE callback per event name (options-ui-§19). Without the library's chain there is
 -- no skin restore to share the release with, so the host's work takes the callback, as it did
@@ -459,6 +486,13 @@ if not Skin then
 
     S.Token = function(name) return NS.SKIN_FALLBACK[name] end
     S.Color = color
+    -- LibKa0s v1.129.0 (Skin 19, LIB-TC-35): the token's inline escape around `text`, as the
+    -- library writes it; `tostring(text)` alone for a token the fallback table does not carry.
+    S.Escape = function(token, text)
+        local r, g, b = color(token)
+        if type(r) ~= "number" then return tostring(text) end
+        return ("|cff%02x%02x%02x%s|r"):format(escapeByte(r), escapeByte(g), escapeByte(b), tostring(text))
+    end
     S.Resolve = function(kind, value, fromSkin)
         if fromSkin or value == S.FROM_SKIN then return S.Token(kind) end
         return value

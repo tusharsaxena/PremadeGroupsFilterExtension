@@ -7,7 +7,7 @@ stays reserved and unregistered) and no suspend contract. `libs/LibKa0s/` stays 
 `Perf.lua` included.
 
 - **Criterion (a)** holds, and the sweep below is its proof: no `OnUpdate` handler, no repeating
-  ticker (the two `C_Timer.After` sites below are one-shots), and no event handler doing more than
+  ticker (the one `C_Timer.NewTimer` site below is a cancelable one-shot), and no event handler doing more than
   occasional work in combat.
 - **Criterion (b)** applies too. The capture windows open on the player's combat state
   (performance-§7), and this addon's hot paths run while the player browses the Group Finder, so
@@ -24,7 +24,8 @@ stays reserved and unregistered) and no suspend contract. `libs/LibKa0s/` stays 
   per result while it filters. The post-hook sets `pgfe_on` and two numbers from cached keywords.
   Only without PremadeRegions does it do one realm lookup, behind the C-32 concat probe.
 - **Per Group Finder row paint:** the two `modules/RegionTags.lua` post-hooks make one `C_LFGList`
-  read, the same lookup and one `SetText`. They do nothing while stood down, with `showRegionTags`
+  read, the same lookup (through `Regions.GetRegionUnchecked`, after the hook's own portal read and
+  concat probe, PGE-51) and one `SetText`. They do nothing while stood down, with `showRegionTags`
   off, or with PremadeRegions loaded.
 - **On Apply:** one pass over the season's 8 dungeons and PGF's 8 rows, one string build, then
   PGF's own re-filter. It is a player action, and it refuses in combat.
@@ -38,30 +39,31 @@ stays reserved and unregistered) and no suspend contract. `libs/LibKa0s/` stays 
 
 Swept with `grep -rn -E 'RegisterEvent|RegisterUnitEvent|OnUpdate|C_Timer|NewTicker|ScheduleTimer|ScheduleRepeatingTimer|hooksecurefunc|HookScript|SetScript'`
 over every file outside `libs/`, `tests/` and `docs/`. The search found no `OnUpdate`, ticker,
-repeating timer or AceTimer (removed, C-35). There are two one-shot `C_Timer.After` sites. One is
-`settings/OptionsSetup.lua`'s `scheduleTimer`, the settings color picker's 50 ms drag throttle: one call per
-drag step, on a player action. The other is the skin notice's combat retry in
-`core/SkinSetup.lua`'s `NS.MaybeShowSkinNotice` (see the table). There are three registration sites, and every hook runs on a player
-UI action.
+repeating timer or AceTimer (removed, C-35). There is one one-shot timer site,
+`settings/OptionsSetup.lua`'s `Settings.ScheduleTimer` (the descriptor's `scheduleTimer`), the settings
+color picker's 50 ms drag throttle: one cancelable `C_Timer.NewTimer` per drag step, on a player
+action. The stand-down commits a pending step at once and cancels its timer, so nothing wakes after it
+(PGE-31, slash-commands-§7). The skin notice's combat retry is the combat edge on `NS.addon` since
+PGE-30, no longer a timer. There are three registration sites (`core/PGFE.lua` `registerFeatureEvents`, `core/SkinSetup.lua`'s held-start retry and `modules/Panel.lua` `watchCombat`, as measured on 2026-12-08), every one on `NS.addon` (no private
+event frame, events-frames-taint-§1, PGE-32), and every hook runs on a player UI action.
 
 | Site | Hit | Work per event or call | Runs in combat? |
 |---|---|---|---|
-| `core/PGFE.lua` | `registerFeatureEvents`, through `NS.SafeRegisterEvent` (`core/CoreSetup.lua`) | The feature registration site. It registers the 6 `NS.FEATURE_EVENTS` rows below on enable and stand-up, and unregisters them on stand-down | — |
+| `core/PGFE.lua` | `registerFeatureEvents`, through `NS.SafeRegisterEvent` (`core/CoreSetup.lua`) | The feature registration site. It registers the `NS.FEATURE_EVENTS` rows below (the four rows naming them) on enable and stand-up, and unregisters them on stand-down | — |
 | `modules/EnvInject.lua`, its `NS.FEATURE_EVENTS` rows | `ACTIVE_PLAYER_SPECIALIZATION_CHANGED`, `PLAYER_SPECIALIZATION_CHANGED` | `RefreshPlayer`: 3 calls (spec index, spec info, `UnitClass`) | Rare (a spec change) |
-| `modules/Panel.lua`, its `NS.FEATURE_EVENTS` rows | `CHALLENGE_MODE_MAPS_UPDATE`, `CHALLENGE_MODE_COMPLETED`, `MYTHIC_PLUS_CURRENT_AFFIX_UPDATE` | `OnPanelSeasonData`: Smart level, then the readout rebuilt over 8 dungeons. 34 calls, about 8 KB | Rare (a season-data reply, a completed key, an affix change) |
+| `modules/Panel.lua`, its `NS.FEATURE_EVENTS` rows | `CHALLENGE_MODE_MAPS_UPDATE`, `CHALLENGE_MODE_COMPLETED`, `MYTHIC_PLUS_CURRENT_AFFIX_UPDATE` | `OnPanelSeasonData`: one season read shared by Smart's level and the readout over 8 dungeons, and no readout rebuild while the panel is hidden (its next show's Refresh rebuilds it). 17 calls, about 3.5 KB (34 and about 7 KB before PGE-47; `tests/perf.lua` `combatEvents` 92 calls and 18097.1 bytes, from 143 and 28113.1) | Rare (a season-data reply, a completed key, an affix change) |
 | `modules/Panel.lua`, its `NS.FEATURE_EVENTS` row | `PLAYER_ENTERING_WORLD` | Re-arms the season request, then `Panel.UpdateVisibility` (the readout as above). 35 calls | At a loading screen |
 | `core/PGFE.lua`, `PGFE:OnInitialize` | AceDB `OnProfileChanged` / `Copied` / `Reset` | Migrations, panel refresh, the latch re-read | Player action |
-| `core/PGFBridge.lua`, `Bridge.InstallEnvHook` | `hooksecurefunc(PGF, "PutPremadeRegionInfo")` | `EnvInject.Apply`, above: 1.2 calls and 80 bytes per result, 0 while stood down | Only while PGF filters a search the player started |
+| `core/PGFBridge.lua`, `Bridge.InstallEnvHook` | `hooksecurefunc(PGF, "PutPremadeRegionInfo")` | `EnvInject.Apply`, above: 1 call and 80 bytes per result (1.2 before PGE-51 read the player's realm once), 0 while stood down | Only while PGF filters a search the player started |
 | `core/PGFBridge.lua`, `Bridge.HookDialog` | `SwitchToPanel`, dialog `OnShow` / `OnHide` | `Panel.UpdateVisibility` | Player action |
-| `modules/RegionTags.lua`, `PAINTER_HOOKS` | `LFGListSearchEntry_Update`, `LFGListApplicationViewer_UpdateApplicantMember` | One row tag: 5.2 calls, 160 bytes | Only while the Group Finder repaints |
-| `modules/Panel.lua`, `tooltip` | Tooltip `OnEnter` / `OnLeave` | Fill and show `GameTooltip`; hide it | Player action |
+| `modules/RegionTags.lua`, `PAINTER_HOOKS` | `LFGListSearchEntry_Update`, `LFGListApplicationViewer_UpdateApplicantMember` | One row tag: 4 calls, 81 bytes (5.2 and 160 before PGE-51: one portal read and one concat probe per paint, the player's realm read once) | Only while the Group Finder repaints |
+| `modules/PanelRows.lua`, `tooltip` | Tooltip `OnEnter` / `OnLeave` | Fill and show `GameTooltip`; hide it | Player action |
 | `modules/Panel.lua`, `settings/Panel.lua` | `SetScript` / `HookScript` on the addon's own widgets (click, edit box, focus, settings `OnShow`) | One handler per player action | Player action |
-| `modules/Panel.lua`, `watchCombat` | `PLAYER_REGEN_DISABLED` on a private frame, the test mode's combat watch (R7-PG) | Registered only while the session-only test mode is on; its one act ends the mode through `state.testMode` (the panel docks or hides). Unregistered whenever the mode ends, so it fires at most once per test mode | Once, as combat starts, and only with test mode on |
-| `core/SkinSetup.lua`, `NS.MaybeShowSkinPicker` | `PLAYER_REGEN_ENABLED` on a private one-shot frame (D11) | Registered only while the first-run skin picker is held in combat; it unregisters and drops its frame when it fires, then shows the picker once. The stand-down drops it the same way | Once, as combat ends |
-| `core/SkinSetup.lua`, `NS.MaybeShowSkinNotice` | `C_Timer.After(NOTICE_RETRY, …)`, the skin notice's combat retry (SG-L3) | Only while the library's skin notice answers `combat`: one 5 s one-shot that asks again, and arms the next while combat lasts (one at a time, `noticeWaiting`). Once combat ends it shows the notice or nothing and stops | Every 5 s while a held notice waits |
+| `modules/Panel.lua`, `watchCombat` | `PLAYER_REGEN_DISABLED` on `NS.addon` (`OnTestModeCombat`), the test mode's combat watch (R7-PG) | Registered only while the session-only test mode is on; its one act ends the mode through `state.testMode` (the panel docks or hides). Unregistered whenever the mode ends, so it fires at most once per test mode | Once, as combat starts, and only with test mode on |
+| `core/SkinSetup.lua`, `NS.MaybeShowSkinPicker` and `NS.MaybeShowSkinNotice` | `PLAYER_REGEN_ENABLED` on `NS.addon` (`OnSkinCombatEnd`), one registration shared by the held first-run start (D11) and the held skin notice (SG-L3) | Registered only while a start or a notice is held in combat; it unregisters when it fires, then asks once again (the picker, or the notice alone). The stand-down drops both holds and the registration | Once, as combat ends |
 | `modules/Apply.lua`, `precheck` | `InCombatLockdown()` in `precheck` | Apply refuses in combat | Refused |
 
-`PLAYER_REGEN_DISABLED` and every other combat event are unregistered (the picker's one-shot
-`PLAYER_REGEN_ENABLED` exists only while a held start waits, and the test mode's
+`PLAYER_REGEN_DISABLED` and every other combat event are unregistered (the one-shot
+`PLAYER_REGEN_ENABLED` exists only while a held start or notice waits, and the test mode's
 `PLAYER_REGEN_DISABLED` watch only while that session-only mode is on). `combatEvents` fires them
 with `InCombatLockdown` true and finds no handler and no call.

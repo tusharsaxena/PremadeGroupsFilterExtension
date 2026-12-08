@@ -40,7 +40,7 @@ test("reset: Reset all settings sweeps the debug console off", function()
     assertFalse(NS.DebugLog:IsShown())
 end)
 
--- red under: drop resetExempt (settings/Schema.lua:103) AND make Settings.VetoedFromResetAll return only row.page == "profiles" (:159)
+-- red under: drop resetExempt (the SchemaRuntime descriptor in settings/Schema.lua) AND make Settings.VetoedFromResetAll return only row.page == "profiles"
 -- Two layers protect the row on this path: db:ResetProfile() leaves `global` alone and the walk
 -- reaches only sessionOnly rows (Settings.VetoedFromResetAll), and resetExempt vetoes it inside the
 -- bracket (libs/LibKa0s/Schema.lua:649). Red-proved: either mutation alone keeps this case green;
@@ -56,7 +56,7 @@ test("reset: Reset all settings leaves the minimap button hidden", function()
     assertFalse(m.minimapButtons[NAME].shown, "the button stays hidden")
 end)
 
--- red under: drop resetExempt on the minimap row (settings/Schema.lua:103)
+-- red under: drop resetExempt on the minimap row (the SchemaRuntime descriptor in settings/Schema.lua)
 -- The page Defaults path brackets its writes (bulkBegin), so resetExempt is its only layer.
 test("reset: the General page's Defaults leaves the minimap button hidden", function()
     local NS, _, m = T.enableAddon()
@@ -79,4 +79,51 @@ test("reset: Reset all settings while disabled comes back enabled and running", 
     assertTrue(NS.addon.db.profile.enabled)
     assertFalse(NS.Lifecycle:IsHeld(NS.HOLD_DISABLED), "the disabled hold is released")
     assertFalse(NS.IsStoodDown())
+end)
+
+-- PGE-41 (anti-pattern #47): the host's helper copy loop must not shadow the library's
+-- O.RestoreAllDefaults with a hand-rolled reset. The library's runs the act inside one bracket and
+-- closes with O.RefreshAllPanels(); the host's never refreshed the panels.
+local function countRefreshes(H)
+    local n, base = 0, H.RefreshAllPanels
+    H.RefreshAllPanels = function(...) n = n + 1; return base(...) end
+    return function() H.RefreshAllPanels = base; return n end
+end
+
+test("reset: Reset all settings is the library's RestoreAllDefaults, refreshing the panels once", function()
+    local NS = T.enableAddon()
+    local H = NS.addon.Settings.Helpers
+    local done = countRefreshes(H)
+    H.Set("filtersActive", false)
+    H.RestoreAllDefaults()
+    -- red under: restore Helpers.RestoreAllDefaults in settings/Schema.lua (the copy loop shadows the library's)
+    assertEqual(done(), 1, "one structural refresh")
+    assertTrue(H.Get("filtersActive"), "the profile was reset")
+end)
+
+test("reset: the Reset all popup's accept runs the library's reset", function()
+    local NS, _, m = T.enableAddon()
+    local H = NS.addon.Settings.Helpers
+    NS.addon.Settings.EnsureResetPopup()
+    local done = countRefreshes(H)
+    H.Set("filtersActive", false)
+    m.StaticPopupDialogs["PREMADEGROUPSFILTEREXTENSION_RESET_ALL"].OnAccept()
+    -- red under: the popup calling the host's captured Helpers table rather than Settings.Helpers
+    assertEqual(done(), 1, "one structural refresh")
+    assertTrue(H.Get("filtersActive"), "the profile was reset")
+end)
+
+test("reset: a profile reset still logs its counted row line once", function()
+    local NS = T.enableAddon()
+    local H = NS.addon.Settings.Helpers
+    NS.State.debug = true
+    H.Set("filtersActive", false)
+    NS.DebugLog:Clear()
+    H.RestoreAllDefaults()
+    local n = 0
+    for _, line in ipairs(NS.DebugLog.buffer) do
+        if line:find("reset profile 'Default' to defaults (", 1, true) then n = n + 1 end
+    end
+    -- red under: a resetProfile hook that resets the profile outside S.ResetCounted
+    assertEqual(n, 1, "the handler's one counted line")
 end)

@@ -1,13 +1,13 @@
 # Module map — Ka0s Premade Groups Filter Extension
 
 Every non-vendored file, in TOC load order, with its one responsibility. Vendored: `libs/` (Ace3,
-LibStub, CallbackHandler, LibSharedMedia, LibDataBroker, LibDBIcon, LibKa0s v1.124.1) and
+LibStub, CallbackHandler, LibSharedMedia, LibDataBroker, LibDBIcon, LibKa0s v1.129.0) and
 `tests/_kit/` (the LibKa0s test kit) — never edited here.
 
 ## Load order and why
 
 Libraries load first (the `# Libraries` block, LibKa0s last after Ace3). Then `locales/enUS.lua`
-(publishes `NS.L`), the `core/` setup files, `core/PGFBridge.lua`, `defaults/`, `modules/`, and
+(publishes `NS.L` and `NS.BRAND`, the brand string typed once, PGE-52), the `core/` setup files, `core/PGFBridge.lua`, `defaults/`, `modules/`, and
 `settings/` last. Every addon file's TOC line is annotated: `# LOAD-BEARING:` names what the file
 needs at load, `# Conventional` says it reads its neighbors at call time only, and `# LAST` marks the
 Profiles page. The constraints that fix the order:
@@ -19,6 +19,8 @@ Profiles page. The constraints that fix the order:
   at load; its degraded facade routes `Shell` to CoreSetup's `NS.ApplySkin`.
 - `core/Constants.lua` before `modules/`: `modules/Panel.lua` takes `NS.Constants.LAYERS` as a
   file-scope upvalue.
+- `modules/PanelRows.lua` before `modules/Panel.lua`: Panel takes the row builders and helpers off
+  `NS.PanelRows` as file-scope upvalues.
 - `core/MediaSetup.lua` before `core/PGFE.lua`: `NS.FONT_MONO` is resolved from `NS.MediaFont` at load.
 - `core/PGFE.lua` before every other addon file below it: it promotes `NS` to the AceAddon object
   and publishes `NS.PREFIX`, `NS.State`, `NS.FONT_MONO`, `NS.FEATURE_EVENTS`, `NS.STAND_DOWN` and
@@ -40,7 +42,7 @@ Profiles page. The constraints that fix the order:
 | File | Responsibility |
 |---|---|
 | `PremadeGroupsFilterExtension.toc` | Metadata and the load order |
-| `locales/enUS.lua` | `NS.L` with the key-is-English metatable fallback |
+| `locales/enUS.lua` | `NS.L` with the key-is-English metatable fallback; `NS.BRAND`, the only place the brand literal is typed (PGE-52) |
 | `core/CoreSetup.lua` | `LibKa0s-Core-1.0`: the `[PGFE]` printer, `SafeRegister*`, skin, close-button wrapper |
 | `core/SkinSetup.lua` | `LibKa0s-Skin-1.0`: the skin owner (the folder) registered at file load, `NS.Skin` (the facade, or a degraded one answering Ka0s Default), the `skin.*` read and write seams and apply functions, `NS.SkinColor` / `NS.SkinEscape`, EllesmereUI's status as the `eui` provider sees it, the owner-bound AceGUI painters, and the first-run skin picker |
 | `core/Constants.lua` | `NS.Constants.LAYERS`: the one layers table, every strata and level offset the addon sets, with the whole stack in its header comment (frame-layering-§5) |
@@ -66,6 +68,7 @@ Profiles page. The constraints that fix the order:
 | `modules/EnvInject.lua` | The PGF env post-hook body and the player's cached spec keywords; installs the hook at load |
 | `modules/RegionTags.lua` | The region tag on Group Finder rows and applicants; installs its two Blizzard hooks at load |
 | `modules/Apply.lua` | Apply / Clear orchestration: prechecks, validation, targeting, expression merge, bridge writes, search |
+| `modules/PanelRows.lua` | The panel's rows: widgets, tooltips, dropdowns, the presets row, the action row and the copy box; publishes `NS.PanelRows` (the builders, in order, and the helpers `modules/Panel.lua` calls) |
 | `modules/Panel.lua` | The panel attached under PGF's dialog, one frame painted through the skin under every skin and EllesmereUI; the session-only test mode that shows it alone (`Panel.SetTestMode`, R7-PG); installs the dialog hook at load |
 | `modules/Diagnostics.lua` | The sections of `/pgfe diagnostics` (`NS.Diagnostics.Sections()`, wired as the DebugLog descriptor's `diagnostics` hook in `core/DebugLogSetup.lua`) |
 | `settings/SchemaSetup.lua` | `LibKa0s-Schema-1.0` or its host stub |

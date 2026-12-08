@@ -53,7 +53,7 @@ end
 local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     prefix           = "",
     page             = "general",
-    addonName        = "Ka0s Premade Groups Filter Extension",
+    addonName        = NS.BRAND,
     frameless        = true,
     omit             = { visibility = true },
     debugConsolePath = "state.debugConsole",
@@ -169,16 +169,18 @@ local function renderRegionTab(ctx, rows)
     for _, row in ipairs(rows or {}) do
         if row.path == TAG_SWITCH_PATH then
             Helpers.RenderField(ctx, row)
-            ctx.lastGroup = TAG_SWITCH_PATH   -- so the first portal heading takes its top gap
         elseif row.regionKey then byKey[row.regionKey] = row end
     end
     for _, portal in ipairs({ "US", "EU" }) do
-        Helpers.Section(ctx, PORTAL_HEADINGS[portal])
-        local preview = Helpers.TextRow(ctx, Settings.RegionPreviewText(portal), { fontObject = "GameFontHighlightLarge" })
+        -- Each portal heading takes the section's top gap, the first one after the unheaded switch
+        -- included (LibKa0s#127: Section{gapAbove}, where a hand-set ctx.lastGroup stood).
+        Helpers.Section(ctx, PORTAL_HEADINGS[portal], { gapAbove = true })
+        -- The preview line takes the schema row gap above its color pickers (gapBelow).
+        local preview = Helpers.TextRow(ctx, Settings.RegionPreviewText(portal),
+            { fontObject = "GameFontHighlightLarge", gapBelow = true })
         if preview then
             ctx.refreshers[#ctx.refreshers + 1] = function() preview:SetText(Settings.RegionPreviewText(portal)) end
         end
-        Helpers.AddSpacer(scroll, 6)
         local line = AceGUI:Create("SimpleGroup")
         line:SetLayout("Flow")
         line:SetFullWidth(true)
@@ -186,7 +188,6 @@ local function renderRegionTab(ctx, rows)
             if byKey[key] then Helpers.RenderField(ctx, byKey[key], line, 1 / PICKERS_PER_LINE - 0.01) end
         end
         scroll:AddChild(line)
-        ctx.lastGroup = portal
     end
     Helpers.AddSpacer(scroll, 12)
     Helpers.InlineButtonPair(ctx, {
@@ -293,7 +294,8 @@ local function renderPGFSkinAdvice(ctx)
     if not state then return end
     local scroll = Helpers.EnsureScroll(ctx)
     if scroll then Helpers.AddSpacer(scroll, 12) end
-    Helpers.TextRow(ctx, PGF_SKIN_TEXT[state])
+    -- The link box sits one row gap under the line (LibKa0s#127), not flush on it.
+    Helpers.TextRow(ctx, PGF_SKIN_TEXT[state], { gapBelow = state == "missing" })
     if scroll and state == "missing" then addPGFSkinLink(scroll) end
 end
 

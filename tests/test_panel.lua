@@ -239,6 +239,7 @@ end)
 test("panel: readout says loading until the season data arrives", function()
     local NS, _, m = T.enableAddon{}
     NS.Panel.Create(); NS.Panel.Refresh()
+    NS.Panel.frame:Show()   -- a season event rebuilds a shown panel's readout only (PGE-47)
     assertEqual(NS.Panel.frame.readout:GetText(), NS.L.READOUT_LOADING)
     seasonFromScreenshot(m)
     m.fireEvent("CHALLENGE_MODE_MAPS_UPDATE")
@@ -288,6 +289,7 @@ test("panel: one event after a rollover already sends the re-armed request", fun
     NS.Filters.Get().smartKeyLevel = false
     seasonFromScreenshot(m)
     NS.Panel.Create(); NS.Panel.Refresh()
+    NS.Panel.frame:Show()   -- shown, so the readout reads the season (PGE-47: hidden, nothing reads)
     local before = m.mapInfoRequests
     m.mapTable = {}
     m.fireEvent("CHALLENGE_MODE_MAPS_UPDATE")
@@ -309,6 +311,7 @@ test("panel: the affix event recomputes Smart and leaves loading", function()
     local NS, _, m = T.enableAddon{}
     NS.Filters.Get().smartKeyLevel = true
     local f = NS.Panel.Create(); NS.Panel.Refresh()
+    f:Show()   -- a season event rewrites a shown panel's boxes and readout only (PGE-47)
     assertEqual(f.readout:GetText(), NS.L.READOUT_LOADING)
     seasonFromScreenshot(m)
     m.fireEvent("MYTHIC_PLUS_CURRENT_AFFIX_UPDATE")
@@ -316,6 +319,35 @@ test("panel: the affix event recomputes Smart and leaves loading", function()
     assertEqual(NS.Filters.Get().keyLevel, 14)
     assertEqual(f.levelBox:GetText(), "14")
     assertTrue(f.readout:GetText() ~= NS.L.READOUT_LOADING)
+end)
+
+-- PGE-47: a season event reads the season once (Smart's level and the readout share the list), and
+-- a hidden panel's readout is left for its next showing, whose Refresh rebuilds it.
+test("panel: a season event reads the season once and leaves a hidden readout for the next show", function()
+    local NS, _, m = T.enableAddon{}
+    NS.Filters.Get().smartKeyLevel = true
+    seasonFromScreenshot(m)
+    local f = NS.Panel.Create(); NS.Panel.Refresh()
+    f:Show()
+    local reads = 0
+    local get = m.C_ChallengeMode.GetMapTable
+    m.C_ChallengeMode.GetMapTable = function(...) reads = reads + 1; return get(...) end
+    m.fireEvent("CHALLENGE_MODE_COMPLETED")
+    -- red under: ApplySmartLevel and updateReadout each reading Season.GetDungeons
+    assertEqual(reads, 1, "one season read per event")
+    f:Hide()
+    local before = f.readout:GetText()
+    for id in pairs(m.seasonBest) do m.seasonBest[id] = { intime = { level = 25 } } end
+    reads = 0
+    m.fireEvent("CHALLENGE_MODE_COMPLETED")
+    -- red under: rebuilding a hidden panel's readout on every season event
+    assertEqual(f.readout:GetText(), before, "a hidden panel's readout is not rebuilt")
+    assertEqual(reads, 1, "Smart still reads once with the panel hidden")
+    assertEqual(NS.Filters.Get().keyLevel, 26, "Smart still recomputes the level")
+    NS.Panel.Refresh()   -- what UpdateVisibility runs as it shows the panel
+    assertTrue(f.readout:GetText() ~= before, "the next show rebuilds it")
+    assertTrue(f.readout:GetText():find("25", 1, true) ~= nil, f.readout:GetText())
+    m.C_ChallengeMode.GetMapTable = get
 end)
 
 -- C-29 (Panel half): every tooltip handler gates on the stand-down, so OnLeave cannot hide a
@@ -604,4 +636,75 @@ test("panel: visibility logs on change only, and again after a stand-down", func
     NS.addon:OnSlashCommand("enable")
     -- red under: drop the DebugForget on the STAND_DOWN hide
     assertEqual(logged(NS, "[Panel] shown"), 3)
+end)
+
+-- ── the pixel watch stops at the panel (LibKa0s#132, ISS-LK132) ─────────────────────────────────
+
+-- PGF's dialog and PVEFrame made frame-shaped, so LibKa0s-Core's pixel walk (GetObjectType,
+-- GetParent, SetScale) can climb from the panel into them. The PGF fake's dialog is a plain table,
+-- which ended the walk at the panel by accident; this gives the walk somewhere to go.
+local function frameShapedParents(m)
+    local function shape(t, parent)
+        t.GetObjectType = function() return "Frame" end
+        t.GetParent = function() return parent end
+        t.SetScale = function(self, s) self.__scale = s end
+        t.GetScale = function(self) return self.__scale or 1 end
+        return t
+    end
+    local pve = shape({}, m.UIParent)
+    shape(m.pgf.dialog, pve)
+    -- BackdropTemplate's SetBackdrop is a per-frame mixin method in the client, which is what
+    -- LibKa0s-Core's pixel backdrop reads (rawget); the mock answers it from the metatable, so a
+    -- flat dropdown would never start a pixel watch here. Model the mixin on the frames that ask.
+    local create = m.CreateFrame
+    m.CreateFrame = function(frameType, name, parent, template)
+        local fr = create(frameType, name, parent, template)
+        if template and template:find("BackdropTemplate", 1, true) then
+            local info
+            rawset(fr, "SetBackdrop", function(_, i) info = i end)
+            rawset(fr, "GetBackdrop", function() return info end)
+        end
+        return fr
+    end
+    return m.pgf.dialog, pve
+end
+
+local function scaleHooksOn(m, target)
+    local n = 0
+    for _, h in ipairs(m.hooks) do
+        if h.target == target and h.name == "SetScale" then n = n + 1 end
+    end
+    return n
+end
+
+test("panel: the flat dropdowns' pixel watch post-hooks no SetScale on PGF's dialog or PVEFrame", function()
+    local NS, _, m = T.enableAddon{}
+    local dialog, pve = frameShapedParents(m)
+    local f = NS.Panel.Create()
+    local Core = m.LibStub("LibKa0s-Core-1.0")
+    -- red under: drop the Core.PixelStop(f) in modules/Panel.lua's buildFrame
+    assertTrue(Core.__pxStops[f] == true, "the panel is a registered pixel stop")
+    assertEqual(scaleHooksOn(m, dialog), 0, "PremadeGroupsFilter's dialog is another addon's frame")
+    assertEqual(scaleHooksOn(m, pve), 0, "PVEFrame is Blizzard's")
+    assertTrue(scaleHooksOn(m, f) >= 1, "the panel's own scale is still watched (the stop is inclusive)")
+end)
+
+test("panel: a changed docked scale re-lays the pixel edges once, and an unchanged one not at all", function()
+    local NS, _, m = T.enableAddon{}
+    NS.Panel.Create()
+    local Core = m.LibStub("LibKa0s-Core-1.0")
+    local uiScale = m.UIParent.GetEffectiveScale
+    m.UIParent.GetEffectiveScale = function() return 1 end
+    local refreshes, orig = 0, Core.RefreshPixels
+    Core.RefreshPixels = function(...) refreshes = refreshes + 1; return orig(...) end
+    NS.Panel.UpdateVisibility(); NS.Panel.UpdateVisibility()
+    assertEqual(refreshes, 0, "the scale the panel was built at")
+    m.pgf.dialog.scale = 1.25
+    -- red under: drop relayPixels from Panel.UpdateVisibility
+    NS.Panel.UpdateVisibility()
+    assertEqual(refreshes, 1)
+    NS.Panel.UpdateVisibility()
+    assertEqual(refreshes, 1, "the same scale again re-lays nothing")
+    Core.RefreshPixels = orig
+    m.UIParent.GetEffectiveScale = uiScale
 end)

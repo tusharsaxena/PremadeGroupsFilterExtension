@@ -5,7 +5,7 @@
 -- What this addon owes the picker, and nothing the library pins itself: the spec it hands
 -- O.SkinPicker (its owner, its two seams, the General page's Skin tab, no eye, the close); WHEN it
 -- shows (a profile whose `skin.pickerSeen` is false, once at login and after every profile event,
--- never stood down, never in combat: held to PLAYER_REGEN_ENABLED on a one-shot private frame); and
+-- never stood down, never in combat: held to PLAYER_REGEN_ENABLED on NS.addon, one-shot); and
 -- that only the player's close marks it seen. Then the AceGUI rows this addon acquires past the
 -- Options proxy (the Profiles page's AceConfigDialog tree) painted for this owner, a host release
 -- chained onto the skin's restore, and the debug console painted for this owner.
@@ -39,6 +39,14 @@ local function spiedEnable(opts)
 end
 
 local function set(NS, path, v) NS.SchemaRuntime.Set(path, v) end
+
+-- Is PLAYER_REGEN_ENABLED registered on NS.addon (the combat-edge wait, PGE-30 / PGE-32)?
+local function regenOnAddon(NS, m)
+    for _, r in ipairs(m.__registrations()) do
+        if r.event == "PLAYER_REGEN_ENABLED" and r.target == NS.addon then return true end
+    end
+    return false
+end
 local function get(NS, path) return NS.SchemaRuntime.Get(path) end
 
 -- ── the key and the spec ─────────────────────────────────────────────────────────────────────────
@@ -99,7 +107,7 @@ test("skin picker: a profile that has seen it shows nothing at login", function(
     assertEqual(#calls, 0)
 end)
 
-test("skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once, on a private frame", function()
+test("skin picker: in combat a start waits for PLAYER_REGEN_ENABLED on NS.addon, once", function()
     -- red under: showing in combat, or a retry that stays registered after it fires.
     local NS, m, calls = spiedEnable({ inCombat = true })
     assertEqual(#calls, 0, "nothing shows in combat")
@@ -122,18 +130,32 @@ test("skin picker: a held start is dropped by the stand-down", function()
     assertEqual(#calls, 0, "the stand-down dropped the held start")
 end)
 
-test("skin picker: a dropped held start lets go of its frame, and the next one makes its own", function()
-    -- red under: a retry frame the addon keeps for the session once the deferral drops (D11).
-    local NS, m, calls = spiedEnable({ inCombat = true })
-    local made, base = 0, m.CreateFrame   -- the mock is the addon's _G
-    m.CreateFrame = function(...) made = made + 1; return base(...) end
+test("skin picker: a dropped held start lets go of the combat edge, and the next one takes it again", function()
+    -- red under: a deferral that stays registered once it drops (D11), or a private frame.
+    local NS, _, m = T.bootAddon({ inCombat = true })
+    NS.db.global.skinNotice = 99   -- seen: only the picker start is held
+    local calls = spy(NS)
+    T.settleSkinLogin(m)
+    NS.addon:OnEnable()
     NS.HideSkinPicker()                       -- drops the held start (a stand-down step)
+    assertFalse(regenOnAddon(NS, m), "the dropped deferral let go of PLAYER_REGEN_ENABLED")
     NS.MaybeShowSkinPicker()                  -- still in combat: held again
-    m.CreateFrame = base
-    assertEqual(made, 1, "the dropped deferral kept its frame, so no fresh one was made")
+    assertTrue(regenOnAddon(NS, m), "held again, on NS.addon")
     m.inCombat = false
     m.__fire("PLAYER_REGEN_ENABLED")
-    assertEqual(#calls, 1, "the fresh frame shows it on the combat edge")
+    assertEqual(#calls, 1, "the combat edge shows it")
+end)
+
+test("skin notice: held by combat, shown on the combat edge, scheduling nothing", function()
+    -- red under: restore C_Timer.After in NS.MaybeShowSkinNotice (core/SkinSetup.lua)
+    local NS, m, calls = spiedEnable({ inCombat = true })
+    assertEqual(#calls, 0, "nothing shows in combat")
+    assertEqual(#m.__timers(), 0, "no retry timer")
+    assertTrue(regenOnAddon(NS, m), "the wait is the combat edge on NS.addon")
+    m.inCombat = false
+    m.__fire("PLAYER_REGEN_ENABLED")
+    assertEqual(#calls, 1, "the combat edge shows it")
+    assertFalse(regenOnAddon(NS, m), "and lets go of the event")
 end)
 
 test("skin picker: never while the addon is switched off", function()

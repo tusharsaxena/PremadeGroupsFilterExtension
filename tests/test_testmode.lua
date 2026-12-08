@@ -123,11 +123,26 @@ test("test mode: the Master controls box is a session row whose write is the mod
     assertEqual(S.Get(PATH), false, "the verb and the box are one switch")
 end)
 
-test("test mode: Reset all settings ends it", function()
+-- The library's O.RestoreAllDefaults (PGE-41) sweeps the session rows, so the player's mode ends,
+-- and then resets the profile; a reset profile shows the first-run picker fresh (core/PGFE.lua
+-- reloadProfile), whose preview IS the test mode, so the mode is on again as the picker's, and the
+-- picker's close puts it away.
+test("test mode: Reset all settings ends it; the fresh picker's preview, closed, leaves it off", function()
     local NS = closedDialog()
+    local H = NS.addon.Settings.Helpers
     NS.SchemaRuntime.Set(PATH, true)
-    NS.addon.Settings.Helpers.RestoreAllDefaults()
-    assertFalse(NS.Panel.IsTestMode())
+    local ended = false
+    local base = NS.Panel.SetTestMode
+    NS.Panel.SetTestMode = function(on, ...)
+        if not on then ended = true end
+        return base(on, ...)
+    end
+    H.RestoreAllDefaults()
+    NS.Panel.SetTestMode = base
+    assertTrue(ended, "the session sweep ended the player's mode")
+    assertTrue(NS.Panel.IsTestMode(), "the reset profile's fresh picker previews in the mode")
+    H.HideSkinPicker()
+    assertFalse(NS.Panel.IsTestMode(), "the picker's close ends it")
     assertFalse(NS.Panel.frame:IsShown())
 end)
 
@@ -236,6 +251,32 @@ test("test mode: alone, the panel takes the width it was last docked at", functi
     m.pgf.dialog.shown, m.pgf.dialog.width = false, 300
     run(NS, m, "test")
     assertEqual(NS.Panel.frame:GetWidth(), 450, "the docked width it showed at")
+end)
+
+-- PGE-33: Panel.UpdateVisibility's four outcomes, pinned before it was split into helpers to bring it
+-- under CCN 15 (automated-tests-§3): docked and shown, alone in test mode, hidden, and the docked
+-- width carried to the next alone showing.
+test("test mode: UpdateVisibility's outcomes (docked, alone, hidden, docked width carried)", function()
+    local NS, m = closedDialog()
+    local f = NS.Panel.frame
+    -- red under: any helper of the split dropping a branch
+    assertFalse(f ~= nil and f:IsShown(), "hidden: no dialog, no test mode")
+    m.pgf.dialog.shown, m.pgf.dialog.width = true, 460
+    NS.Panel.UpdateVisibility()
+    f = NS.Panel.frame
+    assertTrue(f:IsShown() and isDocked(NS, m), "docked and shown while the dialog shows it")
+    assertFalse(f.alone == true)
+    assertEqual(f.dockedWidth, 460, "the dialog's width is kept while docked")
+    run(NS, m, "test")
+    assertTrue(f:IsShown() and isDocked(NS, m), "the test mode changes nothing while docked")
+    m.pgf.dialog.shown, m.pgf.dialog.width = false, 300
+    NS.Panel.UpdateVisibility()
+    assertTrue(isAlone(NS, m) and f.alone == true, "alone in test mode once the dialog hides")
+    assertEqual(f:GetWidth(), 460, "at the width it was last docked at")
+    assertEqual(f.dockedWidth, 460, "an alone pass does not overwrite the docked width")
+    run(NS, m, "test")
+    assertFalse(f:IsShown(), "hidden once the mode ends")
+    assertTrue(isDocked(NS, m) and not f.alone, "and docked again")
 end)
 
 test("test mode: alone, the panel takes the dialog's effective scale; docked again, its own", function()

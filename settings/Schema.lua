@@ -160,15 +160,24 @@ function Settings.VetoedFromResetAll(row)
     return row.page == "profiles" or not row.sessionOnly
 end
 
-function Helpers.RestoreAllDefaults()
+--- The active profile reset, counted for the OnProfileReset line (core/PGFE.lua) over the
+--- profile's rows only (the global ones survive a profile reset). The descriptor's `resetProfile`
+--- (settings/OptionsSetup.lua), so the library's O.RestoreAllDefaults runs it inside its bracket.
+function Settings.ResetProfileCounted()
     local db = PGFE.db
-    if db and db.ResetProfile then
-        local ok, err = pcall(S.ResetCounted, function() db:ResetProfile() end, notGlobal)
-        if not ok then
-            NS.Debug("Set", "reset profile '%s' to defaults (stopped by an error)", db:GetCurrentProfile())
-            error(err, 0)
-        end
+    if not (db and db.ResetProfile) then return end
+    local ok, err = pcall(S.ResetCounted, function() db:ResetProfile() end, notGlobal)
+    if not ok then
+        NS.Debug("Set", "reset profile '%s' to defaults (stopped by an error)", db:GetCurrentProfile())
+        error(err, 0)
     end
+end
+
+--- Reset all settings WITHOUT LibKa0s-Options (settings/OptionsSetup.lua's library-absent branch
+--- only): the profile reset, then the session rows. With the library this is O.RestoreAllDefaults,
+--- never shadowed (anti-pattern #47, PGE-41).
+function Settings.RestoreAllFallback()
+    Settings.ResetProfileCounted()
     S.BulkRun("reset", "profile", function(info)
         info.profileReset = true
         for _, def in ipairs(Schema) do
@@ -193,7 +202,8 @@ function Settings.EnsureResetPopup()
         whileDead    = true,
         hideOnEscape = true,
         OnAccept     = function()
-            Helpers.RestoreAllDefaults()
+            -- Settings.Helpers at call time: the LibKa0s-Options instance once it loaded.
+            Settings.Helpers.RestoreAllDefaults()
             pout(L["all settings reset to defaults"])
         end,
         OnHide       = NS.RestorePopupStrata,   -- puts back a lift over the panel (core/Popup.lua)

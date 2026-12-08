@@ -43,6 +43,26 @@ function Regions.Lookup(portal)
     return cached
 end
 
+-- The player's realm, read from the client once: a realm cannot change within a session (a
+-- character switch reloads the UI). An empty or nil answer is not kept, so an early read retries.
+local homeRealm
+local function playerRealm()
+    if homeRealm == nil then
+        local r = GetRealmName()
+        if r ~= nil and r ~= "" then homeRealm = r end
+        return r
+    end
+    return homeRealm
+end
+
+--- The region key for a name whose checks the caller already made: `portal` is GetPortal()'s
+--- non-nil answer and `name` a concat-safe, non-empty string (RegionTags.Tag, PGE-51).
+function Regions.GetRegionUnchecked(portal, name)
+    local realm = name:match("%-(.+)") or playerRealm()
+    if not realm then return nil end
+    return Regions.Lookup(portal)[Regions.Normalize(realm)]
+end
+
 function Regions.GetRegion(leaderName)
     local portal = Regions.GetPortal()
     if not portal then return nil end
@@ -50,7 +70,5 @@ function Regions.GetRegion(leaderName)
     -- pcall per search result inside PGF's loop, so it runs only on supported portals, after the
     -- cheap portal check. NS.IsConcatSafe is looked up at call time.
     if type(leaderName) ~= "string" or not NS.IsConcatSafe(leaderName) or leaderName == "" then return nil end
-    local realm = leaderName:match("%-(.+)") or GetRealmName()
-    if not realm then return nil end
-    return Regions.Lookup(portal)[Regions.Normalize(realm)]
+    return Regions.GetRegionUnchecked(portal, leaderName)
 end

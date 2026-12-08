@@ -107,6 +107,10 @@ function PGFE:OnInitialize()
     -- Before anything reads the profile (savedvariables-§1).
     self:RunMigrations()
 
+    -- A selected preset another character deleted reads as none; drop the stored name once here so
+    -- Presets.GetSelected stays a pure read (PGE-49).
+    if NS.Presets and NS.Presets.PruneSelection then NS.Presets.PruneSelection() end
+
     -- The skin the active profile names (core/SkinSetup.lua), right after the store and its
     -- migrations exist: the owner registered at file load, before AceDB, and has worn Ka0s Default
     -- since. Before any page or the attached panel is built, so the first paint is the profile's.
@@ -180,14 +184,15 @@ function PGFE:OnEnable()
     if NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end
 end
 
--- The [Init] session summary (debug-logging-§5): name, version, schema, profile, then state.
+-- The [Init] session summary (debug-logging-§5): name, version (NS.Version(), the TOC first, as
+-- every other surface; PGE-45), schema, profile, then state.
 function PGFE:InitSummary()
     local db = self.db
     local schema  = db and db.global and db.global.schemaVersion
     local profile = (db and db.GetCurrentProfile and db:GetCurrentProfile()) or "?"
     local enabled = db and db.profile and db.profile.enabled
     local line = ("%s v%s, schema v%s, profile '%s' (enabled=%s, PremadeRegions=%s)"):format(
-        addonName, tostring(NS.version), tostring(schema), tostring(profile), tostring(enabled),
+        addonName, NS.Version(), tostring(schema), tostring(profile), tostring(enabled),
         tostring(_G.PremadeRegions ~= nil))
     if #NS.rejectedEvents > 0 then
         line = line .. ", rejected events: " .. table.concat(NS.rejectedEvents, ", ")

@@ -9,6 +9,11 @@ local _, NS = ...
 -- (Filters.ApplySmartLevel), so `/pgfe apply` and the button target the same level. Search() is
 -- called only when the caller is inside a hardware event (opts.search). Every return passes through
 -- done(), which writes one `[Apply]` / `[Clear]` debug line (`ok: KEY` or `refused: KEY`).
+--
+-- The dungeon checkboxes Apply replaces are the player's: the first Apply that writes them stores the
+-- ticks it found in char.dungeonSnapshot ([cmID] = true, kept across a reload like PGF's own state),
+-- and Clear hands them back to Bridge.SetDungeons and drops the snapshot (PGE-50). A later Apply while
+-- one is held keeps it, so Clear restores the player's picks, never an earlier Apply's.
 
 local Apply = NS.Apply or {}
 NS.Apply = Apply
@@ -18,7 +23,7 @@ NS.Apply = Apply
 Apply.LastRange = nil
 
 local VALIDATION_MSG = { badLevel = "MSG_BAD_LEVEL", badAge = "MSG_BAD_AGE" }
-local EXPR_MSG = { damaged = "MSG_DAMAGED", toolong = "MSG_TOOLONG" }
+local EXPR_MSG = { damaged = "MSG_DAMAGED", comment = "MSG_INLINE_COMMENT", toolong = "MSG_TOOLONG" }
 
 -- One debug line per Run/Clear outcome; the arguments pass through unchanged. MSG_NO_PGF names
 -- the missing seam.
@@ -33,8 +38,9 @@ local function done(tag, ok, key, ...)
     return ok, key, ...
 end
 
-local function precheck()
-    if InCombatLockdown() then return "MSG_COMBAT" end
+-- `combatKey` is the act's own combat line: Run's "Cannot apply", Clear's "Cannot clear" (PGE-44).
+local function precheck(combatKey)
+    if InCombatLockdown() then return combatKey end
     local ok, missing = NS.Bridge.Check()
     if not ok then return "MSG_NO_PGF", missing end
     if not NS.Bridge.IsDungeonCategory() then return "MSG_NOT_DUNGEONS" end
@@ -56,7 +62,7 @@ end
 --- @return boolean ok
 --- @return string msgKey
 function Apply.Run(opts)
-    local err, arg = precheck()
+    local err, arg = precheck("MSG_COMBAT")
     if err then return done("Apply", false, err, arg) end
     if not NS.Filters.IsActive() then return done("Apply", false, "MSG_INACTIVE") end
     NS.Filters.ApplySmartLevel()
@@ -70,7 +76,12 @@ function Apply.Run(opts)
         NS.Expression.BuildClauses(NS.Filters.ToClauseOpts(portal)))
     if not text then return done("Apply", false, EXPR_MSG[xErr]) end
     -- The rows PGF actually has for the targets, not #targets (a row without a cmId is skipped).
-    local ticked = targets and NS.Bridge.SetDungeons(NS.Targeting.ToSet(targets))
+    local ticked
+    if targets then
+        local char = NS.addon.db.char
+        if char.dungeonSnapshot == nil then char.dungeonSnapshot = NS.Bridge.GetDungeons() or {} end
+        ticked = NS.Bridge.SetDungeons(NS.Targeting.ToSet(targets))
+    end
     NS.Bridge.SetExpression(text)
     NS.Bridge.Commit()
     Apply.LastRange = targets and NS.Targeting.RangeText(f.keyLevel) or nil
@@ -84,17 +95,24 @@ function Apply.Run(opts)
     return done("Apply", true, "MSG_APPLIED", ticked, Apply.LastRange)
 end
 
---- Remove the managed block, restoring the user's own expression text.
+--- Remove the managed block, restoring the user's own expression text and the dungeon ticks the
+--- first Apply replaced (char.dungeonSnapshot), when it holds one.
 --- @return boolean ok
 --- @return string msgKey
 function Apply.Clear()
-    local err, arg = precheck()
+    local err, arg = precheck("MSG_COMBAT_CLEAR")
     if err then return done("Clear", false, err, arg) end
     local text, xErr = NS.Expression.Merge(NS.Bridge.GetExpression(), {})
     if not text then return done("Clear", false, EXPR_MSG[xErr]) end
     NS.Bridge.SetExpression(text)
+    local char = NS.addon.db.char
+    local snap = char.dungeonSnapshot
+    if snap then
+        NS.Bridge.SetDungeons(snap)
+        char.dungeonSnapshot = nil
+    end
     NS.Bridge.Commit()
-    NS.Debug("Clear", "wrote %d expr chars", #text)
+    NS.Debug("Clear", "wrote %d expr chars, dungeon rows %s", #text, snap and "restored" or "untouched")
     return done("Clear", true, "MSG_CLEARED")
 end
 
