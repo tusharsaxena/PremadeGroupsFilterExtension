@@ -387,6 +387,47 @@ test("disabled 7: every verb answers while disabled; apply and clear refuse with
     end
 end)
 
+-- slash-commands-§7, "Which refusal, by hold" (step 7; PGE-12, PGE-05(b)): with `enabled` on and
+-- only the perf hold taken, a feature verb answers with the collection's one perf line, never the
+-- disabled line (whose `/pgfe enable` would change nothing). Both holds: the disabled line wins.
+local PERF_LINE = "Not available during a performance capture."
+
+test("disabled 7: under the perf hold alone a feature verb prints the perf line, not the disabled line", function()
+    for _, verb in ipairs({ "apply", "clear", "test", "skin" }) do
+        local NS, m = running()
+        assertTrue(NS.addon.db.profile.enabled)
+        NS.Lifecycle:Hold(HOLD_PERF)
+        assertTrue(NS.IsStoodDown())
+        local run, clr = counted(NS.Apply, "Run"), counted(NS.Apply, "Clear")
+        quiet(m)
+        NS.addon:OnSlashCommand(verb)
+        -- red under: isEnabled = not NS.IsStoodDown() in settings/Slash.lua (the bare latch)
+        assertTrue(onlyLine(m, PERF_LINE), "/pgfe " .. verb .. ": exactly the perf line")
+        assertFalse(m.prints[1]:find(disabledLine(NS), 1, true) ~= nil, "/pgfe " .. verb .. ": not the disabled line")
+        assertEqual(run.n + clr.n, 0, "/pgfe " .. verb .. " ran nothing")
+        assertFalse(NS.Panel.IsTestMode())
+        assertEqual(#m.__svWrites(), 0)
+        NS.Lifecycle:Release(HOLD_PERF)
+        assertFalse(NS.IsStoodDown())
+    end
+end)
+
+test("disabled 7: under both holds the disabled line wins", function()
+    local NS, m = running()
+    NS.addon:OnSlashCommand("disable")
+    NS.Lifecycle:Hold(HOLD_PERF)
+    quiet(m)
+    NS.addon:OnSlashCommand("apply")
+    assertTrue(onlyLine(m, disabledLine(NS)), "the disabled line")
+    NS.Lifecycle:Release(HOLD_PERF)
+end)
+
+test("disabled 7: the perf line is a locale key carrying the collection's wording verbatim", function()
+    local NS = T.enableAddon()
+    assertEqual(NS.L[PERF_LINE], PERF_LINE)
+    assertTrue(rawget(NS.L, PERF_LINE) ~= nil, "enUS carries the key")
+end)
+
 test("disabled 7: bare /pgfe and /pgfe debug diagnostics answer while disabled", function()
     local NS, m, ctx = dispatchDisabled("")
     assertTrue(NS.IsStoodDown())

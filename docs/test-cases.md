@@ -71,7 +71,7 @@ Total.
 - slash: player-facing lines go through NS.L (LibKa0s absent, the stub paths)
 - slash: player-facing lines go through NS.L (LibKa0s present)
 
-### test_disabled.lua (17)
+### test_disabled.lua (20)
 
 - disabled 1: enabled, the addon registers exactly the six events it declares
 - disabled 2-5: through /pgfe disable, nothing is registered, scheduled or shown
@@ -82,6 +82,9 @@ Total.
 - disabled: no authored file makes a parentless frame (events go through NS.addon)
 - disabled 6: the EllesmereUI callback, arriving while stood down, builds nothing and shows nothing
 - disabled 7: every verb answers while disabled; apply and clear refuse with one line
+- disabled 7: under the perf hold alone a feature verb prints the perf line, not the disabled line
+- disabled 7: under both holds the disabled line wins
+- disabled 7: the perf line is a locale key carrying the collection's wording verbatim
 - disabled 7: bare /pgfe and /pgfe debug diagnostics answer while disabled
 - disabled 7: /pgfe perf answers as an unknown command, the same as when enabled
 - disabled 8: left-click opens settings; the menu keeps Enabled, which writes only enabled
@@ -758,7 +761,7 @@ Total.
 | test_surface_parity.lua | 12 |
 | test_setup.lua | 20 |
 | test_slash.lua | 9 |
-| test_disabled.lua | 17 |
+| test_disabled.lua | 20 |
 | test_regions.lua | 12 |
 | test_targeting.lua | 9 |
 | test_season.lua | 8 |
@@ -799,4 +802,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **609** |
+| **Total** | **612** |

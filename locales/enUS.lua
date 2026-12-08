@@ -211,6 +211,8 @@ L["Debug console"] = "Debug console"
 L["unknown command '%s'"] = "unknown command '%s'"
 L["v%s slash commands"] = "v%s slash commands"
 L["Settings panel is not available."] = "Settings panel is not available."
+-- slash-commands-§7 "Which refusal, by hold": the collection's wording, verbatim (PGE-12)
+L["Not available during a performance capture."] = "Not available during a performance capture."
 L["Debug console not ready yet"] = "Debug console not ready yet"
 L["|cffFFFF00%s|r takes a setting path: |cffFFFF00%s|r (try |cffFFFF00%s|r). To reset everything: |cffFFFF00%s|r."] =
     "|cffFFFF00%s|r takes a setting path: |cffFFFF00%s|r (try |cffFFFF00%s|r). To reset everything: |cffFFFF00%s|r."

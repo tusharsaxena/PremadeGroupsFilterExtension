@@ -25,8 +25,14 @@ positional triples `{name, desc, fn}`, passed in.
 performance-§12 no-combat-path exemption, so no perf harness is wired. `/pgfe perf` answers with the
 library's unknown-command line and the index, the same enabled and disabled.
 
-`test`, `apply` and `clear` are feature verbs, refused with the library's disabled line while the addon
-is off. Their messages are the `MSG_*` keys in `locales/enUS.lua`, printed by `NS.Apply.Report`.
+`skin`, `test`, `apply` and `clear` are feature verbs, refused with the library's disabled line while the
+addon is off. The line is chosen by the `disabled` hold (the descriptor's `isEnabled` reads
+`NS.Lifecycle:IsHeld(NS.HOLD_DISABLED)`), never by the bare stood-down latch (slash-commands-§7, *Which
+refusal, by hold*; PGE-12): under a `perf` hold alone each prints the collection's one line, `Not
+available during a performance capture.`, through `settings/Slash.lua`'s `feature` wrapper, and under
+both holds the disabled line wins. Production takes no perf hold (the performance-§12 exemption), so the
+perf line is reached only by `tests/test_disabled.lua`'s step-7 cases. The apply and clear messages are
+the `MSG_*` keys in `locales/enUS.lua`, printed by `NS.Apply.Report`.
 
 With LibKa0s absent the host stub routes the verbs itself, the schema CLI names the missing library,
 and `enable` / `disable` / `profile` / `skin` print the library-absent line without writing.
