@@ -6,14 +6,14 @@ local addonName, NS = ...
 -- strip (options-ui-§5/§13). The General page renders through the tabbed renderer, in four
 -- tabs: `Master controls`, composed from one declaration and holding only its mandated rows
 -- (options-ui-§15); `Filters`, the extension's filters switch and a line saying where the filter
--- options are (the attached panel), and while EllesmereUI is loaded a pointer to Premade Groups
--- Filter's own EllesmereUI skin; `Region tags`, the region-tag switch leading the tags'
--- colors; and `Skin`, the
--- library's Skin tab over the skin.* rows (core/SkinSetup.lua), last. The addon draws no
--- positionable frame of its own -- the filter panel is anchored to PGF's dialog -- so the block is
--- frameless (no scale, alpha, lock or reset position) and carries no visibility row: when the panel
--- shows is decided by PGF's dialog and category, not by a setting (ratified: docs/ARCHITECTURE.md
--- -> Documented deviations). Its test mode (R7-PG) shows that panel on its own: the Test mode box.
+-- options are (the attached panel); `Region tags`, the region-tag switch leading the tags'
+-- colors, each portal's preview line ending in the unknown realm's mark (TS-2); and `Skin`, the library's Skin tab over the skin.* rows (core/SkinSetup.lua), last,
+-- followed while EllesmereUI is loaded by a pointer to Premade Groups Filter's own EllesmereUI
+-- skin. The addon draws no positionable frame of its own -- the filter panel is anchored to PGF's
+-- dialog -- so the block is frameless (no scale, alpha, lock or reset position) and carries no
+-- visibility row: when the panel shows is decided by PGF's dialog and category, not by a setting
+-- (ratified: docs/ARCHITECTURE.md -> Documented deviations). Its test mode (R7-PG) shows that
+-- panel on its own: the Test mode box.
 
 local PGFE     = NS.addon
 local Settings = PGFE.Settings
@@ -59,10 +59,11 @@ local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     debugConsolePath = "state.debugConsole",
     minimapPath      = "global.minimap.shown",
     -- The test mode (R7-PG): a session row whose set is modules/Panel.lua's switch
-    -- (settings/Schema.lua binds it). Frameless packing: it opens its own line.
+    -- (settings/Schema.lua binds it). Frameless packing: it opens its own line. The library's row
+    -- declares default = false (OptionsComposeMaster minor 2), so Reset all settings ends the mode.
     testModePath     = "state.testMode",
     notes            = { testMode = L["Here it shows the filter panel on its own in the middle of the screen, with your current filters. Apply and Clear need Premade Groups Filter's window, so they wait until you open it."] },
-    defaults         = { enabled = C.PROFILE.enabled, debugConsole = false, testMode = false },
+    defaults         = { enabled = C.PROFILE.enabled, debugConsole = false },
     onResetAll       = showResetPopup,
 }
 
@@ -126,7 +127,9 @@ NS.SchemaRuntime.AddRows(TAG_SWITCH_ROWS)
 -- The tab is a host tab: per portal a heading, a line of every tag in its current color, then the
 -- portal's pickers three to a line; a button under both puts the twelve defaults back. A
 -- picker's label spells its code out (the REGION_PICKER_ locale keys); NS.Regions.LABELS stays
--- the tag text the Group Finder and the attached panel draw.
+-- the tag text the Group Finder and the attached panel draw. Every color goes unread while the
+-- switch is off, so L.REGION_COLOR_TOOLTIP ends with the dependent-row tail naming it, last after
+-- the REGION_TIP_ line (options-ui-§21); the pickers are not dimmed (a MAY, options-ui-§17).
 local PORTAL_HEADINGS = {
     US = L["Americas and Oceania (US realms)"],
     EU = L["Europe (EU realms)"],
@@ -146,10 +149,13 @@ for _, key in ipairs(NS.Regions.ALL_KEYS) do
 end
 NS.SchemaRuntime.AddRows(REGION_ROWS)
 
---- Every tag of one portal in its current color, spaced: the tab's preview line.
+--- Every tag of one portal in its current color, spaced, then the unknown realm's `?` in the skin's
+--- mark, the row painter's own (RegionTags.UnknownTag): the tab's preview line, so the player sees
+--- every tag a Group Finder row can draw before meeting it live (TS-2 of docs/test-sim/2026-12-09/).
 function Settings.RegionPreviewText(portal)
     local RT, parts = NS.RegionTags, {}
     for _, key in ipairs(NS.Regions.KEYS[portal]) do parts[#parts + 1] = RT.Colored(key) end
+    parts[#parts + 1] = RT.UnknownTag()
     return table.concat(parts, "   ")
 end
 
@@ -197,15 +203,15 @@ local function renderRegionTab(ctx, rows)
     })
 end
 
--- ── Premade Groups Filter's own EllesmereUI skin (an advisory on the Filters tab) ───────────────
+-- ── Premade Groups Filter's own EllesmereUI skin (an advisory on the Skin tab) ──────────────────
 --
 -- Under the `eui` source the attached panel is EllesmereUI's (LibKa0s's provider paints it), but PGF's
 -- dialog above it is skinned by a separate addon, Premade Groups Filter - EllesmereUI Skin. The
 -- addon's own bridge gated its paint on that addon; the library's gate has exactly four conditions
 -- (skinning-§5), so the pointer is kept as ADVICE, not a gate (PG-G2, DECISIONS D2): while
--- EllesmereUI is loaded, the Filters tab says whether that addon is loaded, installed but disabled,
--- or missing, and offers its CurseForge link when missing. It reads only C_AddOns: whether its entry
--- is on in EllesmereUI's own list would take a read of EllesmereUI's saved variables, which only the
+-- EllesmereUI is loaded, the Skin tab says under the library's rows whether that addon is loaded,
+-- installed but disabled, or missing, and offers its CurseForge link when missing. It reads only
+-- C_AddOns: whether its entry is on in EllesmereUI's own list would take a read of EllesmereUI's saved variables, which only the
 -- library's provider may make (library-stack-§6).
 
 local PGF_SKIN_ADDON = "PremadeGroupsFilter_EllesmereUI"
@@ -373,15 +379,31 @@ local SKIN_TAB = Helpers.AppearanceTab({
     },
 })
 
+-- The host's Skin entry: a shallow copy of every field of the library's entry (key "Appearance",
+-- label, tooltip, before, and any field a later LibKa0s adds), with only `render` replaced: it
+-- passes every argument to the library's own render, then draws the PGF skin advice under the
+-- library's rows (settings rework 2026-12-09, D1). The advice reads the client at render time, so
+-- it is no schema row; it draws no picker and no heading, and changes none of the library's words.
+-- skinning-§3 (v2.129.0, *Host lines under the rows*) rules exactly this wrap: lines under the
+-- library's rows, never above them and never a skin control. No library seam is coming (G-42 of
+-- the 2026-12-09 addon polish declined one), so the wrap stays.
+local function withPGFSkinAdvice(tab)
+    local entry, libRender = {}, tab.render
+    for k, v in pairs(tab) do entry[k] = v end
+    entry.render = function(ctx, ...)
+        libRender(ctx, ...)
+        renderPGFSkinAdvice(ctx)
+    end
+    return entry
+end
+
 local GENERAL_OPTS = { tabs = {
     { key = REGION_GROUP, render = renderRegionTab },
 } }
-if type(SKIN_TAB) == "table" then GENERAL_OPTS.tabs[#GENERAL_OPTS.tabs + 1] = SKIN_TAB end
+if type(SKIN_TAB) == "table" then GENERAL_OPTS.tabs[#GENERAL_OPTS.tabs + 1] = withPGFSkinAdvice(SKIN_TAB) end
 
 local AFTER_GROUP = {}
 if Helpers.MASTER_GROUP then AFTER_GROUP[Helpers.MASTER_GROUP] = MASTER_TAIL end
--- Under the tab's note row: the advice reads the client at render time, so it is no schema row.
-AFTER_GROUP[FILTER_GROUP] = renderPGFSkinAdvice
 
 local function buildGeneralPage(parentCategory)
     local ctx = Helpers.CreatePanel("PremadeGroupsFilterExtensionGeneralPanel", L["General"], {

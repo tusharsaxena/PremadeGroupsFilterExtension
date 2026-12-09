@@ -98,6 +98,9 @@ if not lib then
     H.RefreshPanel         = function() end
     H.RefreshScalars       = function() end
     H.RestoreAllDefaults   = Settings.RestoreAllFallback
+    -- LibKa0s v1.130.0 (Options minor 41): the published combat refusal. No library, no combat
+    -- lock to refuse through, so nothing is ever refused.
+    H.RefuseInCombat       = function() return false end
     H.LSMValues            = function() return function() return {} end end
     -- LibKa0s v1.123.0 (OptionsIconChooser 1): the icon chooser row and its lease; without the
     -- library there is no row, no lease, and nothing to stand down.

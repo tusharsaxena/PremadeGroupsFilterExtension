@@ -210,7 +210,8 @@ function runResetAll()
     local H = helpers()
     if not (H and H.RestoreAllDefaults) then return NS.Print(CLI_MISSING) end
     PGFE.Settings.EnsureResetPopup()
-    NS.ShowPopup("PREMADEGROUPSFILTEREXTENSION_RESET_ALL")
+    -- Marked as the slash verb's, so the accept keeps the slash rule (settings/Schema.lua).
+    NS.ShowPopup("PREMADEGROUPSFILTEREXTENSION_RESET_ALL", nil, nil, PGFE.Settings.RESET_FROM_SLASH)
 end
 
 -- `diagnostics` is tested FIRST (inside DebugVerb), then on/off; anything else toggles the window.

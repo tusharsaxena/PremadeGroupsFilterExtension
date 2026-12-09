@@ -210,7 +210,7 @@ Total.
 - envinject: a protected leader name injects no region
 - envinject: a spec refresh logs the keywords once, and again only when they change
 
-### test_regiontags.lua (15)
+### test_regiontags.lua (16)
 
 - regiontags: a search row gets the leader's colored region in front of its activity
 - regiontags: a leader on the player's own realm, an unknown realm, an unsupported portal
@@ -226,6 +226,7 @@ Total.
 - regiontags: a changed color paints the next tag, and reset puts the default back
 - regiontags: /pgfe set takes a color in 0-255
 - regiontags: the Region tags tab shows each portal's tags and a picker per region
+- regiontags: the Region tags tab's preview line ends in the unknown realm's mark, in the skin's color
 - regiontags: a row paint reads the portal once and probes the name once
 
 ### test_bridge.lua (18)
@@ -398,7 +399,7 @@ Total.
 - layers: every PGFE popup spec restores on hide
 - layers: no strata literal, no absolute level, no direct StaticPopup_Show
 
-### test_settings_layout.lua (15)
+### test_settings_layout.lua (17)
 
 - layout: every stored path, its type and its default are unchanged by item 020
 - layout: the region-tag switch leads the Region tags tab, unheaded, beside its colors
@@ -406,12 +407,14 @@ Total.
 - layout: Reset region tag colors resets the twelve colors only, never the switch
 - layout: the Filters tab holds the extension's switch and says where the filters are
 - layout: the filters switch reads true on both surfaces
-- layout: without EllesmereUI the Filters tab carries no PGF skin pointer
-- layout: under EllesmereUI a missing PGF skin is named, with its link right under it
-- layout: the Filters pointer draws once, above the skin advice, and is no setting
+- layout: without EllesmereUI neither the Skin nor the Filters tab carries a PGF skin pointer
+- layout: under EllesmereUI the Skin tab names a missing PGF skin, with its link right under it
+- layout: the Filters pointer draws once, ends the Filters tab, and is no setting
 - layout: the Filters pointer is a schema note row the page draws
 - layout: the link box selects on focus and leaves the pooled editbox frame as it found it
-- layout: under EllesmereUI a disabled or loaded PGF skin is named, with no link
+- layout: under EllesmereUI the Skin tab names a disabled or loaded PGF skin, with no link
+- layout: the General strip ends at Skin, and the skin advice follows the library's rows there
+- layout: every region color's tooltip ends by naming the switch it needs
 - layout: the header Defaults describes the reset in Reset all settings' own words
 - layout: each portal's preview line takes the schema row gap, and each heading one top gap
 - layout: under EllesmereUI the missing-skin line sits one row gap above its link box
@@ -568,7 +571,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_testmode.lua (24)
+### test_testmode.lua (26)
 
 - test mode: /pgfe test shows the panel alone, centered on UIParent, and again puts it away
 - test mode: /pgfe test on and off set it, and repeat calls change nothing
@@ -587,6 +590,8 @@ Total.
 - test mode: alone, the header is the docked one: the plain title centered, the arrow, the band
 - test mode: docking again restores the docked anchors, scale, title, header and buttons
 - test mode: with PGF's dialog open it changes nothing on screen
+- test mode: alone, the panel carries the test strip under its title band; docked, none; collapsed alone, the title says so
+- test mode: the strip's right-click ends the mode through the one switch
 - test mode: refused in combat, ended when combat starts, and nothing registered at rest
 - test mode: the stand-down ends it and leaves the panel docked
 - test mode: the launcher passes the Test mode pair, onto the verb's switch
@@ -600,7 +605,7 @@ Total.
 - sample names: the guard sees a name literal and lets an English word through
 - sample names: no Sample*/Mock* name literal lives outside tests/, libs/ and the frozen bundles
 
-### test_reset.lua (8)
+### test_reset.lua (10)
 
 - reset: Reset all settings resets only the active profile
 - reset: Reset all settings sweeps the debug console off
@@ -610,6 +615,8 @@ Total.
 - reset: Reset all settings is the library's RestoreAllDefaults, refreshing the panels once
 - reset: the Reset all popup's accept runs the library's reset
 - reset: a profile reset still logs its counted row line once
+- reset: the popup's accept, opened from the settings, is refused in combat
+- reset: /pgfe resetall's popup keeps the slash rule and resets in combat
 
 ### test_diagnostics.lua (6)
 
@@ -637,7 +644,7 @@ Total.
 - eol: every tracked file carries the terminator .gitattributes declares for it
 - eol: .gitattributes is line-endings-§5's canonical body for this repo kind
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -653,6 +660,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_layout_cap.lua (13)
@@ -788,13 +796,13 @@ Total.
 | test_filters.lua | 12 |
 | test_presets.lua | 10 |
 | test_envinject.lua | 14 |
-| test_regiontags.lua | 15 |
+| test_regiontags.lua | 16 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 39 |
 | test_panel.lua | 52 |
 | test_panel_layout.lua | 37 |
 | test_layers.lua | 9 |
-| test_settings_layout.lua | 15 |
+| test_settings_layout.lua | 17 |
 | test_skinsetup.lua | 23 |
 | test_launcher_skin_entry.lua | 1 |
 | test_skin.lua | 24 |
@@ -805,14 +813,14 @@ Total.
 | test_skin_eui.lua | 17 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
-| test_testmode.lua | 24 |
+| test_testmode.lua | 26 |
 | test_sample_names.lua | 2 |
-| test_reset.lua | 8 |
+| test_reset.lua | 10 |
 | test_diagnostics.lua | 6 |
 | test_glyphs.lua | 3 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
@@ -821,4 +829,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **631** |
+| **Total** | **639** |

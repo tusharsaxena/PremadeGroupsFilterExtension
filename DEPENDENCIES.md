@@ -26,7 +26,7 @@ such rather than listed as a requirement.
   module, the Skin tab offers EllesmereUI as the skin source, and LibKa0s-Skin-1.0's `eui` provider
   paints the attached panel in the EllesmereUI theme once EllesmereUI's third-party skinning and this
   addon's Third-Party Addons entry are on. The addon carries no EllesmereUI code of its own.
-  Premade Groups Filter - EllesmereUI Skin skins PGF's own window to match; the Filters tab points
+  Premade Groups Filter - EllesmereUI Skin skins PGF's own window to match; the Skin tab points
   at it while EllesmereUI is loaded. Without them nothing changes.
 - **Nothing else.** Every library is vendored under `libs/` and committed (library-stack), so the
   player installs no separate library addon. The rest of `## OptionalDeps:` names the vendored libs

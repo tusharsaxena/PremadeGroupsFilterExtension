@@ -23,6 +23,11 @@ local addonName, NS = ...
 -- only, each a plain button wearing its glyph with its tooltip above it, and no settings mark: the
 -- settings panel is the library's too (settings/Slash.lua says so in chat). NS.HEADER is the strip's
 -- geometry, the library's figures or the same numbers without it.
+--
+-- NS.TestStrip (preview-mode, *Where the strip sits*; TS-1 of docs/test-sim/2026-12-09/): the test
+-- mode's amber strip on the panel alone, through W.TestStrip with this addon's folder as the owner,
+-- so its wash and line follow the skin; the caller passes the docking (`dock = "title"`). DEGRADED,
+-- nil: the panel alone then carries no strip, as it carries no skin.
 
 local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 
@@ -34,6 +39,16 @@ local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 function NS.MakeDropdown(parent, width, chevron)
     if not W then return nil end
     return W.Dropdown(parent, width, { owner = addonName, chevron = chevron })
+end
+
+--- The test-mode strip, or nil when the library is absent.
+--- @param parent table the frame to parent it to
+--- @param spec table W.TestStrip's opts, without `owner`
+--- @return table|nil
+function NS.TestStrip(parent, spec)
+    if not (W and W.TestStrip) then return nil end
+    spec.owner = addonName
+    return W.TestStrip(parent, spec)
 end
 
 --- Close the shared popup menu, if one is open. Safe when none ever opened.

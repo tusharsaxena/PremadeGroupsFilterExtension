@@ -31,7 +31,7 @@ child), its third-party skinning and this addon's Third-Party Addons entry are o
 ([`superpowers/plans/2026-10-09-eui-skin.md`](superpowers/plans/2026-10-09-eui-skin.md)) was
 retired by the skinning rollout (2026-10-29).
 
-Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.129.0 (one setup file per adopted
+Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.130.0 (one setup file per adopted
 major), schema-driven master settings, the launcher, one stand-down latch, headless tests and
 luacheck. Retail only (`## Interface: 120105`). The design is
 [`superpowers/specs/2026-10-09-m-plus-v0.1-design.md`](superpowers/specs/2026-10-09-m-plus-v0.1-design.md)
@@ -84,7 +84,7 @@ The feature modules, one purpose each:
 | Env injector | `modules/EnvInject.lua` | The env post-hook body: `pgfe_*` and, without PremadeRegions, the region variables |
 | Apply | `modules/Apply.lua` | Apply and Clear: refusals first, then the bridge writes, then the search |
 | Region tags | `modules/RegionTags.lua` | The leader's / applicant's colored server region on Group Finder rows (replaces PremadeRegions' display) |
-| Panel | `modules/Panel.lua`, `modules/PanelRows.lua` | The frame attached under PGF's dialog, its header, paint and events, and the session-only test mode that shows it alone (`Panel.IsTestMode`, `Panel.SetTestMode`, `Panel.IsShown`; R7-PG); its rows (widgets, tooltips, dropdowns, presets, the action row, the copy box) are `modules/PanelRows.lua`'s, published on `NS.PanelRows` and loaded first (split out under layout-§1's on-notice band, PGE-43) |
+| Panel | `modules/Panel.lua`, `modules/PanelRows.lua` | The frame attached under PGF's dialog, its header, paint and events, and the session-only test mode that shows it alone (`Panel.IsTestMode`, `Panel.SetTestMode`, `Panel.IsShown`; R7-PG), marked alone by the library's amber test strip docked under the title band (`NS.TestStrip`, `core/WidgetsSetup.lua`; the body moves down clear of it) and, collapsed alone, by the mode word leading the title (preview-mode, *Where the strip sits*; TS-1 of `docs/test-sim/2026-12-09/`); its rows (widgets, tooltips, dropdowns, presets, the action row, the copy box) are `modules/PanelRows.lua`'s, published on `NS.PanelRows` and loaded first (split out under layout-§1's on-notice band, PGE-43) |
 | Diagnostics | `modules/Diagnostics.lua` | The addon's sections of `/pgfe diagnostics` (identity, settings, filters, dependencies with the seam check and hook installs, skin with the library's EllesmereUI gate, registration, launcher); reads only, safe while stood down and in combat |
 
 ## Settings Schema
@@ -101,7 +101,7 @@ Three AceDB scopes on `PremadeGroupsFilterExtensionDB`; full shape and defaults 
 - **`regionColors.<key>`** (profile, one `type = "color"` row per region bucket, `REGION_ROWS` in
   `settings/Panel.lua`; defaults from `REGION_HEX` in `defaults/Profile.lua`): the General page's
   *Region tags* tab, a host tab drawing the `showRegionTags` switch first, then per portal a heading,
-  a preview line of every tag in its current color and the portal's pickers, then *Reset region tag
+  a preview line of every tag in its current color, ending in the unknown realm's `?` (`RegionTags.UnknownTag`, TS-2), and the portal's pickers, then *Reset region tag
   colors* (the twelve colors only). No alpha. `RegionTags.Hex`
   turns the stored color into the tag's hex, cached per stored table (every write stores a new one).
 - **`skin.*`** (profile, `source`, `skin`, `ignorePanel`, `ignoreFonts`, `font`, `texture`,
@@ -172,7 +172,7 @@ order that CallbackHandler's fan-out does not promise. There are three reaction 
 | `apply` | `NS.Apply.Run{ search = true }` (a typed command is a hardware event, so it may search) |
 | `clear` | `NS.Apply.Clear()` |
 
-`test`, `apply` and `clear` are refused with the library's disabled line while the addon is stood down.
+`skin`, `test`, `apply` and `clear` are refused with the library's disabled line while the addon is stood down.
 `perf` is reserved and unregistered (performance-§12 exemption): the library answers it with the
 unknown-command line and the index.
 
@@ -329,8 +329,10 @@ The env post-hook injects `pgfe_on`, `pgfe_samespec`, `pgfe_sameclassrole` and, 
 
 Every `.md` under `docs/` appears in exactly one table below. Out of scope and named once each as
 directories, never row by row: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`,
-`docs/revendor/<date>-v<tag>/`, `docs/superpowers/` (the design specs and implementation plans)
-and `docs/investigations/`.
+`docs/revendor/<date>-v<tag>/`, `docs/settings-rework/<date>/` and `docs/test-sim/<date>/` (the
+settings-rework and the test and sim mode re-look bundles, each frozen once its run completes,
+documentation-§3 from v2.129.0; the kit's prose gate skips both from revision 73),
+`docs/superpowers/` (the design specs and implementation plans) and `docs/investigations/`.
 
 ### Required (documentation-§3, Tier 1)
 

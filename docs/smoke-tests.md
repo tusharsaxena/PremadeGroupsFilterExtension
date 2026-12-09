@@ -12,14 +12,14 @@ takes the next free number in its theme and a retired number is never reused.
 |---|---|---|
 | INSTALL-1..3 | Install | Load with and without PGF, reload, first run |
 | SLASH-1..4 | Slash | `/pgfe` verbs, help, the long alias, `/pgfe skin` |
-| PANEL-1..6 | Settings panel | Landing page, General page, Defaults, the General page's layout after item 020, the Filters tab's note line, Master controls after the Sim checkbox re-cut (and, since R7-PG, its Test mode box) |
+| PANEL-1..8 | Settings panel | Landing page, General page, Defaults, the General page's layout after item 020, the Filters tab's note line, Master controls after the Sim checkbox re-cut (and, since R7-PG, its Test mode box), the note gaps, the region color tooltips' dependent-row tail (settings rework 2026-12-09) |
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
-| COMBAT-1..3 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44) |
+| COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
 | DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
-| TEST-1..6 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), and *Reset all settings* through the library's reset (PGE-41) |
-| APPLY-1..29 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50) |
+| TEST-1..7 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09) |
+| APPLY-1..31 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -98,9 +98,10 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
 - **PANEL-5. The Filters tab's note line (LibKa0s#59).** Settings → General → *Filters*, under each of
   Ka0s Default and one other skin: the line "The filter options are on the panel under Premade Groups
   Filter's window: ..." sits under *Use the extension's filters* at full width, wrapped, in the smaller
-  dim face rather than the old white text, and stays readable. With EllesmereUI loaded the skin advice
-  still follows it. `/pgfe list` does not show the line; **Defaults** → Yes raises no error. Fail: the
-  line missing, drawn twice, or too faint to read.
+  dim face rather than the old white text, and stays readable. With EllesmereUI loaded it is still the
+  tab's last line: the skin advice is on *Skin* now (SKIN-28; settings rework 2026-12-09, D1).
+  `/pgfe list` does not show the line; **Defaults** → Yes raises no error. Fail: the line missing,
+  drawn twice, too faint to read, or the skin advice under it. Expectation changed 2026-12-09.
   Result:
 - **PANEL-6. Master controls after the Sim checkbox re-cut (R6-RV2, LibKa0s OptionsCompose minor 19).**
   This addon has no sim mode and passes no sim hooks, so the re-vendored composer must draw the tab it
@@ -114,9 +115,16 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
   General → *Region tags*, under Ka0s Default and one other skin → each portal's preview line of colored
   tags sits one row gap (8px, two pixels more than before) above its color pickers, and each portal
   heading has the same gap above it as before, the first one included, never a doubled gap. With
-  EllesmereUI loaded and Premade Groups Filter's EllesmereUI skin not installed, *Filters* → the "is not
-  installed" line sits one row gap above its CurseForge link box, not touching it. Fail: a line touching
+  EllesmereUI loaded and Premade Groups Filter's EllesmereUI skin not installed, *Skin* → at the end of
+  the tab, the "is not installed" line sits one row gap above its CurseForge link box, not touching it
+  (step path changed 2026-12-09: the line moved from *Filters*, settings rework D1). Fail: a line touching
   the control under it, a doubled gap, or a Lua error. Result:
+- **PANEL-8. The region colors name their switch (settings rework 2026-12-09, D2).** Settings →
+  General → *Region tags*, hover any color picker → its tooltip is the region's description, then
+  "The color of this region's tag in the Group Finder. Click the swatch to change it. Needs Show
+  region tags in the Group Finder." The pickers stay usable with the switch unticked, and the preview
+  line still shows a changed color. Fail: the tail missing, another switch name, a grayed picker, or a
+  Lua error. Result:
 
 ## Test mode
 
@@ -125,16 +133,17 @@ shows the attached panel on its own, so it can be seen (and a skin previewed on 
 Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
 
 - **TEST-1. The panel alone.** With the Group Finder closed, `/pgfe test` → one chat line saying test
-  mode is on, and the filter panel shows in the middle of the screen exactly as it looks docked under
-  PGF's window (TEST-5), with the plain title *Ka0s Premade Groups Filter Extension* (the grayed
-  **Apply** and **Clear** mark the mode, R7-PG2), with your current filters (key level, regions,
-  presets, the readout). Change a filter, collapse and expand it → it works as under PGF. Hover
+  mode is on, and the filter panel shows in the middle of the screen as it looks docked under PGF's
+  window (TEST-5), with the plain title *Ka0s Premade Groups Filter Extension* and the amber test
+  strip under it (TEST-7; amended for TS-1 of `docs/test-sim/2026-12-09/`, 2026-12-09), with your
+  current filters (key level, regions, presets, the readout). Change a filter, collapse and expand it
+  → it works as under PGF. Hover
   **Apply** and **Clear** → both are grayed out and their tooltips say Premade Groups Filter's window
   is not showing its Dungeons filters. Open PGF's window and minimize it → the panel stays alone and
   the tooltips say the same, never that the window is closed. `/pgfe test` again → "Test mode off." and the panel is gone. `/pgfe test on`, `/pgfe test
   on`, `/pgfe test off` → on, still on, off. `/pgfe test maybe` → one line naming `on|off`. `/reload`
   with test mode on → it is off after the reload. Fail: the panel not showing, Apply or Clear
-  clickable, the mode surviving a reload, or a Lua error. Result: Passed (owner, 2026-11-04)
+  clickable, the mode surviving a reload, or a Lua error. Result:
 - **TEST-2. PGF's dialog docks it.** `/pgfe test`, then open the Group Finder on Dungeons → the panel
   jumps under PGF's dialog as usual, plain title, **Apply** works (press it: the search runs). Close the
   Group Finder → the panel is back in the middle, alone, Apply grayed. Open PGF on another category
@@ -155,13 +164,16 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   combat, a start in combat, or a Lua error. Result: Passed (owner, 2026-11-04)
 - **TEST-5. Alone, it looks like the docked panel (R7-PG2).** With the Group Finder closed, `/pgfe
   test` → the panel looks like smoke round 7's screenshot 74 (Ka0sAddonsCommonTasks
-  `docs/2026-11-04-SMOKE_ROUND7/inputs/images/74.png`, the panel docked under PGF): the same width,
-  the header band with its gradient, the plain title centered and clear of the arrow, the same arrow,
-  and every row laid out as docked (the Server regions, Playstyle and Composition dropdowns clear of
-  their labels, *Copy into search box* clear of **Clear**, **Smart** inside the panel). Collapse and
-  expand it → the same strip and arrow as docked. Open the Group Finder on Dungeons → it docks with no
-  change of size; close it → alone again, the same. Fail: a narrower panel, overlapping rows, a title
-  running into the arrow, or a Lua error. Result: Passed (owner, 2026-11-04)
+  `docs/2026-11-04-SMOKE_ROUND7/inputs/images/74.png`, the panel docked under PGF) but for its
+  marker (amended for TS-1 of `docs/test-sim/2026-12-09/`, 2026-12-09): the same width, the header
+  band with its gradient, the plain title centered and clear of the arrow, the same arrow, the amber
+  test strip directly under the band, and every row laid out as docked below it, the panel taller by
+  the strip (the Server regions, Playstyle and Composition dropdowns clear of their labels, *Copy into
+  search box* clear of **Clear**, **Smart** inside the panel). Collapse and expand it → the same band
+  and arrow as docked, the title reading *Test mode: Ka0s Premade Groups Filter Extension* while
+  collapsed. Open the Group Finder on Dungeons → it docks at the docked height, with no strip; close
+  it → alone again, the same. Fail: a narrower panel, overlapping rows, a row under the strip, a
+  title running into the arrow, or a Lua error. Result:
 - **TEST-6. Reset all settings is the library's reset (PGE-41, 2026-12-08).** With the Group Finder
   closed, `/pgfe test` → the panel shows alone. General → *Reset all settings* → Yes → the settings
   page redraws at the defaults, and the first-run skin picker opens (a reset profile has not seen it)
@@ -170,6 +182,21 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   `reset profile '<name>' to defaults (<n> rows)` line. Fail: the picker up with no panel under it, the
   panel staying up after the picker closes, a second reset line, or a Lua error.
   Result:
+- **TEST-7. The panel alone carries the test strip (TS-1 of `docs/test-sim/2026-12-09/`,
+  preview-mode *Where the strip sits*, 2026-12-09; a MUST since v2.129.0, which has a surface the
+  test mode alone puts on screen owe the marker even when it draws live data).** With the Group
+  Finder closed, `/pgfe test` →
+  directly under the panel's title band, full width inside its edge, an amber strip reading *Test
+  mode: the panel on its own, with your current filters*; the first row starts below it, none covered.
+  Repeat under WoW Default and EllesmereUI (if installed) → the strip sits under each skin's band. Click
+  the collapse chevron → the strip goes with the body and the title reads *Test mode: Ka0s Premade
+  Groups Filter Extension*, the words *Test mode* readable even where the brand is cut short; expand →
+  the strip is back and the title plain. Right-click the strip → a menu with *End test mode*; pick it →
+  the panel is gone, and Settings → General → *Master controls* shows the **Test mode** box unticked.
+  `/pgfe test`, then open the Group Finder on Dungeons → the panel docks with no strip and the plain
+  title, at its docked height. Fail: no strip, a strip over a row or the title band, a collapsed panel
+  alone with no *Test mode* in its title, a strip or the mode word on the docked panel, a right-click
+  that leaves the mode on, or a Lua error. Result:
 
 ## Profiles
 
@@ -197,6 +224,14 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
 - **COMBAT-3. Clear refused in combat (PGE-44, 2026-12-08).** Attack a training dummy, press Clear (and
   type `/pgfe clear`) → the line `Cannot clear in combat.`; nothing in PGF changes. Fail: the line
   `Cannot apply in combat.`, a changed filter expression, or a Lua error.
+  Result:
+- **COMBAT-4. The Reset all popup accepted in combat (options-ui-§2, LibKa0s v1.130.0 re-vendor,
+  2026-12-09).** Out of combat, untick *Show region tags*, then Settings → General → *Master controls* →
+  *Reset all settings* → the popup; leave it up, attack a training dummy, then press Yes → one gray line
+  *settings are locked during combat*, no *all settings reset to defaults* line, and *Show region tags*
+  still unticked after combat. Press the button again out of combat and Yes → the reset runs. Then in
+  combat type `/pgfe resetall` and press Yes → the reset runs (the slash verb keeps its own rule). Fail:
+  a reset in combat from the settings popup, a second gray line in one combat, or a Lua error.
   Result:
 
 ## Diagnostics
@@ -409,6 +444,14 @@ substitute its numbers.
   placements. `/fstack` over the dialog shows nothing new, and no Lua error or taint message appears
   when opening the Group Finder or starting a search. Fail: a blurred or doubled edge, a Lua error, or
   an "interface action failed" message. Result:
+- **APPLY-31. The Region tags preview line shows the unknown realm's mark (TS-2 of
+  `docs/test-sim/2026-12-09/`, 2026-12-09).** Settings → General → *Region tags* → each portal's preview
+  line (OCE LA CHI MEX BZL, then ENG ... RUS) ends in a `?` in the unknown-realm gray (Ka0s Default),
+  after the last tag. Switch the skin (General → *Skin*) to another skin and back to the tab → the
+  `?` takes that skin's disabled-text color, the same color as the `?` on a Group Finder listing whose
+  leader's realm the addon does not know (SKIN-46). Changing a region's color moves its tag and
+  leaves the `?` as it was. Fail: no `?`, a `?` in another color than the listing's, or a Lua error.
+  Result:
 
 ## EllesmereUI skin
 
@@ -418,7 +461,7 @@ tab's `eui` source, painted by LibKa0s's provider, and the stored `euiSkin` swit
 `skin.source`. The checks below are the record of the old bridge and are not re-run; the
 EllesmereUI checks under the library's source replace them in *Skins* below (SKIN-24 to SKIN-28). PANEL-2 and
 PANEL-4's *EllesmereUI skin* bullets are superseded the same way: the tab is now *Skin*, and the PGF
-skin's link box is on the *Filters* tab while EllesmereUI is loaded.
+skin's link box is on the *Skin* tab while EllesmereUI is loaded.
 
 Needs EllesmereUI (with EllesmereUI Blizzard Skin) and Premade Groups Filter - EllesmereUI Skin
 installed, unless a check says otherwise. EllesmereUI's switches are under *Blizz UI Enhanced >
@@ -587,10 +630,13 @@ Default, and a player who wants the client's look picks **WoW Default** (SKIN-11
   painted, pick **Ka0s skins** → a reload is offered; after it the Ka0s skin shows. A profile switch
   to a Ka0s-source profile prints one line asking for `/reload`. Result: pass (owner-marked 2026-10-30)
 - **SKIN-28. Premade Groups Filter's own EllesmereUI skin (PG-06).** With EllesmereUI loaded, General
-  → Filters ends with a line on Premade Groups Filter - EllesmereUI Skin: *loaded*; disabled in the
-  AddOns list → *installed but disabled* with the fix; folder removed and the game restarted → *not
-  installed* with a read-only box holding its CurseForge link (click selects it, Ctrl+C copies,
-  typing puts it back). Without EllesmereUI loaded the Filters tab has no such line. Result: pass (owner-marked 2026-10-30)
+  → Skin ends, under the library's rows, with a line on Premade Groups Filter - EllesmereUI Skin:
+  *loaded*; disabled in the AddOns list → *installed but disabled* with the fix; folder removed and the
+  game restarted → *not installed* with a read-only box holding its CurseForge link (click selects it,
+  Ctrl+C copies, typing puts it back). *Filters* ends at its note line either way. Without EllesmereUI
+  loaded neither tab has such a line. Step path changed 2026-12-09 (settings rework D1: the line
+  moved from *Filters* to *Skin*); the pass below was signed at the old place, and a re-check at the
+  new place is owed. Result: pass (owner-marked 2026-10-30)
 - **SKIN-29. Diagnostics (PG-06; the follow-ups' PG-01).** `/pgfe diagnostics` → the skin section
   shows the applied and stored choice, `drawsKey` (the library's answer: `ka0s` on Ka0s Default, the
   skin's key on another skin, `eui` while EllesmereUI paints the addon), `pendingReload`, the four
@@ -959,3 +1005,7 @@ Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-
 Owed from the LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE, 2026-12-01): APPLY-28 and SKIN-59, new.
 
 Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, 2026-12-08): TEST-6 (PGE-41), COMBAT-3 (PGE-44) and APPLY-29 (PGE-50), new; APPLY-6 re-checked as amended (PGE-50). From its LibKa0s v1.129.0 re-vendor (RV-PremadeGroupsFilterExtension): APPLY-30 and PANEL-7, new.
+
+Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, 2026-12-09): TEST-7 (TS-1) and APPLY-31 (TS-2), new; TEST-1 and TEST-5 re-checked as amended for the test strip (TS-1), their 2026-11-04 passes cleared.
+
+Owed from the LibKa0s v1.130.0 re-vendor (`docs/revendor/2026-12-09-v1.130.0/`, 2026-12-09): COMBAT-4, new.

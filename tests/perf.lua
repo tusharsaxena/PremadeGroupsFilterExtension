@@ -134,6 +134,13 @@ local function seedMock(m)
 end
 
 local NS, _, mock = loadAddon{ mock = seedMock }
+-- The base mock's UIParent defines no GetEffectiveScale, so its metatable answers every read of the
+-- name with a fresh closure that returns the frame. Panel.UpdateVisibility's pixel re-lay check
+-- (the Core.PixelStop adoption, 2df7315) reads it twice per visible pass, so each
+-- PLAYER_ENTERING_WORLD was charged 96 bytes of the mock's closures, not the addon's. The client
+-- answers a number and allocates nothing; so does this, at UIParent's default scale of 1, the
+-- figure the mock's own frames answer, so the docked scale still reads 1.
+rawset(mock.UIParent, "GetEffectiveScale", function() return 1 end)
 NS.addon:OnInitialize()
 NS.addon:OnEnable()
 

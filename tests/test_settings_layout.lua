@@ -179,32 +179,41 @@ test("layout: the filters switch reads true on both surfaces", function()
     assertEqual(L.REGIONS, "Server regions", "the panel's filter keeps its name")
 end)
 
--- The Filters tab's pointer to Premade Groups Filter's own EllesmereUI skin (PG-06, DECISIONS D2):
--- advice, not a gate, and only while EllesmereUI is loaded.
-local function filtersTexts(NS, m)
+-- The pointer to Premade Groups Filter's own EllesmereUI skin (PG-06, DECISIONS D2): advice, not a
+-- gate, and only while EllesmereUI is loaded. Drawn on the Skin tab under the library's rows
+-- (settings rework 2026-12-09, D1); the Filters tab ends at its note row.
+local PGF_SKIN_NAME = "Premade Groups Filter - EllesmereUI Skin"
+local PGF_SKIN_URL = "https://www.curseforge.com/wow/addons/premade-groups-filter-ellesmereui"
+
+-- The tab's non-empty labels in draw order, and its PGF skin link boxes (the Skin tab also draws
+-- the library's Font and Texture boxes, so a box counts only while it holds the link).
+local function tabTexts(NS, m, tab)
     local texts, boxes = {}, {}
-    for _, w in ipairs(flatten(openTab(NS, m, "Filters"))) do
+    for _, w in ipairs(flatten(openTab(NS, m, tab))) do
         if w.type == "Label" and type(w.text) == "string" and w.text ~= "" then texts[#texts + 1] = w.text end
-        if w.type == "EditBox" then boxes[#boxes + 1] = w end
+        if w.type == "EditBox" and w.text == PGF_SKIN_URL then boxes[#boxes + 1] = w end
     end
     return texts, boxes
 end
+local function filtersTexts(NS, m) return tabTexts(NS, m, "Filters") end
+local function skinTexts(NS, m) return tabTexts(NS, m, "Appearance") end
 
-test("layout: without EllesmereUI the Filters tab carries no PGF skin pointer", function()
+test("layout: without EllesmereUI neither the Skin nor the Filters tab carries a PGF skin pointer", function()
     local NS, _, m = T.enableAddon{}
-    local texts, boxes = filtersTexts(NS, m)
-    assertEqual(#boxes, 0)
-    for _, t in ipairs(texts) do assertTrue(t:find("EllesmereUI", 1, true) == nil, t) end
+    for _, read in ipairs({ skinTexts, filtersTexts }) do
+        local texts, boxes = read(NS, m)
+        assertEqual(#boxes, 0)
+        for _, t in ipairs(texts) do assertTrue(t:find(PGF_SKIN_NAME, 1, true) == nil, t) end
+    end
 end)
 
-test("layout: under EllesmereUI a missing PGF skin is named, with its link right under it", function()
+test("layout: under EllesmereUI the Skin tab names a missing PGF skin, with its link right under it", function()
     local NS, _, m = T.enableAddon{ mock = function(mm) mm.installEUI{ pgfSkin = "missing" } end }
-    local texts, boxes = filtersTexts(NS, m)
-    -- red under: renderPGFSkinAdvice dropped from AFTER_GROUP[FILTER_GROUP]
-    assertTrue(texts[#texts]:find("Premade Groups Filter - EllesmereUI Skin is not installed", 1, true) ~= nil,
-        texts[#texts])
+    local texts, boxes = skinTexts(NS, m)
+    -- red under: the Skin entry passed through without the wrapped render
+    assertTrue(texts[#texts]:find(PGF_SKIN_NAME .. " is not installed", 1, true) ~= nil, texts[#texts])
     assertEqual(#boxes, 1, "the CurseForge link box")
-    assertEqual(boxes[1].text, "https://www.curseforge.com/wow/addons/premade-groups-filter-ellesmereui")
+    assertEqual(boxes[1].text, PGF_SKIN_URL)
 end)
 
 -- The Filters tab's pointer line (XX-ADOPT, LibKa0s#59). The first case was written against the
@@ -212,7 +221,7 @@ end)
 local POINTER = "The filter options are on the panel under Premade Groups Filter's window: "
     .. "open the Group Finder, choose Dungeons, and it appears below PGF's filters."
 
-test("layout: the Filters pointer draws once, above the skin advice, and is no setting", function()
+test("layout: the Filters pointer draws once, ends the Filters tab, and is no setting", function()
     local NS, _, m = T.enableAddon{ mock = function(mm) mm.installEUI{ pgfSkin = "missing" } end }
     local texts = filtersTexts(NS, m)
     local at, count
@@ -222,8 +231,8 @@ test("layout: the Filters pointer draws once, above the skin advice, and is no s
     end
     -- red under: both the note row and the host-drawn line, or neither
     assertEqual(count, 1, "the pointer draws once")
-    -- red under: the advice drawn before the row
-    assertTrue(texts[at + 1]:find("is not installed", 1, true) ~= nil, "the advice stays right under it")
+    -- red under: the skin advice left on the Filters tab, under the pointer
+    assertEqual(at, #texts, "nothing follows the pointer on Filters")
     m.prints = {}
     NS.addon:OnSlashCommand("list")
     assertTrue(#m.prints > 0, "/pgfe list printed")
@@ -255,41 +264,90 @@ test("layout: the link box selects on focus and leaves the pooled editbox frame 
     -- red under: a HookScript (it cannot be undone) or a field left on AceGUI's pooled frame.
     local NS, _, m = T.enableAddon{ mock = function(mm) mm.installEUI{ pgfSkin = "missing" } end }
     local AceGUI = m.LibStub("AceGUI-3.0")
-    -- One inner editbox frame for every EditBox, as AceGUI's pool hands it back, with AceGUI's own
-    -- focus script on it.
-    local pooled, highlights = m.CreateFrame("EditBox"), 0
-    pooled.HighlightText = function() highlights = highlights + 1 end
-    local aceFocus = function() end
-    pooled:SetScript("OnEditFocusGained", aceFocus)
+    -- Every EditBox gets an inner editbox frame as AceGUI's pool hands it back, with AceGUI's own
+    -- focus script on it. The Skin tab draws the library's boxes too; the link box's is the one
+    -- checked.
+    local highlights, aceFocus = {}, function() end
     local function ctor()
         AceGUI.WidgetRegistry.EditBox = nil
         local w = AceGUI:Create("EditBox")
         AceGUI.WidgetRegistry.EditBox = ctor
-        w.editbox = pooled
+        local frame = m.CreateFrame("EditBox")
+        frame.HighlightText = function(self) highlights[self] = (highlights[self] or 0) + 1 end
+        frame:SetScript("OnEditFocusGained", aceFocus)
+        w.editbox = frame
         return w
     end
     AceGUI.WidgetRegistry.EditBox = ctor
-    local _, boxes = filtersTexts(NS, m)
+    local _, boxes = skinTexts(NS, m)
     AceGUI.WidgetRegistry.EditBox = nil
     assertEqual(#boxes, 1)
+    local pooled = boxes[1].editbox
     pooled:__fire("OnEditFocusGained")
-    assertEqual(highlights, 1, "focus selects the link")
+    assertEqual(highlights[pooled], 1, "focus selects the link")
     boxes[1]:Release()
     assertTrue(rawequal(pooled:GetScript("OnEditFocusGained"), aceFocus), "AceGUI's focus script is back")
     pooled:__fire("OnEditFocusGained")
-    assertEqual(highlights, 1, "the next owner of the frame inherits nothing")
+    assertEqual(highlights[pooled], 1, "the next owner of the frame inherits nothing")
     for k in pairs(pooled) do
         assertTrue(type(k) ~= "string" or k:find("pgfe", 1, true) == nil, "field left on the frame: " .. tostring(k))
     end
 end)
 
-test("layout: under EllesmereUI a disabled or loaded PGF skin is named, with no link", function()
+test("layout: under EllesmereUI the Skin tab names a disabled or loaded PGF skin, with no link", function()
     for state, words in pairs({ [false] = "is installed but disabled", [true] = "is loaded" }) do
         local NS, _, m = T.enableAddon{ mock = function(mm) mm.installEUI{ pgfSkin = state } end }
-        local texts, boxes = filtersTexts(NS, m)
+        local texts, boxes = skinTexts(NS, m)
         assertTrue(texts[#texts]:find(words, 1, true) ~= nil, texts[#texts])
         assertEqual(#boxes, 0)
     end
+end)
+
+-- The strip after the settings rework 2026-12-09 (D1, amendments 1 and 4). The Skin entry is a
+-- copy of the library's with only its render wrapped: same key, so a stored active tab still
+-- resolves, the library's label, and last.
+-- red under: renderPGFSkinAdvice left on AFTER_GROUP[FILTER_GROUP]; the Skin entry rebuilt by hand
+-- with another key or label; the advice drawn before the library's rows
+test("layout: the General strip ends at Skin, and the skin advice follows the library's rows there", function()
+    local NS, _, m = T.enableAddon{ mock = function(mm) mm.installEUI{ pgfSkin = "loaded" } end }
+    local H = NS.addon.Settings.Helpers
+    local lib = H.AppearanceTab({})
+    local ftexts = filtersTexts(NS, m)
+    assertEqual(ftexts[#ftexts], POINTER, "Filters ends at its note row")
+    for _, t in ipairs(ftexts) do assertTrue(t:find(PGF_SKIN_NAME, 1, true) == nil, t) end
+    assertEqual(lib.key, "Appearance")
+    local ctx = openTab(NS, m, "Appearance")
+    assertEqual(ctx.activeTab, "Appearance", "the Skin entry's key still resolves")
+    local labels = {}
+    for i, b in ipairs(ctx.__tabLayout.buttons) do labels[i] = b.__ka0sTabTipLabel end
+    assertEqual(table.concat(labels, " | "),
+        table.concat({ H.MASTER_GROUP, "Filters", "Region tags", lib.label }, " | "),
+        "the strip, with the library's Skin label last")
+    local all, cond, advice = flatten(ctx)
+    for i, w in ipairs(all) do
+        local text = tostring(w.text or w.labelText or "")
+        if text:find("is on in EllesmereUI's Third-Party Addons list", 1, true) then cond = cond or i end
+        if text:find(PGF_SKIN_NAME .. " is loaded", 1, true) then advice = i end
+    end
+    assertTrue(cond ~= nil, "the library's conditions are drawn")
+    assertTrue(advice ~= nil, "the advice is drawn")
+    assertTrue(cond < advice, "the advice comes after the library's rows")
+end)
+
+-- options-ui-§21, Dependent rows: every color goes unread while the switch is off
+-- (modules/RegionTags.lua), so each picker's tooltip ends with the switch's exact label.
+-- red under: L.REGION_COLOR_TOOLTIP left without the "Needs <switch label>." tail
+test("layout: every region color's tooltip ends by naming the switch it needs", function()
+    local NS = T.newAddon()
+    local tail = "Needs " .. NS.L.SHOW_REGION_TAGS .. "."
+    local n = 0
+    for _, row in ipairs(NS.addon.Settings.Schema) do
+        if type(row.path) == "string" and row.path:find("^regionColors%.") then
+            n = n + 1
+            assertEqual(row.tooltip:sub(-#tail), tail, row.path)
+        end
+    end
+    assertEqual(n, 12, "all twelve region colors")
 end)
 
 test("layout: the header Defaults describes the reset in Reset all settings' own words", function()
@@ -332,7 +390,7 @@ end)
 
 test("layout: under EllesmereUI the missing-skin line sits one row gap above its link box", function()
     local NS, _, m = T.enableAddon{ mock = function(mm) mm.installEUI{ pgfSkin = "missing" } end }
-    local ctx = openTab(NS, m, "Filters")
+    local ctx = openTab(NS, m, "Appearance")
     -- This instance's Options library: the kit's default reader is another load's.
     local O = m.LibStub("LibKa0s-Options-1.0")
     -- red under: renderPGFSkinAdvice's TextRow without gapBelow

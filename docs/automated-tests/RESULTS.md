@@ -32,6 +32,8 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-220358`](20261209-220358/) | `2612d8e` | clean | 1.0.0 | 0/0 | 78 | 639/1/640 | pass | 12531 | 1796 | 6.1 | 2.1 | 15 | 0 | **green** |
+| [`20261209-182041`](20261209-182041/) | `1376923` | clean | 1.0.0 | 0/0 | 78 | 639/1/640 | fail | 12530 | 1795 | 6.1 | 2.1 | 15 | 0 | **amber** |
 | [`20261104-042256`](20261104-042256/) | `ba5a536` | clean | 1.0.0 | 0/0 | 72 | 520/1/521 | pass | 10314 | 1511 | 5.9 | 2.1 | 18 | 1 | **green** |
 | [`20261102-023410`](20261102-023410/) | `99d7869` | clean | 1.0.0 | 0/0 | 71 | 516/1/517 | pass | 10097 | 1495 | 5.8 | 2.0 | 14 | 0 | **green** |
 | [`20261101-201349`](20261101-201349/) | `e638513` | clean | 1.0.0 | 0/0 | 71 | 516/1/517 | pass | 10097 | 1495 | 5.8 | 2.0 | 14 | 0 | **green** |
@@ -48,18 +50,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**521 cases** — 520 passed, 0 failed, 1 skipped. The generated inventory
-[`20261104-042256/test-cases.md`](20261104-042256/test-cases.md) is the authority on which cases existed at this run;
+**640 cases** — 639 passed, 0 failed, 1 skipped. The generated inventory
+[`20261209-220358/test-cases.md`](20261209-220358/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **517 → 521** since the previous run.
+Unchanged from the previous run at 640 cases.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 72 files** (`luacheck .`).
+**0 warnings / 0 errors over 78 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 6 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `docs/revendor/`, `_dev/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -69,24 +71,24 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **6 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261104-042256/perf.json`](20261104-042256/perf.json).
+[`20261209-220358/perf.json`](20261209-220358/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `envNoPR` | 1000 | 0.00214 | 1.20 | 80.1 |
-| `envWithPR` | 1000 | 0.00122 | 0.00 | 0.0 |
-| `envStoodDown` | 1000 | 0.00064 | 0.00 | 0.0 |
-| `searchRowPaint` | 1000 | 0.00444 | 5.20 | 161.3 |
-| `applicantRowPaint` | 1000 | 0.00314 | 5.20 | 161.1 |
-| `combatEvents` | 1000 | 0.18733 | 143.00 | 28129.1 |
+| `envNoPR` | 1000 | 0.00227 | 1.00 | 80.1 |
+| `envWithPR` | 1000 | 0.00085 | 0.00 | 0.0 |
+| `envStoodDown` | 1000 | 0.00073 | 0.00 | 0.0 |
+| `searchRowPaint` | 1000 | 0.00315 | 4.00 | 81.3 |
+| `applicantRowPaint` | 1000 | 0.00415 | 4.00 | 81.1 |
+| `combatEvents` | 1000 | 0.16535 | 92.00 | 18097.1 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261104-042256`](20261104-042256/) — **this run's measurement, not its diff.** Max CCN **18** across 1511
-functions, **1** of them warned on; 1 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-220358`](20261209-220358/) — **this run's measurement, not its diff.** Max CCN **15** across 1796
+functions, **0** of them warned on; 0 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -98,13 +100,15 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 
 | Function | CCN | Location | Disposition |
 |---|---|---|---|
-| `extent` | 18 | `tests/test_skin.lua` | **Peeled (PGE-33, 2026-12-08).** The per-point classification and the height completion are `anchoredEdges` and `filledEdges`; with `Panel.UpdateVisibility` (21) and `tests/loader.lua`'s `build` (16) split the same day, `--suite complexity --no-bundle` reads 0 warnings, max CCN 14. The row leaves at the next recorded run. |
+
+None.
 
 ### Files by `layout-§1` band
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `modules/Panel.lua` | 1192 | on notice: cohesive, the row builders, layout and paint of the one attached panel frame; split the row builders out before it reaches 1500 lines |
+
+None.
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN

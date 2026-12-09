@@ -8,7 +8,8 @@ local _, NS = ...
 -- off, or while PremadeRegions itself is loaded (it paints the same tag; two would stack). The tag
 -- goes onto Blizzard's font string through SetText with `..`, never string.format or table.concat,
 -- so a protected ("secret") string passes through untouched; a leader or applicant name that is not
--- concat-safe gets no tag (Regions.GetRegionUnchecked would have to match on it).
+-- concat-safe gets no tag (Regions.GetRegionUnchecked would have to match on it). The unknown realm's
+-- `?` mark is published as RegionTags.UnknownTag for the Region tags tab's preview line (TS-2).
 
 local RegionTags = NS.RegionTags or {}
 NS.RegionTags = RegionTags
@@ -49,10 +50,13 @@ function RegionTags.Colored(key)
 end
 
 --- The tag of a supported portal's realm the map does not know: the skin's mark, read at paint, so a
---- switch reaches the next row Blizzard repaints.
+--- switch reaches the next row Blizzard repaints. Published, so the Region tags tab's preview line
+--- (settings/Panel.lua Settings.RegionPreviewText) draws the same mark and cannot drift (TS-2 of
+--- docs/test-sim/2026-12-09/).
 local function unknownTag()
     return NS.SkinEscape("pg.regionUnknown") .. "?|r"
 end
+RegionTags.UnknownTag = unknownTag
 
 local function active()
     if NS.IsStoodDown() or PremadeRegions then return false end

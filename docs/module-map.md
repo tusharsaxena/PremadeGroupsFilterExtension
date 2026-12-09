@@ -1,7 +1,7 @@
 # Module map — Ka0s Premade Groups Filter Extension
 
 Every non-vendored file, in TOC load order, with its one responsibility. Vendored: `libs/` (Ace3,
-LibStub, CallbackHandler, LibSharedMedia, LibDataBroker, LibDBIcon, LibKa0s v1.129.0) and
+LibStub, CallbackHandler, LibSharedMedia, LibDataBroker, LibDBIcon, LibKa0s v1.130.0) and
 `tests/_kit/` (the LibKa0s test kit) — never edited here.
 
 ## Load order and why
@@ -47,7 +47,7 @@ Profiles page. The constraints that fix the order:
 | `core/SkinSetup.lua` | `LibKa0s-Skin-1.0`: the skin owner (the folder) registered at file load, `NS.Skin` (the facade, or a degraded one answering Ka0s Default), the `skin.*` read and write seams and apply functions, `NS.SkinColor` / `NS.SkinEscape`, EllesmereUI's status as the `eui` provider sees it, the owner-bound AceGUI painters, and the first-run skin picker |
 | `core/Constants.lua` | `NS.Constants.LAYERS`: the one layers table, every strata and level offset the addon sets, with the whole stack in its header comment (frame-layering-§5) |
 | `core/MediaSetup.lua` | `LibKa0s-Media-1.0`: `NS.Icon`, `NS.MediaFont`, the LSM registration |
-| `core/WidgetsSetup.lua` | `LibKa0s-Widgets-1.0`: `NS.MakeDropdown`, `NS.CloseMenu`, `NS.HeaderButtons`, `NS.HEADER`, the attached panel's flat dropdowns, the shared menu and its title-bar mark strip (LibKa0s#86). The menu's selected row paints the library's `W.SelectedColor` (WidgetsDropdown minor 4, LibKa0s v1.113.0); the addon paints no row color of its own (`tests/test_menu_selected.lua`) |
+| `core/WidgetsSetup.lua` | `LibKa0s-Widgets-1.0`: `NS.MakeDropdown`, `NS.CloseMenu`, `NS.HeaderButtons`, `NS.HEADER`, `NS.TestStrip`, the attached panel's flat dropdowns, the shared menu, its title-bar mark strip (LibKa0s#86) and the test strip the panel alone carries (TS-1 of `docs/test-sim/2026-12-09/`). The menu's selected row paints the library's `W.SelectedColor` (WidgetsDropdown minor 4, LibKa0s v1.113.0); the addon paints no row color of its own (`tests/test_menu_selected.lua`) |
 | `core/Compat.lua` | `LibKa0s-Compat-1.0`: the spec readers and the identity readers |
 | `core/EnvSetup.lua` | `LibKa0s-Env-1.0`: `NS.Meta`, `NS.Version` |
 | `core/PGFE.lua` | The AceAddon object, lifecycle (`OnInitialize`, `OnEnable`), `NS.StandDown` / `NS.StandUp`, the `[Init]` summary |
@@ -74,7 +74,7 @@ Profiles page. The constraints that fix the order:
 | `settings/SchemaSetup.lua` | `LibKa0s-Schema-1.0` or its host stub |
 | `settings/Schema.lua` | The write seam (`NS.SchemaRuntime`), the closure stamping for session and global rows (`Settings.StampClosureRows`), schema validation, defaults assembly and the reset. Declares no rows: `settings/Panel.lua` adds every row at load |
 | `settings/OptionsSetup.lua` | `LibKa0s-Options-1.0`: the settings panel descriptor, with the `getLSM` the Skin tab's pickers and the panel's font preload read |
-| `settings/Panel.lua` | Landing page body and the General page, in four tabs: Master controls, Filters (`filtersActive`, a line pointing at the attached panel and, while EllesmereUI is loaded, a pointer to Premade Groups Filter's own EllesmereUI skin), Region tags (`showRegionTags`, then `regionColors.<key>`, `REGION_ROWS`) and Skin (the library's tab over the `skin.*` rows) |
+| `settings/Panel.lua` | Landing page body and the General page, in four tabs: Master controls, Filters (`filtersActive` and a line pointing at the attached panel), Region tags (`showRegionTags`, then `regionColors.<key>`, `REGION_ROWS`) and Skin (the library's tab over the `skin.*` rows, its entry copied with the render wrapped so that, while EllesmereUI is loaded, a pointer to Premade Groups Filter's own EllesmereUI skin follows the library's rows) |
 | `settings/Slash.lua` | `NS.COMMANDS` and `LibKa0s-Slash-1.0` |
 | `settings/Profiles.lua` | The Profiles page |
 | `tests/run.lua` | Suite list, factories, surface source, diagnostics facts |

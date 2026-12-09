@@ -93,6 +93,30 @@ Moved from `docs/ARCHITECTURE.md` (PGE-36). Recorded here because the plan names
 The release gate is evaluated by `/dev-copilot:bump-version` from the run's `manifest.json`
 (automated-tests-§3). The record itself: [`automated-tests/README.md`](automated-tests/README.md).
 
+## Test mode and simulator
+
+The test mode (`/pgfe test`, R7-PG) shows the attached panel alone, with the player's **live** filters
+drawn through the one render path (`Panel.Refresh`); there is no placeholder data set, no builder and no
+held state word, so nothing in it needs seeding. Alone it carries the library's amber test strip under
+its title band, and the mode word on its collapsed title (TS-1 of `docs/test-sim/2026-12-09/`). Its
+headless stand-ins are the `test mode:` cases (`tests/test_testmode.lua`); its in-game checks are
+TEST-1 to TEST-7.
+
+The addon ships **no simulator** (preview-mode's simulator is a MAY). Each event-driven feature, and why
+no scenario step drives it (preview-mode, *Kept current at every release*, *Coverage*):
+
+| Feature | Why no scenario step |
+|---|---|
+| Season data arrives and Smart moves the key level | `modules/Season.lua` reads `C_ChallengeMode` and `C_MythicPlus` directly, not through `NS.Compat` (which wraps only the spec and identity readers), so a Sim seam over `NS.Compat` would answer nothing; the readout the test mode draws is already the live one |
+| A spec change | Its effect is a `pgfe_*` variable in PGF's per-result expression environment, which draws nothing of this addon's |
+| Region tags on Group Finder search and applicant rows | They ride Blizzard's protected Group Finder painters; fabricating search results or applicants would feed `C_LFGList`-owned frames, which taints, and a simulator acts on no real player. The Region tags tab's preview line is the static stand-in: every tag, and the unknown realm's `?` (TS-2) |
+| A loading screen re-asks the season data and re-places the panel | The player sees it on every `/reload` |
+| PGF's dialog docks and undocks the panel | The player drives it directly (TEST-2) |
+| Combat ends the test mode | A combat-only transition, which a simulator refuses; the `test mode:` combat case and TEST-4 cover it |
+
+The deep re-look behind each release's `## Preview and simulation data` answer is recorded under
+`docs/test-sim/<date>/`.
+
 ## In game
 
 [`smoke-tests.md`](smoke-tests.md) — the checks the headless suite cannot make.
