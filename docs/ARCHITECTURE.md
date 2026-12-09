@@ -172,7 +172,7 @@ order that CallbackHandler's fan-out does not promise. There are three reaction 
 | `apply` | `NS.Apply.Run{ search = true }` (a typed command is a hardware event, so it may search) |
 | `clear` | `NS.Apply.Clear()` |
 
-`test`, `apply` and `clear` are refused with the library's disabled line while the addon is stood down.
+`skin`, `test`, `apply` and `clear` are refused with the library's disabled line while the addon is stood down.
 `perf` is reserved and unregistered (performance-§12 exemption): the library answers it with the
 unknown-command line and the index.
 
