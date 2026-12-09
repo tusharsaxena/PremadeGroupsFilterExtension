@@ -36,7 +36,9 @@ re-render.
     preview turns it on again until the picker closes.
   - *Reset all settings* (button) → confirmation popup → LibKa0s-Options' `O.RestoreAllDefaults`:
     the session rows, then the profile reset (the descriptor's `resetProfile`,
-    `Settings.ResetProfileCounted`), then one panel refresh. The host's helper copy fills only names
+    `Settings.ResetProfileCounted`), then one panel refresh. The popup's Yes is refused in combat
+    through `Helpers.RefuseInCombat` (options-ui-§2, LibKa0s v1.130.0); `/pgfe resetall` marks its
+    popup `Settings.RESET_FROM_SLASH` and keeps the slash rule. The host's helper copy fills only names
     the library does not define, so it never shadows this (anti-pattern #47, PGE-41).
 
   Master controls holds only those mandated rows (options-ui-§15); the two feature switches lead

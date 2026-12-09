@@ -605,7 +605,7 @@ Total.
 - sample names: the guard sees a name literal and lets an English word through
 - sample names: no Sample*/Mock* name literal lives outside tests/, libs/ and the frozen bundles
 
-### test_reset.lua (8)
+### test_reset.lua (10)
 
 - reset: Reset all settings resets only the active profile
 - reset: Reset all settings sweeps the debug console off
@@ -615,6 +615,8 @@ Total.
 - reset: Reset all settings is the library's RestoreAllDefaults, refreshing the panels once
 - reset: the Reset all popup's accept runs the library's reset
 - reset: a profile reset still logs its counted row line once
+- reset: the popup's accept, opened from the settings, is refused in combat
+- reset: /pgfe resetall's popup keeps the slash rule and resets in combat
 
 ### test_diagnostics.lua (6)
 
@@ -813,7 +815,7 @@ Total.
 | test_skin_verb.lua | 6 |
 | test_testmode.lua | 26 |
 | test_sample_names.lua | 2 |
-| test_reset.lua | 8 |
+| test_reset.lua | 10 |
 | test_diagnostics.lua | 6 |
 | test_glyphs.lua | 3 |
 | test_vendor_sync.lua | 3 |
@@ -827,4 +829,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **637** |
+| **Total** | **639** |

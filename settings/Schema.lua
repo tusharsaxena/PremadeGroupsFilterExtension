@@ -191,6 +191,10 @@ function Helpers.RefreshAll()
     if H and H.RefreshScalars then H.RefreshScalars() end
 end
 
+-- The popup's data when `/pgfe resetall` raised it. The slash verb is not the options surface and
+-- keeps the addon's own combat rule, which lets the reset run (options-ui-§2).
+Settings.RESET_FROM_SLASH = "slash"
+
 function Settings.EnsureResetPopup()
     if Settings._resetPopupRegistered then return end
     Settings._resetPopupRegistered = true
@@ -201,9 +205,14 @@ function Settings.EnsureResetPopup()
         timeout      = 0,
         whileDead    = true,
         hideOnEscape = true,
-        OnAccept     = function()
+        OnAccept     = function(_, data)
             -- Settings.Helpers at call time: the LibKa0s-Options instance once it loaded.
-            Settings.Helpers.RestoreAllDefaults()
+            local H = Settings.Helpers
+            -- Opened from the settings, the popup sits above the page's combat cover, so an accept
+            -- can arrive mid-pull: refused through the library, which prints its gray notice once
+            -- per combat (options-ui-§2, LibKa0s v1.130.0). The press was refused at the control.
+            if data ~= Settings.RESET_FROM_SLASH and H.RefuseInCombat("reset", "all") then return end
+            H.RestoreAllDefaults()
             pout(L["all settings reset to defaults"])
         end,
         OnHide       = NS.RestorePopupStrata,   -- puts back a lift over the panel (core/Popup.lua)

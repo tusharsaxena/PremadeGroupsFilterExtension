@@ -15,7 +15,7 @@ takes the next free number in its theme and a retired number is never reused.
 | PANEL-1..8 | Settings panel | Landing page, General page, Defaults, the General page's layout after item 020, the Filters tab's note line, Master controls after the Sim checkbox re-cut (and, since R7-PG, its Test mode box), the note gaps, the region color tooltips' dependent-row tail (settings rework 2026-12-09) |
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
-| COMBAT-1..3 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44) |
+| COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
 | DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | TEST-1..7 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09) |
@@ -222,6 +222,14 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
 - **COMBAT-3. Clear refused in combat (PGE-44, 2026-12-08).** Attack a training dummy, press Clear (and
   type `/pgfe clear`) → the line `Cannot clear in combat.`; nothing in PGF changes. Fail: the line
   `Cannot apply in combat.`, a changed filter expression, or a Lua error.
+  Result:
+- **COMBAT-4. The Reset all popup accepted in combat (options-ui-§2, LibKa0s v1.130.0 re-vendor,
+  2026-12-09).** Out of combat, untick *Show region tags*, then Settings → General → *Master controls* →
+  *Reset all settings* → the popup; leave it up, attack a training dummy, then press Yes → one gray line
+  *settings are locked during combat*, no *all settings reset to defaults* line, and *Show region tags*
+  still unticked after combat. Press the button again out of combat and Yes → the reset runs. Then in
+  combat type `/pgfe resetall` and press Yes → the reset runs (the slash verb keeps its own rule). Fail:
+  a reset in combat from the settings popup, a second gray line in one combat, or a Lua error.
   Result:
 
 ## Diagnostics
@@ -997,3 +1005,5 @@ Owed from the LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-1
 Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, 2026-12-08): TEST-6 (PGE-41), COMBAT-3 (PGE-44) and APPLY-29 (PGE-50), new; APPLY-6 re-checked as amended (PGE-50). From its LibKa0s v1.129.0 re-vendor (RV-PremadeGroupsFilterExtension): APPLY-30 and PANEL-7, new.
 
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, 2026-12-09): TEST-7 (TS-1) and APPLY-31 (TS-2), new; TEST-1 and TEST-5 re-checked as amended for the test strip (TS-1), their 2026-11-04 passes cleared.
+
+Owed from the LibKa0s v1.130.0 re-vendor (`docs/revendor/2026-12-09-v1.130.0/`, 2026-12-09): COMBAT-4, new.
