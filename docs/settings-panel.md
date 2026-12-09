@@ -59,7 +59,9 @@ re-render.
     never inside it, so *Reset region tag colors* does not reset it and `/pgfe list` keeps it
     between `filtersActive` and the colors.
   - Per portal, *Americas and Oceania (US realms)* then *Europe (EU realms)*: a heading, a preview
-    line with every region tag of that portal in its current color (re-read on every write), then
+    line with every region tag of that portal in its current color, then the unknown realm's `?` in
+    the skin's mark (`RegionTags.UnknownTag`, the row painter's own; TS-2 of `docs/test-sim/2026-12-09/`)
+    (re-read on every write), then
     one color picker per region (`regionColors.<key>`, profile, no alpha, `REGION_ROWS`), three to
     a line, labeled with the tag and what it stands for (*OCE — Oceanic* ... *RUS — Russian*, the
     `REGION_PICKER_*` locale keys) and tooltipped with the region's description, then

@@ -19,7 +19,7 @@ takes the next free number in its theme and a retired number is never reused.
 | DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | TEST-1..7 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09) |
-| APPLY-1..29 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50) |
+| APPLY-1..31 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -434,6 +434,14 @@ substitute its numbers.
   placements. `/fstack` over the dialog shows nothing new, and no Lua error or taint message appears
   when opening the Group Finder or starting a search. Fail: a blurred or doubled edge, a Lua error, or
   an "interface action failed" message. Result:
+- **APPLY-31. The Region tags preview line shows the unknown realm's mark (TS-2 of
+  `docs/test-sim/2026-12-09/`, 2026-12-09).** Settings → General → *Region tags* → each portal's preview
+  line (OCE LA CHI MEX BZL, then ENG ... RUS) ends in a `?` in the unknown-realm gray (Ka0s Default),
+  after the last tag. Switch the skin (General → *Skin*) to another skin and back to the tab → the
+  `?` takes that skin's disabled-text color, the same color as the `?` on a Group Finder listing whose
+  leader's realm the addon does not know (SKIN-46). Changing a region's color moves its tag and
+  leaves the `?` as it was. Fail: no `?`, a `?` in another color than the listing's, or a Lua error.
+  Result:
 
 ## EllesmereUI skin
 
@@ -988,4 +996,4 @@ Owed from the LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-1
 
 Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, 2026-12-08): TEST-6 (PGE-41), COMBAT-3 (PGE-44) and APPLY-29 (PGE-50), new; APPLY-6 re-checked as amended (PGE-50). From its LibKa0s v1.129.0 re-vendor (RV-PremadeGroupsFilterExtension): APPLY-30 and PANEL-7, new.
 
-Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, 2026-12-09): TEST-7 (TS-1), new; TEST-1 and TEST-5 re-checked as amended for the test strip (TS-1), their 2026-11-04 passes cleared.
+Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, 2026-12-09): TEST-7 (TS-1) and APPLY-31 (TS-2), new; TEST-1 and TEST-5 re-checked as amended for the test strip (TS-1), their 2026-11-04 passes cleared.

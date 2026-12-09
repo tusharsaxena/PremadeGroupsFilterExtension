@@ -7,7 +7,7 @@ local addonName, NS = ...
 -- tabs: `Master controls`, composed from one declaration and holding only its mandated rows
 -- (options-ui-§15); `Filters`, the extension's filters switch and a line saying where the filter
 -- options are (the attached panel); `Region tags`, the region-tag switch leading the tags'
--- colors; and `Skin`, the library's Skin tab over the skin.* rows (core/SkinSetup.lua), last,
+-- colors, each portal's preview line ending in the unknown realm's mark (TS-2); and `Skin`, the library's Skin tab over the skin.* rows (core/SkinSetup.lua), last,
 -- followed while EllesmereUI is loaded by a pointer to Premade Groups Filter's own EllesmereUI
 -- skin. The addon draws no positionable frame of its own -- the filter panel is anchored to PGF's
 -- dialog -- so the block is frameless (no scale, alpha, lock or reset position) and carries no
@@ -148,10 +148,13 @@ for _, key in ipairs(NS.Regions.ALL_KEYS) do
 end
 NS.SchemaRuntime.AddRows(REGION_ROWS)
 
---- Every tag of one portal in its current color, spaced: the tab's preview line.
+--- Every tag of one portal in its current color, spaced, then the unknown realm's `?` in the skin's
+--- mark, the row painter's own (RegionTags.UnknownTag): the tab's preview line, so the player sees
+--- every tag a Group Finder row can draw before meeting it live (TS-2 of docs/test-sim/2026-12-09/).
 function Settings.RegionPreviewText(portal)
     local RT, parts = NS.RegionTags, {}
     for _, key in ipairs(NS.Regions.KEYS[portal]) do parts[#parts + 1] = RT.Colored(key) end
+    parts[#parts + 1] = RT.UnknownTag()
     return table.concat(parts, "   ")
 end
 

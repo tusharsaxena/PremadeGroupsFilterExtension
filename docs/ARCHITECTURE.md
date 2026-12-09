@@ -101,7 +101,7 @@ Three AceDB scopes on `PremadeGroupsFilterExtensionDB`; full shape and defaults 
 - **`regionColors.<key>`** (profile, one `type = "color"` row per region bucket, `REGION_ROWS` in
   `settings/Panel.lua`; defaults from `REGION_HEX` in `defaults/Profile.lua`): the General page's
   *Region tags* tab, a host tab drawing the `showRegionTags` switch first, then per portal a heading,
-  a preview line of every tag in its current color and the portal's pickers, then *Reset region tag
+  a preview line of every tag in its current color, ending in the unknown realm's `?` (`RegionTags.UnknownTag`, TS-2), and the portal's pickers, then *Reset region tag
   colors* (the twelve colors only). No alpha. `RegionTags.Hex`
   turns the stored color into the tag's hex, cached per stored table (every write stores a new one).
 - **`skin.*`** (profile, `source`, `skin`, `ignorePanel`, `ignoreFonts`, `font`, `texture`,

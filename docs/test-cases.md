@@ -210,7 +210,7 @@ Total.
 - envinject: a protected leader name injects no region
 - envinject: a spec refresh logs the keywords once, and again only when they change
 
-### test_regiontags.lua (15)
+### test_regiontags.lua (16)
 
 - regiontags: a search row gets the leader's colored region in front of its activity
 - regiontags: a leader on the player's own realm, an unknown realm, an unsupported portal
@@ -226,6 +226,7 @@ Total.
 - regiontags: a changed color paints the next tag, and reset puts the default back
 - regiontags: /pgfe set takes a color in 0-255
 - regiontags: the Region tags tab shows each portal's tags and a picker per region
+- regiontags: the Region tags tab's preview line ends in the unknown realm's mark, in the skin's color
 - regiontags: a row paint reads the portal once and probes the name once
 
 ### test_bridge.lua (18)
@@ -792,7 +793,7 @@ Total.
 | test_filters.lua | 12 |
 | test_presets.lua | 10 |
 | test_envinject.lua | 14 |
-| test_regiontags.lua | 15 |
+| test_regiontags.lua | 16 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 39 |
 | test_panel.lua | 52 |
@@ -825,4 +826,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **635** |
+| **Total** | **636** |

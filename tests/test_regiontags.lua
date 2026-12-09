@@ -173,6 +173,27 @@ test("regiontags: the Region tags tab shows each portal's tags and a picker per 
     assertTrue(table.concat(labels, "\n"):find("|cffffffffRUS|r", 1, true) ~= nil, "preview refreshed")
 end)
 
+-- TS-2 of docs/test-sim/2026-12-09/: the player first met the unknown realm's `?` live in the Group
+-- Finder; the tab's preview line now shows it after the buckets, through the row painter's own path.
+test("regiontags: the Region tags tab's preview line ends in the unknown realm's mark, in the skin's color", function()
+    -- red under: the preview line built from the buckets alone, or a mark typed apart from the row
+    -- painter's (RegionTags.UnknownTag), which could drift from what a Group Finder row draws.
+    local NS, _, m = T.enableAddon{}
+    local S, RT = NS.addon.Settings, NS.RegionTags
+    assertTrue(type(RT.UnknownTag) == "function", "the row painter's unknown mark is published")
+    assertEqual(RT.UnknownTag(), searchRow(m, 1, "Bob-Nowhere", "X").ActivityName.text:sub(1, -3),
+        "the one mark a Group Finder row draws")
+    for _, portal in ipairs({ "US", "EU" }) do
+        local line, mark = S.RegionPreviewText(portal), RT.UnknownTag()
+        assertEqual(line:sub(-#mark), mark, portal .. ": the line ends in the unknown mark")
+        assertTrue(line:find(RT.Colored(NS.Regions.KEYS[portal][1]), 1, true) == 1, portal .. ": the buckets first")
+    end
+    NS.ApplySkinChoice("ka0s", "obsidian")
+    local mark = RT.UnknownTag()
+    assertEqual(mark, NS.SkinEscape("text.disabled") .. "?|r", "the mark follows the skin")
+    assertEqual(S.RegionPreviewText("US"):sub(-#mark), mark, "and the preview line with it")
+end)
+
 -- PGE-51: a row paint reads the portal once and probes the name once (RegionTags.Tag's own checks,
 -- then Regions.GetRegionUnchecked), not twice each through Regions.GetRegion.
 -- red under: call NS.Regions.GetRegion(name) from RegionTags.Tag
