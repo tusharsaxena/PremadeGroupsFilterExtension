@@ -329,8 +329,8 @@ The env post-hook injects `pgfe_on`, `pgfe_samespec`, `pgfe_sameclassrole` and, 
 
 Every `.md` under `docs/` appears in exactly one table below. Out of scope and named once each as
 directories, never row by row: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`,
-`docs/revendor/<date>-v<tag>/`, `docs/superpowers/` (the design specs and implementation plans)
-and `docs/investigations/`.
+`docs/revendor/<date>-v<tag>/`, `docs/settings-rework/<date>/` (the settings-rework bundles),
+`docs/superpowers/` (the design specs and implementation plans) and `docs/investigations/`.
 
 ### Required (documentation-§3, Tier 1)
 

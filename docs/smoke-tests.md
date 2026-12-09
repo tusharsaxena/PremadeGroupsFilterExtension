@@ -12,7 +12,7 @@ takes the next free number in its theme and a retired number is never reused.
 |---|---|---|
 | INSTALL-1..3 | Install | Load with and without PGF, reload, first run |
 | SLASH-1..4 | Slash | `/pgfe` verbs, help, the long alias, `/pgfe skin` |
-| PANEL-1..6 | Settings panel | Landing page, General page, Defaults, the General page's layout after item 020, the Filters tab's note line, Master controls after the Sim checkbox re-cut (and, since R7-PG, its Test mode box) |
+| PANEL-1..8 | Settings panel | Landing page, General page, Defaults, the General page's layout after item 020, the Filters tab's note line, Master controls after the Sim checkbox re-cut (and, since R7-PG, its Test mode box), the note gaps, the region color tooltips' dependent-row tail (settings rework 2026-12-09) |
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
 | COMBAT-1..3 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44) |
@@ -98,9 +98,10 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
 - **PANEL-5. The Filters tab's note line (LibKa0s#59).** Settings → General → *Filters*, under each of
   Ka0s Default and one other skin: the line "The filter options are on the panel under Premade Groups
   Filter's window: ..." sits under *Use the extension's filters* at full width, wrapped, in the smaller
-  dim face rather than the old white text, and stays readable. With EllesmereUI loaded the skin advice
-  still follows it. `/pgfe list` does not show the line; **Defaults** → Yes raises no error. Fail: the
-  line missing, drawn twice, or too faint to read.
+  dim face rather than the old white text, and stays readable. With EllesmereUI loaded it is still the
+  tab's last line: the skin advice is on *Skin* now (SKIN-28; settings rework 2026-12-09, D1).
+  `/pgfe list` does not show the line; **Defaults** → Yes raises no error. Fail: the line missing,
+  drawn twice, too faint to read, or the skin advice under it. Expectation changed 2026-12-09.
   Result:
 - **PANEL-6. Master controls after the Sim checkbox re-cut (R6-RV2, LibKa0s OptionsCompose minor 19).**
   This addon has no sim mode and passes no sim hooks, so the re-vendored composer must draw the tab it
@@ -114,9 +115,16 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
   General → *Region tags*, under Ka0s Default and one other skin → each portal's preview line of colored
   tags sits one row gap (8px, two pixels more than before) above its color pickers, and each portal
   heading has the same gap above it as before, the first one included, never a doubled gap. With
-  EllesmereUI loaded and Premade Groups Filter's EllesmereUI skin not installed, *Filters* → the "is not
-  installed" line sits one row gap above its CurseForge link box, not touching it. Fail: a line touching
+  EllesmereUI loaded and Premade Groups Filter's EllesmereUI skin not installed, *Skin* → at the end of
+  the tab, the "is not installed" line sits one row gap above its CurseForge link box, not touching it
+  (step path changed 2026-12-09: the line moved from *Filters*, settings rework D1). Fail: a line touching
   the control under it, a doubled gap, or a Lua error. Result:
+- **PANEL-8. The region colors name their switch (settings rework 2026-12-09, D2).** Settings →
+  General → *Region tags*, hover any color picker → its tooltip is the region's description, then
+  "The color of this region's tag in the Group Finder. Click the swatch to change it. Needs Show
+  region tags in the Group Finder." The pickers stay usable with the switch unticked, and the preview
+  line still shows a changed color. Fail: the tail missing, another switch name, a grayed picker, or a
+  Lua error. Result:
 
 ## Test mode
 
@@ -418,7 +426,7 @@ tab's `eui` source, painted by LibKa0s's provider, and the stored `euiSkin` swit
 `skin.source`. The checks below are the record of the old bridge and are not re-run; the
 EllesmereUI checks under the library's source replace them in *Skins* below (SKIN-24 to SKIN-28). PANEL-2 and
 PANEL-4's *EllesmereUI skin* bullets are superseded the same way: the tab is now *Skin*, and the PGF
-skin's link box is on the *Filters* tab while EllesmereUI is loaded.
+skin's link box is on the *Skin* tab while EllesmereUI is loaded.
 
 Needs EllesmereUI (with EllesmereUI Blizzard Skin) and Premade Groups Filter - EllesmereUI Skin
 installed, unless a check says otherwise. EllesmereUI's switches are under *Blizz UI Enhanced >
@@ -587,10 +595,13 @@ Default, and a player who wants the client's look picks **WoW Default** (SKIN-11
   painted, pick **Ka0s skins** → a reload is offered; after it the Ka0s skin shows. A profile switch
   to a Ka0s-source profile prints one line asking for `/reload`. Result: pass (owner-marked 2026-10-30)
 - **SKIN-28. Premade Groups Filter's own EllesmereUI skin (PG-06).** With EllesmereUI loaded, General
-  → Filters ends with a line on Premade Groups Filter - EllesmereUI Skin: *loaded*; disabled in the
-  AddOns list → *installed but disabled* with the fix; folder removed and the game restarted → *not
-  installed* with a read-only box holding its CurseForge link (click selects it, Ctrl+C copies,
-  typing puts it back). Without EllesmereUI loaded the Filters tab has no such line. Result: pass (owner-marked 2026-10-30)
+  → Skin ends, under the library's rows, with a line on Premade Groups Filter - EllesmereUI Skin:
+  *loaded*; disabled in the AddOns list → *installed but disabled* with the fix; folder removed and the
+  game restarted → *not installed* with a read-only box holding its CurseForge link (click selects it,
+  Ctrl+C copies, typing puts it back). *Filters* ends at its note line either way. Without EllesmereUI
+  loaded neither tab has such a line. Step path changed 2026-12-09 (settings rework D1: the line
+  moved from *Filters* to *Skin*); the pass below was signed at the old place, and a re-check at the
+  new place is owed. Result: pass (owner-marked 2026-10-30)
 - **SKIN-29. Diagnostics (PG-06; the follow-ups' PG-01).** `/pgfe diagnostics` → the skin section
   shows the applied and stored choice, `drawsKey` (the library's answer: `ka0s` on Ka0s Default, the
   skin's key on another skin, `eui` while EllesmereUI paints the addon), `pendingReload`, the four

@@ -148,7 +148,7 @@ L.REGION_PICKER_ITA = "ITA \226\128\148 Italian"
 L.REGION_PICKER_SPA = "SPA \226\128\148 Spanish"
 L.REGION_PICKER_POR = "POR \226\128\148 Portuguese"
 L.REGION_PICKER_RUS = "RUS \226\128\148 Russian"
-L.REGION_COLOR_TOOLTIP  = "The color of this region's tag in the Group Finder. Click the swatch to change it."
+L.REGION_COLOR_TOOLTIP  = "The color of this region's tag in the Group Finder. Click the swatch to change it. Needs Show region tags in the Group Finder."
 L["Reset region tag colors"] = "Reset region tag colors"
 L["Put every region tag back to its default color. Your other settings are not touched."] =
     "Put every region tag back to its default color. Your other settings are not touched."

@@ -33,7 +33,7 @@ library's:
   `skin.source = "eui"` on every profile, where EllesmereUI is present and the old switch was not an
   explicit `false` (DECISIONS D3).
 - **Premade Groups Filter's own EllesmereUI skin** is no longer a gate condition (the library's gate
-  has exactly four). While EllesmereUI is loaded, the Filters tab says whether
+  has exactly four). While EllesmereUI is loaded, the Skin tab says, under the library's rows, whether
   `PremadeGroupsFilter_EllesmereUI` is loaded, installed but disabled, or missing (with its
   CurseForge link), from `C_AddOns` only (`settings/Panel.lua`, DECISIONS D2).
 

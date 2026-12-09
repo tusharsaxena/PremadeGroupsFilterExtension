@@ -398,7 +398,7 @@ Total.
 - layers: every PGFE popup spec restores on hide
 - layers: no strata literal, no absolute level, no direct StaticPopup_Show
 
-### test_settings_layout.lua (15)
+### test_settings_layout.lua (17)
 
 - layout: every stored path, its type and its default are unchanged by item 020
 - layout: the region-tag switch leads the Region tags tab, unheaded, beside its colors
@@ -406,12 +406,14 @@ Total.
 - layout: Reset region tag colors resets the twelve colors only, never the switch
 - layout: the Filters tab holds the extension's switch and says where the filters are
 - layout: the filters switch reads true on both surfaces
-- layout: without EllesmereUI the Filters tab carries no PGF skin pointer
-- layout: under EllesmereUI a missing PGF skin is named, with its link right under it
-- layout: the Filters pointer draws once, above the skin advice, and is no setting
+- layout: without EllesmereUI neither the Skin nor the Filters tab carries a PGF skin pointer
+- layout: under EllesmereUI the Skin tab names a missing PGF skin, with its link right under it
+- layout: the Filters pointer draws once, ends the Filters tab, and is no setting
 - layout: the Filters pointer is a schema note row the page draws
 - layout: the link box selects on focus and leaves the pooled editbox frame as it found it
-- layout: under EllesmereUI a disabled or loaded PGF skin is named, with no link
+- layout: under EllesmereUI the Skin tab names a disabled or loaded PGF skin, with no link
+- layout: the General strip ends at Skin, and the skin advice follows the library's rows there
+- layout: every region color's tooltip ends by naming the switch it needs
 - layout: the header Defaults describes the reset in Reset all settings' own words
 - layout: each portal's preview line takes the schema row gap, and each heading one top gap
 - layout: under EllesmereUI the missing-skin line sits one row gap above its link box
@@ -794,7 +796,7 @@ Total.
 | test_panel.lua | 52 |
 | test_panel_layout.lua | 37 |
 | test_layers.lua | 9 |
-| test_settings_layout.lua | 15 |
+| test_settings_layout.lua | 17 |
 | test_skinsetup.lua | 23 |
 | test_launcher_skin_entry.lua | 1 |
 | test_skin.lua | 24 |
@@ -821,4 +823,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **631** |
+| **Total** | **633** |

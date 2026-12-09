@@ -8,7 +8,7 @@ they live on the panel attached under PGF's dialog (`modules/Panel.lua`, describ
 | Page | Covers |
 |---|---|
 | Ka0s Premade Groups Filter Extension (landing) | Logo, the TOC notes, and the slash command list from `NS.COMMANDS` |
-| General | Master controls: enable, debug console, minimap button, test mode, reset all settings. Filters: Use the extension's filters, and a line saying where the filter options are. Region tags: Show region tags in the Group Finder, then every region tag's color, with a picker each. Skin: the library's Skin tab (source, skin, font and texture, font outline, scope, copy to every Ka0s addon) |
+| General | Master controls: enable, debug console, minimap button, test mode, reset all settings. Filters: Use the extension's filters, and a line saying where the filter options are. Region tags: Show region tags in the Group Finder, then every region tag's color, with a picker each. Skin: the library's Skin tab (source, skin, font and texture, font outline, scope, copy to every Ka0s addon), then, while EllesmereUI is loaded, a line on Premade Groups Filter's own EllesmereUI skin |
 | Profiles | AceDB profiles: switch, copy, delete, reset |
 
 ## Page → tab → row
@@ -49,9 +49,8 @@ re-render.
     Separate from *Enable*: the addon stays up and the panel stays shown.
   - A schema `note` row, drawn dim at full width, with no path, so `/pgfe list` and both resets skip
     it: "The filter options are on the panel under Premade Groups Filter's window: open the Group
-    Finder, choose Dungeons, and it appears below PGF's filters." The EllesmereUI skin advice under
-    it stays in the tab's after-group hook (`AFTER_GROUP[FILTER_GROUP]`), because it reads the
-    client at render time.
+    Finder, choose Dungeons, and it appears below PGF's filters." It is the tab's last line: the
+    EllesmereUI skin advice moved to the Skin tab (settings rework 2026-12-09, D1).
 
 - **Region tags** (the third tab; one group, drawn by a host tab in `settings/Panel.lua`):
   - *Show region tags in the Group Finder* → `showRegionTags` (profile), first and unheaded, as the
@@ -63,18 +62,15 @@ re-render.
     line with every region tag of that portal in its current color (re-read on every write), then
     one color picker per region (`regionColors.<key>`, profile, no alpha, `REGION_ROWS`), three to
     a line, labeled with the tag and what it stands for (*OCE — Oceanic* ... *RUS — Russian*, the
-    `REGION_PICKER_*` locale keys) and tooltipped with the region's description. The tag text the
-    Group Finder and the attached panel draw (`NS.Regions.LABELS`) is unchanged.
+    `REGION_PICKER_*` locale keys) and tooltipped with the region's description, then
+    `L.REGION_COLOR_TOOLTIP`, which ends with the dependent-row tail "Needs Show region tags in the
+    Group Finder." (options-ui-§21): every color goes unread while the switch is off. The pickers
+    are not dimmed while it is off (a MAY, options-ui-§17), so a player can set the colors first and
+    see them in the preview line. The tag text the Group Finder and the attached panel draw
+    (`NS.Regions.LABELS`) is unchanged.
   - *Reset region tag colors* (button): the twelve region colors back to their defaults, as one bulk
     act. The page's Defaults button and Reset all settings reset them too, as profile rows.
   - A change shows on the Group Finder's next search or list refresh.
-
-- **Filters**, while EllesmereUI is loaded, ends with a pointer to Premade Groups Filter's own
-  EllesmereUI skin (`settings/Panel.lua` `renderPGFSkinAdvice`, after a 12px gap): it is loaded, or
-  installed but disabled (enable it and reload), or not installed (a read-only box holds its
-  CurseForge link to copy). Advice only, read from `C_AddOns` at render time; the EllesmereUI
-  skin's own conditions are the Skin tab's (the retired *EllesmereUI skin* tab's `euiSkin` switch
-  was carried to the Skin tab's source by schema step 2, PG-06).
 
 - **Skin** (the last tab): the library's `O.AppearanceTab`, drawn over the skip-render `skin.*` rows
   (`core/SkinSetup.lua` is the write seam): the source (Ka0s skins or EllesmereUI, with EllesmereUI's
@@ -86,6 +82,17 @@ re-render.
   skin either way. The first-run skin picker (`NS.MaybeShowSkinPicker`, once per profile while
   `skin.pickerSeen` is false) offers the same choice at login, and its gear opens this tab;
   `/pgfe skin` opens it on demand, seen or not.
+  - While EllesmereUI is loaded, the tab ends, under the library's rows, with a pointer to Premade
+    Groups Filter's own EllesmereUI skin (`settings/Panel.lua` `renderPGFSkinAdvice`, after a 12px
+    gap): it is loaded, or installed but disabled (enable it and reload), or not installed (a
+    read-only box holds its CurseForge link to copy). Advice only, read from `C_AddOns` at render
+    time; the EllesmereUI skin's own conditions are the library's rows above it (the retired
+    *EllesmereUI skin* tab's `euiSkin` switch was carried to the Skin tab's source by schema step 2,
+    PG-06). The host's Skin entry is a shallow copy of the library's `O.AppearanceTab` entry (same
+    key `Appearance`, label, tooltip and `before`) with only `render` wrapped: the library's render,
+    then the advice. It draws no picker and no heading, and changes none of the library's words
+    (skinning-§3). Settings rework 2026-12-09, D1; when LibKa0s offers a host seam on
+    `AppearanceTab`, a re-vendor swaps the wrap for it.
 
 The header **Defaults** button runs the same confirmation, and its tooltip is the library's
 `Helpers.ResetAllTooltip()`, the same words *Reset all settings* carries (options-ui-§12); the addon
