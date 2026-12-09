@@ -183,7 +183,9 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   panel staying up after the picker closes, a second reset line, or a Lua error.
   Result:
 - **TEST-7. The panel alone carries the test strip (TS-1 of `docs/test-sim/2026-12-09/`,
-  preview-mode *Where the strip sits*, 2026-12-09).** With the Group Finder closed, `/pgfe test` →
+  preview-mode *Where the strip sits*, 2026-12-09; a MUST since v2.129.0, which has a surface the
+  test mode alone puts on screen owe the marker even when it draws live data).** With the Group
+  Finder closed, `/pgfe test` →
   directly under the panel's title band, full width inside its edge, an amber strip reading *Test
   mode: the panel on its own, with your current filters*; the first row starts below it, none covered.
   Repeat under WoW Default and EllesmereUI (if installed) → the strip sits under each skin's band. Click

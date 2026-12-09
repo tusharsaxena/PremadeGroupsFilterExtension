@@ -147,7 +147,9 @@ end
 
 -- ── THE TEST-MODE MARKER (preview-mode, *Where the strip sits*; TS-1 of docs/test-sim/2026-12-09/) ─
 --
--- Alone, the panel is a window drawn for the test mode, so it carries the library's amber strip
+-- Alone, the panel is a window drawn for the test mode, and from standard v2.129.0 a surface the
+-- test mode alone puts on screen owes the marker even when it draws live data (preview-mode, the
+-- marker bullet; G-18 of the 2026-12-09 addon polish), so it carries the library's amber strip
 -- (NS.TestStrip, built lazily the first time the panel stands alone), docked by the library under the
 -- skin's title band (`dock = "title"`, the band frame S.Band answers, f.band), never anchored here
 -- (anti-pattern #118). While it shows, the body and the unsupported line move down by the strip's
