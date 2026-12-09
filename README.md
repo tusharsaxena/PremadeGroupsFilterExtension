@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1736636)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-633%2F633_passing-green)
+![Tests](https://img.shields.io/badge/Tests-635%2F635_passing-green)
 
 Retail only, because Mythic+ and Premade Groups Filter, the two things it builds on, do not exist on
 WoW Forever. A small companion to [Premade Groups Filter](https://www.curseforge.com/wow/addons/premade-groups-filter)
@@ -40,8 +40,10 @@ right under it and follows it: switch category, minimize or close the dialog and
 Click the panel's title strip, or the chevron at its top right, to fold it down when it's in the way;
 the gear beside the chevron opens this addon's settings. To look at the panel without the
 Group Finder, type `/pgfe test`: it shows on its own in the middle of the screen with your current
-filters until you type `/pgfe test` again. **Apply** and **Clear** stay grayed out there, because they
-need Premade Groups Filter's window; open it and the panel docks under it as usual.
+filters until you type `/pgfe test` again. An amber strip under its title says it is in test mode
+(right-click the strip to end it), and folded down the title itself starts with *Test mode*.
+**Apply** and **Clear** stay grayed out there, because they need Premade Groups Filter's window; open
+it and the panel docks under it as usual.
 
 Type a key level, or leave **Smart** ticked and the addon picks the lowest level where at least one
 dungeon is still untimed. The panel lists your best timed level in each dungeon this season, with the

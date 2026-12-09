@@ -3,7 +3,9 @@ local _, NS = ...
 --
 -- TEST MODE (R7-PG): `/pgfe test`, the Master controls box, the launcher entry and the skin picker's
 -- preview turn on a session-only mode (THE TEST MODE, below) that shows the panel ALONE, centered on
--- UIParent, while PGF's dialog does not show it, looking exactly as it does docked (R7-PG2).
+-- UIParent, while PGF's dialog does not show it, looking exactly as it does docked (R7-PG2) but for
+-- its marker: the library's amber test strip under the title band, or the mode word on the collapsed
+-- title (THE TEST-MODE MARKER, below; TS-1 of docs/test-sim/2026-12-09/).
 --
 -- Built like PGF's own dialog (PGF UI/Dialog.xml: PortraitFrameTemplateMinimizable, the
 -- ButtonFrameTemplateNoPortraitMinimizable border, portrait hidden, the dialog's strata) and its
@@ -143,10 +145,65 @@ local function placeHeader(f)
     hc:SetHeight(headerClickHeight(inset, h))
 end
 
+-- ── THE TEST-MODE MARKER (preview-mode, *Where the strip sits*; TS-1 of docs/test-sim/2026-12-09/) ─
+--
+-- Alone, the panel is a window drawn for the test mode, so it carries the library's amber strip
+-- (NS.TestStrip, built lazily the first time the panel stands alone), docked by the library under the
+-- skin's title band (`dock = "title"`, the band frame S.Band answers, f.band), never anchored here
+-- (anti-pattern #118). While it shows, the body and the unsupported line move down by the strip's
+-- BodyOffset plus whatever part of the band reaches below the body's top (Ka0s Default's band ends
+-- 31px down, the body starts 28px down), and the panel grows by the same drop, so no row is covered.
+-- Collapsed alone, the strip goes with the body and the title carries the mode word, first
+-- (L.PANEL_TITLE_TEST); alone with no strip (no library), the word stays on expanded too. Docked, the
+-- plain title and no strip. The strip's right-click ends the mode through the schema seam, the one
+-- switch every other surface writes.
+
+-- The body's drop under a shown strip, else 0.
+local function stripDrop(f)
+    local s = f.testStrip
+    if not (s and s:IsShown() and type(s.BodyOffset) == "function") then return 0 end
+    local inset, h = bandRect(f)
+    return s:BodyOffset() + math.max(0, inset + h + BODY_TOP)
+end
+
+-- The body and the unsupported line at their top less `drop`. Re-anchored on a change only.
+local function layBody(f, drop)
+    if f.bodyDrop == drop then return end
+    f.bodyDrop = drop
+    f.body:ClearAllPoints()
+    f.body:SetPoint("TOPLEFT", 12, BODY_TOP - drop)
+    f.body:SetPoint("BOTTOMRIGHT", -10, 8)
+    f.unsupported:ClearAllPoints()
+    f.unsupported:SetPoint("TOPLEFT", 14, BODY_TOP - drop)
+end
+
+local function buildStrip(f)
+    if f.testStrip ~= nil or not f.band then return end
+    f.testStrip = NS.TestStrip(f, {
+        text = L.TEST_STRIP, kind = "test", L = { END_TEST = L.TEST_STRIP_END },
+        onEnd = function() NS.SchemaRuntime.Set("state.testMode", false) end,
+        dock = "title", titleBar = f.band, window = f,
+    }) or false
+end
+
+-- The strip shown alone and expanded, the title's mode word alone and collapsed (or with no strip).
+local function syncTestMarker(f, collapsed)
+    local s = f.testStrip
+    if s then s:SetShown(f.alone and not collapsed) end
+    local word = f.alone and (collapsed or not s)
+    local title = word and L.PANEL_TITLE_TEST:format(L.PANEL_TITLE) or L.PANEL_TITLE
+    if f.titleText == title then return end
+    f.titleText = title
+    f:SetTitle(title)
+end
+
 local function applyLayout(f)
     local collapsed = NS.addon.db.profile.panelCollapsed == true
     local ok, missing = NS.Bridge.Check()
-    f:SetHeight(collapsed and collapsedHeight(f) or f.expandedHeight)
+    syncTestMarker(f, collapsed)
+    local drop = stripDrop(f)
+    layBody(f, drop)
+    f:SetHeight(collapsed and collapsedHeight(f) or f.expandedHeight + drop)
     placeHeader(f)
     syncArrows(f)
     syncCollapseMark(f, collapsed)
@@ -322,6 +379,7 @@ local function dock(f, dialog)
     f:SetPoint("TOPLEFT", dialog, "BOTTOMLEFT", 0, 0)
     f:SetPoint("TOPRIGHT", dialog, "BOTTOMRIGHT", 0, 0)
     f.alone = false
+    if f.testStrip then f.testStrip:Hide() end
 end
 
 local function positive(n) return type(n) == "number" and n > 0 and n or nil end
@@ -344,6 +402,7 @@ local function standAlone(f, dialog)
     f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     f:SetWidth(f.dockedWidth or NS.Bridge.DockedWidth() or DOCKED_W)
     f.alone = true
+    buildStrip(f)
 end
 
 local function buildFrame(dialog)
@@ -355,13 +414,14 @@ local function buildFrame(dialog)
     f:SetBorder(BORDER_LAYOUT)
     f:SetPortraitShown(false)
     f:SetTitle(L.PANEL_TITLE)
+    f.titleText = L.PANEL_TITLE
     f:EnableMouse(true)
     dock(f, dialog)
     f.checks = {}
     local body = CreateFrame("Frame", nil, f)
     body:SetPoint("TOPLEFT", 12, BODY_TOP)
     body:SetPoint("BOTTOMRIGHT", -10, 8)
-    f.body = body
+    f.body, f.bodyDrop = body, 0   -- layBody re-anchors it under a shown test strip
     local y = 0
     for _, build in ipairs(Rows.BUILDERS) do y = build(f, body, y) end
     f.expandedHeight = -BODY_TOP - y + BODY_BOTTOM

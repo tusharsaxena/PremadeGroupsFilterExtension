@@ -570,7 +570,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_testmode.lua (24)
+### test_testmode.lua (26)
 
 - test mode: /pgfe test shows the panel alone, centered on UIParent, and again puts it away
 - test mode: /pgfe test on and off set it, and repeat calls change nothing
@@ -589,6 +589,8 @@ Total.
 - test mode: alone, the header is the docked one: the plain title centered, the arrow, the band
 - test mode: docking again restores the docked anchors, scale, title, header and buttons
 - test mode: with PGF's dialog open it changes nothing on screen
+- test mode: alone, the panel carries the test strip under its title band; docked, none; collapsed alone, the title says so
+- test mode: the strip's right-click ends the mode through the one switch
 - test mode: refused in combat, ended when combat starts, and nothing registered at rest
 - test mode: the stand-down ends it and leaves the panel docked
 - test mode: the launcher passes the Test mode pair, onto the verb's switch
@@ -807,7 +809,7 @@ Total.
 | test_skin_eui.lua | 17 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
-| test_testmode.lua | 24 |
+| test_testmode.lua | 26 |
 | test_sample_names.lua | 2 |
 | test_reset.lua | 8 |
 | test_diagnostics.lua | 6 |
@@ -823,4 +825,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **633** |
+| **Total** | **635** |

@@ -89,6 +89,12 @@ L.TEST_MODE_COMBAT_END  = "Test mode ended: combat started."
 L.TEST_MODE_NO_DIALOG   = "Test mode is unavailable: Premade Groups Filter's window was not found."
 L.TEST_MODE_APPLY_TOOLTIP = "Test mode: Premade Groups Filter's window is not showing its Dungeons filters, so there is nothing to search with. Open the Group Finder on Dungeons to apply these filters."
 L.TEST_MODE_CLEAR_TOOLTIP = "Test mode: Premade Groups Filter's window is not showing its Dungeons filters, so there is no filter to clear. Open the Group Finder on Dungeons to clear it."
+-- The panel alone's marker (preview-mode, *Where the strip sits*; TS-1): the strip's line and its
+-- right-click entry, and the collapsed title's mode word, first, so a narrow band truncates the brand
+-- rather than the word (%s is L.PANEL_TITLE).
+L.TEST_STRIP            = "Test mode: the panel on its own, with your current filters"
+L.TEST_STRIP_END        = "End test mode"
+L.PANEL_TITLE_TEST      = "Test mode: %s"
 L.PGF_UNSUPPORTED       = "This Premade Groups Filter version is not supported (%s not found)."
 L.FILTERS_ACTIVE        = "Use the extension's filters"
 L.FILTERS_ACTIVE_TOOLTIP = "Off: removes this addon's block from Premade Groups Filter's advanced filter, and Apply does nothing until you tick it again. Your own filter text and the dungeon ticks are left as they are. On: writes the block back from the filter panel's options. The same switch is on the filter panel and in Settings (General > Filters). Separate from Enable, which turns the whole addon off."

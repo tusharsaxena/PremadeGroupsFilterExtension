@@ -3,7 +3,9 @@
 -- centered on UIParent with the current filters, while PGF's dialog does not show it. Apply and Clear
 -- are disabled then (both act on PGF's dialog), nothing is saved, and leaving the mode docks the
 -- panel back under the dialog (or hides it). The verb, the Master controls box, the launcher entry and
--- the skin picker's preview all write `state.testMode` through the schema seam.
+-- the skin picker's preview all write `state.testMode` through the schema seam. Alone, the panel
+-- carries the library's test strip under its title band, and the mode word on its collapsed title
+-- (TS-1 of docs/test-sim/2026-12-09/).
 
 local T = _G.PGFE_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -160,7 +162,7 @@ test("test mode: alone, Apply and Clear are disabled and their tooltips say why"
     assertEqual(tip[2], NS.L.TEST_MODE_APPLY_TOOLTIP, "Apply says why")
     tip = hoverLines(m, f.clearButton)
     assertEqual(tip[2], NS.L.TEST_MODE_CLEAR_TOOLTIP, "Clear says why")
-    assertEqual(f.__title, NS.L.PANEL_TITLE, "the docked panel's plain title: the grayed buttons mark the mode")
+    assertEqual(f.__title, NS.L.PANEL_TITLE, "expanded, the plain title: the test strip marks the mode (TS-1)")
 end)
 
 test("test mode: alone beside a minimized PGF dialog, the tooltips do not call the window closed", function()
@@ -296,12 +298,13 @@ test("test mode: alone, the panel takes the dialog's effective scale; docked aga
 end)
 
 test("test mode: alone, the header is the docked one: the plain title centered, the arrow, the band", function()
-    -- red under: the "(test mode)" title (it cannot fit the band), or a switch that leaves the header
-    -- off the skin's band.
+    -- red under: the "(test mode)" title on the expanded panel (it cannot fit the band, and the strip
+    -- is the marker there; the mode word is the collapsed panel's alone, TS-1), or a switch that
+    -- leaves the header off the skin's band.
     local NS, m = closedDialog()
     run(NS, m, "test")
     assertEqual(NS.Panel.frame.__title, NS.L.PANEL_TITLE, "the plain title")
-    assertEqual(rawget(NS.L, "PANEL_TITLE_TEST"), nil, "no test-mode title string")
+    assertTrue(NS.Panel.frame.testStrip:IsShown(), "the strip marks the mode instead")
     assertDockedHeader(NS, m, "alone")
 end)
 
@@ -337,6 +340,82 @@ test("test mode: with PGF's dialog open it changes nothing on screen", function(
     assertTrue(isDocked(NS, m) and NS.Panel.frame:IsShown(), "still docked and shown")
     run(NS, m, "test")
     assertTrue(isDocked(NS, m) and NS.Panel.frame:IsShown(), "off: still docked and shown")
+end)
+
+-- ── the test strip (preview-mode, *Where the strip sits*; TS-1 of docs/test-sim/2026-12-09/) ──────
+--
+-- Alone, the panel is a window drawn for the mode's sake, so it carries the library's amber strip
+-- under its title band, docked by the library (never anchored here, anti-pattern #118), with the body
+-- moved down clear of it. Collapsed alone, the strip goes with the body and the title carries the mode
+-- word (*A minimized window ... keeps a marker*). Docked, neither: the panel is not in test mode.
+
+--- The body's top offset, as laid.
+local function bodyTop(f)
+    local _, _, _, _, y = f.body:GetPoint(1)
+    return y
+end
+
+test("test mode: alone, the panel carries the test strip under its title band; docked, none; collapsed alone, the title says so", function()
+    -- red under: no strip built in standAlone, a strip left shown when docked, a body the strip
+    -- covers, or a collapsed panel alone with no marker at all.
+    local NS, m = closedDialog()
+    m.pgf.dialog.shown = true
+    NS.Panel.UpdateVisibility()
+    local f = NS.Panel.frame
+    local dockedTop = bodyTop(f)
+    m.pgf.dialog.shown = false
+    run(NS, m, "test")
+    assertTrue(isAlone(NS, m), "alone")
+    local s = f.testStrip
+    assertTrue(s ~= nil, "a strip is built for the panel alone")
+    assertTrue(s:IsShown(), "and shows while alone and expanded")
+    assertEqual(s.kind, "test", "the test mode's amber kind")
+    local band = NS.Skin.Band(f)
+    local p1, rel1, rp1 = s:GetPoint(1)
+    assertTrue(p1 == "TOPLEFT" and rel1 == band and rp1 == "BOTTOMLEFT", "docked under the title band")
+    local strip = m.LibStub("LibKa0s-Widgets-1.0").TEST_STRIP.HEIGHT
+    local _, _, _, inset = band:GetPoint(1)
+    local bandBottom = (inset or 0) + band:GetHeight()
+    assertTrue(-bodyTop(f) >= bandBottom + strip, "the body starts below the strip: " .. tostring(bodyTop(f)))
+    assertEqual(f.__height, f.expandedHeight + (dockedTop - bodyTop(f)), "the panel grows by the body's drop")
+    assertEqual(f.__title, NS.L.PANEL_TITLE, "expanded, the strip is the one marker: the plain title")
+    -- Collapsed alone: the strip hides with the body and the title carries the mode word.
+    f.collapseMark:__fire("OnClick")
+    assertFalse(s:IsShown(), "collapsed, the strip hides with the body")
+    assertTrue(tostring(f.__title):find(NS.L.PANEL_TITLE, 1, true) ~= nil, "the brand stays in the title")
+    assertTrue(f.__title ~= NS.L.PANEL_TITLE and f.__title:find("Test mode", 1, true) == 1,
+        "the mode word leads the collapsed title: " .. tostring(f.__title))
+    f.collapseMark:__fire("OnClick")
+    assertTrue(s:IsShown(), "expanded again, the strip is back")
+    assertEqual(f.__title, NS.L.PANEL_TITLE)
+    -- Docked: no strip, the plain title, the body where it sat.
+    m.pgf.dialog.shown = true
+    NS.Panel.UpdateVisibility()
+    assertTrue(isDocked(NS, m))
+    assertFalse(s:IsShown(), "docked, no strip")
+    assertEqual(f.__title, NS.L.PANEL_TITLE, "docked, the plain title")
+    assertEqual(bodyTop(f), dockedTop, "docked, the body back at its top")
+    assertEqual(f.__height, f.expandedHeight, "docked, the panel at its own height")
+end)
+
+test("test mode: the strip's right-click ends the mode through the one switch", function()
+    -- red under: a strip with no onEnd (no menu), or an onEnd that flips the panel without the schema
+    -- seam (the Master controls box would read stale).
+    local NS, m = closedDialog()
+    run(NS, m, "test")
+    local s = NS.Panel.frame.testStrip
+    assertTrue(s ~= nil, "a strip")
+    local W = m.LibStub("LibKa0s-Widgets-1.0")
+    local rows
+    local menu = W.ContextMenu
+    W.ContextMenu = function(_, r) rows = r end
+    s:__fire("OnMouseUp", "RightButton")
+    W.ContextMenu = menu
+    assertTrue(type(rows) == "table" and rows[1] ~= nil, "a right-click opens the strip's menu")
+    rows[1].onClick()
+    assertFalse(NS.Panel.IsTestMode(), "its entry ends the mode")
+    assertEqual(NS.SchemaRuntime.Get(PATH), false, "through the seam the box reads")
+    assertFalse(NS.Panel.frame:IsShown(), "and the panel is put away")
 end)
 
 -- ── combat and the stand-down ────────────────────────────────────────────────────────────────────

@@ -18,7 +18,7 @@ takes the next free number in its theme and a retired number is never reused.
 | COMBAT-1..3 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44) |
 | DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
-| TEST-1..6 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), and *Reset all settings* through the library's reset (PGE-41) |
+| TEST-1..7 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09) |
 | APPLY-1..29 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
@@ -133,16 +133,17 @@ shows the attached panel on its own, so it can be seen (and a skin previewed on 
 Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
 
 - **TEST-1. The panel alone.** With the Group Finder closed, `/pgfe test` → one chat line saying test
-  mode is on, and the filter panel shows in the middle of the screen exactly as it looks docked under
-  PGF's window (TEST-5), with the plain title *Ka0s Premade Groups Filter Extension* (the grayed
-  **Apply** and **Clear** mark the mode, R7-PG2), with your current filters (key level, regions,
-  presets, the readout). Change a filter, collapse and expand it → it works as under PGF. Hover
+  mode is on, and the filter panel shows in the middle of the screen as it looks docked under PGF's
+  window (TEST-5), with the plain title *Ka0s Premade Groups Filter Extension* and the amber test
+  strip under it (TEST-7; amended for TS-1 of `docs/test-sim/2026-12-09/`, 2026-12-09), with your
+  current filters (key level, regions, presets, the readout). Change a filter, collapse and expand it
+  → it works as under PGF. Hover
   **Apply** and **Clear** → both are grayed out and their tooltips say Premade Groups Filter's window
   is not showing its Dungeons filters. Open PGF's window and minimize it → the panel stays alone and
   the tooltips say the same, never that the window is closed. `/pgfe test` again → "Test mode off." and the panel is gone. `/pgfe test on`, `/pgfe test
   on`, `/pgfe test off` → on, still on, off. `/pgfe test maybe` → one line naming `on|off`. `/reload`
   with test mode on → it is off after the reload. Fail: the panel not showing, Apply or Clear
-  clickable, the mode surviving a reload, or a Lua error. Result: Passed (owner, 2026-11-04)
+  clickable, the mode surviving a reload, or a Lua error. Result:
 - **TEST-2. PGF's dialog docks it.** `/pgfe test`, then open the Group Finder on Dungeons → the panel
   jumps under PGF's dialog as usual, plain title, **Apply** works (press it: the search runs). Close the
   Group Finder → the panel is back in the middle, alone, Apply grayed. Open PGF on another category
@@ -163,13 +164,16 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   combat, a start in combat, or a Lua error. Result: Passed (owner, 2026-11-04)
 - **TEST-5. Alone, it looks like the docked panel (R7-PG2).** With the Group Finder closed, `/pgfe
   test` → the panel looks like smoke round 7's screenshot 74 (Ka0sAddonsCommonTasks
-  `docs/2026-11-04-SMOKE_ROUND7/inputs/images/74.png`, the panel docked under PGF): the same width,
-  the header band with its gradient, the plain title centered and clear of the arrow, the same arrow,
-  and every row laid out as docked (the Server regions, Playstyle and Composition dropdowns clear of
-  their labels, *Copy into search box* clear of **Clear**, **Smart** inside the panel). Collapse and
-  expand it → the same strip and arrow as docked. Open the Group Finder on Dungeons → it docks with no
-  change of size; close it → alone again, the same. Fail: a narrower panel, overlapping rows, a title
-  running into the arrow, or a Lua error. Result: Passed (owner, 2026-11-04)
+  `docs/2026-11-04-SMOKE_ROUND7/inputs/images/74.png`, the panel docked under PGF) but for its
+  marker (amended for TS-1 of `docs/test-sim/2026-12-09/`, 2026-12-09): the same width, the header
+  band with its gradient, the plain title centered and clear of the arrow, the same arrow, the amber
+  test strip directly under the band, and every row laid out as docked below it, the panel taller by
+  the strip (the Server regions, Playstyle and Composition dropdowns clear of their labels, *Copy into
+  search box* clear of **Clear**, **Smart** inside the panel). Collapse and expand it → the same band
+  and arrow as docked, the title reading *Test mode: Ka0s Premade Groups Filter Extension* while
+  collapsed. Open the Group Finder on Dungeons → it docks at the docked height, with no strip; close
+  it → alone again, the same. Fail: a narrower panel, overlapping rows, a row under the strip, a
+  title running into the arrow, or a Lua error. Result:
 - **TEST-6. Reset all settings is the library's reset (PGE-41, 2026-12-08).** With the Group Finder
   closed, `/pgfe test` → the panel shows alone. General → *Reset all settings* → Yes → the settings
   page redraws at the defaults, and the first-run skin picker opens (a reset profile has not seen it)
@@ -178,6 +182,19 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   `reset profile '<name>' to defaults (<n> rows)` line. Fail: the picker up with no panel under it, the
   panel staying up after the picker closes, a second reset line, or a Lua error.
   Result:
+- **TEST-7. The panel alone carries the test strip (TS-1 of `docs/test-sim/2026-12-09/`,
+  preview-mode *Where the strip sits*, 2026-12-09).** With the Group Finder closed, `/pgfe test` →
+  directly under the panel's title band, full width inside its edge, an amber strip reading *Test
+  mode: the panel on its own, with your current filters*; the first row starts below it, none covered.
+  Repeat under WoW Default and EllesmereUI (if installed) → the strip sits under each skin's band. Click
+  the collapse chevron → the strip goes with the body and the title reads *Test mode: Ka0s Premade
+  Groups Filter Extension*, the words *Test mode* readable even where the brand is cut short; expand →
+  the strip is back and the title plain. Right-click the strip → a menu with *End test mode*; pick it →
+  the panel is gone, and Settings → General → *Master controls* shows the **Test mode** box unticked.
+  `/pgfe test`, then open the Group Finder on Dungeons → the panel docks with no strip and the plain
+  title, at its docked height. Fail: no strip, a strip over a row or the title band, a collapsed panel
+  alone with no *Test mode* in its title, a strip or the mode word on the docked panel, a right-click
+  that leaves the mode on, or a Lua error. Result:
 
 ## Profiles
 
@@ -970,3 +987,5 @@ Owed from round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-
 Owed from the LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE, 2026-12-01): APPLY-28 and SKIN-59, new.
 
 Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, 2026-12-08): TEST-6 (PGE-41), COMBAT-3 (PGE-44) and APPLY-29 (PGE-50), new; APPLY-6 re-checked as amended (PGE-50). From its LibKa0s v1.129.0 re-vendor (RV-PremadeGroupsFilterExtension): APPLY-30 and PANEL-7, new.
+
+Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, 2026-12-09): TEST-7 (TS-1), new; TEST-1 and TEST-5 re-checked as amended for the test strip (TS-1), their 2026-11-04 passes cleared.

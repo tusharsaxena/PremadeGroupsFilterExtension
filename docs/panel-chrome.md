@@ -83,7 +83,9 @@ first:
   marks and header click at L+1, widgets at L+2. Alone, in the session-only test mode (R7-PG), it is
   UIParent's child at `STRATA.ALONE` (HIGH), under the skin picker (DIALOG) that previews on it;
   docked again it reads the host's strata and level back. Alone it is otherwise the docked panel
-  (R7-PG2): the plain title, the same header and paint, at the docked width (the one it last showed
+  (R7-PG2): the same header and paint, plus its marker, the library's amber test strip docked under
+  the title band at L+1 with the body moved down clear of it, or the mode word leading the collapsed
+  title (TS-1 of `docs/test-sim/2026-12-09/`), at the docked width (the one it last showed
   docked at, else `Bridge.DockedWidth`, the dungeon panel's `GetDesiredDialogWidth`, 420) and the
   dialog's effective scale over UIParent's. Never the hidden dialog's own width: PGF's template
   `Size x=300` (`UI/Dialog.xml:7`) until the dialog shows the dungeon panel, at which the rows built
