@@ -102,7 +102,7 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
   tab's last line: the skin advice is on *Skin* now (SKIN-28; settings rework 2026-12-09, D1).
   `/pgfe list` does not show the line; **Defaults** → Yes raises no error. Fail: the line missing,
   drawn twice, too faint to read, or the skin advice under it. Expectation changed 2026-12-09.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 - **PANEL-6. Master controls after the Sim checkbox re-cut (R6-RV2, LibKa0s OptionsCompose minor 19).**
   This addon has no sim mode and passes no sim hooks, so the re-vendored composer must draw the tab it
   drew, plus the *Test mode* box R7-PG added. Settings → General → *Master controls* under Ka0s Default
@@ -118,13 +118,13 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
   EllesmereUI loaded and Premade Groups Filter's EllesmereUI skin not installed, *Skin* → at the end of
   the tab, the "is not installed" line sits one row gap above its CurseForge link box, not touching it
   (step path changed 2026-12-09: the line moved from *Filters*, settings rework D1). Fail: a line touching
-  the control under it, a doubled gap, or a Lua error. Result:
+  the control under it, a doubled gap, or a Lua error. Result: pass (owner-marked 2026-12-10)
 - **PANEL-8. The region colors name their switch (settings rework 2026-12-09, D2).** Settings →
   General → *Region tags*, hover any color picker → its tooltip is the region's description, then
   "The color of this region's tag in the Group Finder. Click the swatch to change it. Needs Show
   region tags in the Group Finder." The pickers stay usable with the switch unticked, and the preview
   line still shows a changed color. Fail: the tail missing, another switch name, a grayed picker, or a
-  Lua error. Result:
+  Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## Test mode
 
@@ -143,7 +143,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   the tooltips say the same, never that the window is closed. `/pgfe test` again → "Test mode off." and the panel is gone. `/pgfe test on`, `/pgfe test
   on`, `/pgfe test off` → on, still on, off. `/pgfe test maybe` → one line naming `on|off`. `/reload`
   with test mode on → it is off after the reload. Fail: the panel not showing, Apply or Clear
-  clickable, the mode surviving a reload, or a Lua error. Result:
+  clickable, the mode surviving a reload, or a Lua error. Result: pass (owner-marked 2026-12-10)
 - **TEST-2. PGF's dialog docks it.** `/pgfe test`, then open the Group Finder on Dungeons → the panel
   jumps under PGF's dialog as usual, plain title, **Apply** works (press it: the search runs). Close the
   Group Finder → the panel is back in the middle, alone, Apply grayed. Open PGF on another category
@@ -173,7 +173,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   and arrow as docked, the title reading *Test mode: Ka0s Premade Groups Filter Extension* while
   collapsed. Open the Group Finder on Dungeons → it docks at the docked height, with no strip; close
   it → alone again, the same. Fail: a narrower panel, overlapping rows, a row under the strip, a
-  title running into the arrow, or a Lua error. Result:
+  title running into the arrow, or a Lua error. Result: pass (owner-marked 2026-12-10)
 - **TEST-6. Reset all settings is the library's reset (PGE-41, 2026-12-08).** With the Group Finder
   closed, `/pgfe test` → the panel shows alone. General → *Reset all settings* → Yes → the settings
   page redraws at the defaults, and the first-run skin picker opens (a reset profile has not seen it)
@@ -196,7 +196,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   `/pgfe test`, then open the Group Finder on Dungeons → the panel docks with no strip and the plain
   title, at its docked height. Fail: no strip, a strip over a row or the title band, a collapsed panel
   alone with no *Test mode* in its title, a strip or the mode word on the docked panel, a right-click
-  that leaves the mode on, or a Lua error. Result:
+  that leaves the mode on, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## Profiles
 
@@ -232,7 +232,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   still unticked after combat. Press the button again out of combat and Yes → the reset runs. Then in
   combat type `/pgfe resetall` and press Yes → the reset runs (the slash verb keeps its own rule). Fail:
   a reset in combat from the settings popup, a second gray line in one combat, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## Diagnostics
 
@@ -451,7 +451,7 @@ substitute its numbers.
   `?` takes that skin's disabled-text color, the same color as the `?` on a Group Finder listing whose
   leader's realm the addon does not know (SKIN-46). Changing a region's color moves its tag and
   leaves the `?` as it was. Fail: no `?`, a `?` in another color than the listing's, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-10)
 
 ## EllesmereUI skin
 
@@ -636,7 +636,7 @@ Default, and a player who wants the client's look picks **WoW Default** (SKIN-11
   Ctrl+C copies, typing puts it back). *Filters* ends at its note line either way. Without EllesmereUI
   loaded neither tab has such a line. Step path changed 2026-12-09 (settings rework D1: the line
   moved from *Filters* to *Skin*); the pass below was signed at the old place, and a re-check at the
-  new place is owed. Result: pass (owner-marked 2026-10-30)
+  new place is owed. Result: pass (owner-marked 2026-12-10)
 - **SKIN-29. Diagnostics (PG-06; the follow-ups' PG-01).** `/pgfe diagnostics` → the skin section
   shows the applied and stored choice, `drawsKey` (the library's answer: `ka0s` on Ka0s Default, the
   skin's key on another skin, `eui` while EllesmereUI paints the addon), `pendingReload`, the four
