@@ -59,10 +59,11 @@ local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     debugConsolePath = "state.debugConsole",
     minimapPath      = "global.minimap.shown",
     -- The test mode (R7-PG): a session row whose set is modules/Panel.lua's switch
-    -- (settings/Schema.lua binds it). Frameless packing: it opens its own line.
+    -- (settings/Schema.lua binds it). Frameless packing: it opens its own line. The library's row
+    -- declares default = false (OptionsComposeMaster minor 2), so Reset all settings ends the mode.
     testModePath     = "state.testMode",
     notes            = { testMode = L["Here it shows the filter panel on its own in the middle of the screen, with your current filters. Apply and Clear need Premade Groups Filter's window, so they wait until you open it."] },
-    defaults         = { enabled = C.PROFILE.enabled, debugConsole = false, testMode = false },
+    defaults         = { enabled = C.PROFILE.enabled, debugConsole = false },
     onResetAll       = showResetPopup,
 }
 

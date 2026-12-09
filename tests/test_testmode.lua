@@ -115,6 +115,9 @@ test("test mode: the Master controls box is a session row whose write is the mod
     assertTrue(row ~= nil, "a Test mode row")
     assertEqual(row.label, "Test mode")
     assertTrue(row.sessionOnly == true, "session state")
+    -- The library declares it (OptionsComposeMaster minor 2, LibKa0s v1.130.0), so Reset all settings
+    -- ends the mode with no host default. red under: a MasterControls row with no default.
+    assertEqual(row.default, false, "the row's default ends the mode on Reset all settings")
     assertEqual(S.Get(PATH), false)
     assertTrue(S.Set(PATH, true))
     assertTrue(NS.Panel.IsTestMode(), "ticking the box turns the mode on")
