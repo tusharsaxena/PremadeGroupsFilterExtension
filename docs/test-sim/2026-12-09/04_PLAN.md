@@ -65,5 +65,5 @@ The lead delegated these to Claude's best judgment.
 | ID | Priority | Status | Commit |
 |---|---|---|---|
 | TS-1 | P1 | done | 536d666 |
-| TS-2 | P2 | done | the commit "TS: TS-2 ..." (hash recorded in the next ledger update) |
-| TS-3 | P3 | pending | |
+| TS-2 | P2 | done | bbf0a22 |
+| TS-3 | P3 | done | the commit "TS: TS-3 ..." (this commit) |

@@ -29,6 +29,10 @@ Mythic+ conveniences on top of Premade Groups Filter (PGF), applied through PGF'
   WoW Default is the client's look. With EllesmereUI installed, EllesmereUI is a skin source
   (LibKa0s's provider paints the panel in its theme once its conditions hold), and the Skin tab
   points at PGF's own EllesmereUI skin, which matches PGF's window.
+- **Test mode** — `/pgfe test` (or the Master controls box, the launcher entry, or the skin
+  picker's preview) shows the panel on its own with the live filters, marked by an amber test strip,
+  so it can be seen and skinned without the Group Finder; session-only, refused and ended in combat.
+  No simulator ships ([`testing.md`](testing.md) → *Test mode and simulator* says why).
 - **Apply** writes PGF's dungeon checkboxes and a marked block in PGF's Advanced Filter Expression,
   then runs PGF's search. **Clear** removes only the marked block.
 
