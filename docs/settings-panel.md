@@ -95,8 +95,9 @@ re-render.
     PG-06). The host's Skin entry is a shallow copy of the library's `O.AppearanceTab` entry (same
     key `Appearance`, label, tooltip and `before`) with only `render` wrapped: the library's render,
     then the advice. It draws no picker and no heading, and changes none of the library's words
-    (skinning-§3). Settings rework 2026-12-09, D1; when LibKa0s offers a host seam on
-    `AppearanceTab`, a re-vendor swaps the wrap for it.
+    (skinning-§3). Settings rework 2026-12-09, D1. Since standard v2.129.0 skinning-§3's *Host
+    lines under the rows* rules this wrap as the route; LibKa0s adds no seam for it (G-42), so the
+    wrap stays.
 
 The header **Defaults** button runs the same confirmation, and its tooltip is the library's
 `Helpers.ResetAllTooltip()`, the same words *Reset all settings* carries (options-ui-§12); the addon

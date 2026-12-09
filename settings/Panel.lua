@@ -384,7 +384,9 @@ local SKIN_TAB = Helpers.AppearanceTab({
 -- passes every argument to the library's own render, then draws the PGF skin advice under the
 -- library's rows (settings rework 2026-12-09, D1). The advice reads the client at render time, so
 -- it is no schema row; it draws no picker and no heading, and changes none of the library's words.
--- When the library offers a host seam on AppearanceTab, a re-vendor swaps this wrap for it.
+-- skinning-§3 (v2.129.0, *Host lines under the rows*) rules exactly this wrap: lines under the
+-- library's rows, never above them and never a skin control. No library seam is coming (G-42 of
+-- the 2026-12-09 addon polish declined one), so the wrap stays.
 local function withPGFSkinAdvice(tab)
     local entry, libRender = {}, tab.render
     for k, v in pairs(tab) do entry[k] = v end
