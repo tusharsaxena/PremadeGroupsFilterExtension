@@ -24,8 +24,9 @@ two things it is:
 The newest compliance snapshot is `docs/audits/2026-12-08/` (standard v2.127.0), with the review
 bundle `docs/reviews/2026-12-08/`; their findings were fixed in the `PGE-` commits merged from
 `feat/2026-12-08-collection-sweep`. Since then the addon was refreshed to standard v2.129.0 and
-re-vendored to LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`), and the settings-rework and
-test and sim mode passes ran (`docs/settings-rework/2026-12-09/`, `docs/test-sim/2026-12-09/`). The
+re-vendored to LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`), then v1.130.1
+(`docs/revendor/2026-12-10-v1.130.1/`), and the settings-rework and test and sim mode passes ran
+(`docs/settings-rework/2026-12-09/`, `docs/test-sim/2026-12-09/`). The
 newest automated-test record is `docs/automated-tests/20261209-182041/` (amber: perf
 `combatEvents` over its byte ceiling).
 
@@ -51,5 +52,5 @@ Green gate before every commit: `lua tests/run.lua` and
 `tests/_kit/` (vendored; re-vendor instead). Never auto-stage/commit/push and never bump the version
 without an explicit instruction.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.130.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.130.1 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, eye, info, move, reset, settings, volume-high.
