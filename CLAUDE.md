@@ -26,7 +26,8 @@ bundle `docs/reviews/2026-12-08/`; their findings were fixed in the `PGE-` commi
 `feat/2026-12-08-collection-sweep`. Since then the addon was refreshed to standard v2.129.0 and
 re-vendored to LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`), and the settings-rework and
 test and sim mode passes ran (`docs/settings-rework/2026-12-09/`, `docs/test-sim/2026-12-09/`). The
-newest automated-test record is `docs/automated-tests/20261104-042256/`.
+newest automated-test record is `docs/automated-tests/20261209-182041/` (amber: perf
+`combatEvents` over its byte ceiling).
 
 When in doubt, treat standard conformance as a hard requirement and ask.
 
