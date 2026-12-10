@@ -1,4 +1,4 @@
-# Premade Groups Filter Extension
+# Premade Groups Filter Extension (Retail)
 
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5-purple)
 ![CurseForge Version](https://img.shields.io/curseforge/v/1736636)
@@ -6,8 +6,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-639%2F639_passing-green)
 
-Retail only, because Mythic+ and Premade Groups Filter, the two things it builds on, do not exist on
-WoW Forever. A small companion to [Premade Groups Filter](https://www.curseforge.com/wow/addons/premade-groups-filter)
+A small companion to [Premade Groups Filter](https://www.curseforge.com/wow/addons/premade-groups-filter)
 for Mythic+. You type the key level you want to push (or let Smart pick it), and it ticks every
 dungeon you haven't timed at that level yet. It can also narrow the list to leaders from the server
 regions you pick and to the playstyles you want, hide groups that already have your spec or your
@@ -19,6 +18,9 @@ It doesn't replace Premade Groups Filter's filtering. It sets the same checkboxe
 advanced filter you could set by hand, so you can always see and edit what it did. Premade Groups
 Filter has to be installed; without it this addon doesn't load. The panel and the debug console
 come in nine skins, or in your EllesmereUI theme.
+
+Retail only. Mythic+ and Premade Groups Filter, the two things it builds on, don't exist on WoW
+Forever.
 
 ## Screenshots
 
@@ -42,8 +44,8 @@ Click the panel's title strip, or the chevron at its top right, to fold it down 
 the gear beside the chevron opens this addon's settings.
 
 Type a key level, or leave **Smart** ticked and the addon picks the lowest level where at least one
-dungeon is still untimed. The panel lists your best timed level in each dungeon this season, with the
-ones you still need in gold. Set regions, playstyle, composition and the rest (hover any option to
+dungeon is still untimed. The panel lists your best timed level in each dungeon this season. The ones
+you still need stand out in the skin's accent color (gold on Ka0s Default) and the rest are grayed. Set regions, playstyle, composition and the rest (hover any option to
 see what it does), then press **Apply**: Premade Groups Filter's dungeon checkboxes and advanced
 filter update and the search runs. **Clear** takes the extension's part back out, puts the dungeon
 checkboxes back as you had them before Apply, and leaves your own text alone. `/pgfe apply` and
@@ -74,9 +76,9 @@ in its own face, and can copy your choice to every other Ka0s addon. Every profi
 Default; pick **WoW Default** for the game's own look. The settings pages stay in the game's look
 unless you untick **Ignore settings panel** there. If you use EllesmereUI, pick it as the skin source
 on the same tab and the panel takes your EllesmereUI theme once EllesmereUI's third-party skinning is
-on for this addon (the tab shows what's missing). Premade Groups Filter's own EllesmereUI
-[skin](https://www.curseforge.com/wow/addons/premade-groups-filter-ellesmereui) makes PGF's window
-match, and the bottom of the Skin tab says whether you have it.
+on for this addon (the tab shows what's missing). Premade Groups Filter has its own EllesmereUI
+[skin](https://www.curseforge.com/wow/addons/premade-groups-filter-ellesmereui) for its window, and
+the bottom of the Skin tab says whether you have it.
 
 Everything else is on this addon's page under Settings → AddOns, which `/pgfe` opens; `/pgfe help`
 (or `/premadegroupsfilterextension help`) lists the commands.
