@@ -1,0 +1,54 @@
+{
+  "addon": "PremadeGroupsFilterExtension",
+  "buckets": {
+    "applicantRowPaint": {
+      "apiPerIter": 4,
+      "bytesPerIter": 81.0900,
+      "calls": 1000,
+      "maxMs": 0.0035,
+      "totalMs": 3.4940
+    },
+    "combatEvents": {
+      "apiPerIter": 92,
+      "bytesPerIter": 18097.0710,
+      "calls": 1000,
+      "maxMs": 0.2276,
+      "totalMs": 227.6370
+    },
+    "envNoPR": {
+      "apiPerIter": 1.0010,
+      "bytesPerIter": 80.0950,
+      "calls": 1000,
+      "maxMs": 0.0028,
+      "totalMs": 2.8330
+    },
+    "envStoodDown": {
+      "apiPerIter": 0,
+      "bytesPerIter": 0,
+      "calls": 1000,
+      "maxMs": 0.0008,
+      "totalMs": 0.7820
+    },
+    "envWithPR": {
+      "apiPerIter": 0,
+      "bytesPerIter": 0,
+      "calls": 1000,
+      "maxMs": 0.0015,
+      "totalMs": 1.4580
+    },
+    "searchRowPaint": {
+      "apiPerIter": 4,
+      "bytesPerIter": 81.2740,
+      "calls": 1000,
+      "maxMs": 0.0055,
+      "totalMs": 5.4520
+    }
+  },
+  "failures": [],
+  "interface": 0,
+  "label": "offline",
+  "schema": 1,
+  "source": "offline",
+  "timestamp": 1796926277,
+  "version": "1.0.0"
+}

@@ -7,7 +7,7 @@ test("setup: NS is the AceAddon object, with the cyan [PGFE] tag", function()
     local NS = T.newAddon()
     assertTrue(NS.addon == NS)
     assertEqual(NS.PREFIX, "|cff00ffff[PGFE]|r")
-    assertEqual(NS.version, "1.0.0")
+    assertEqual(NS.version, "2.0.0")
 end)
 
 test("setup: NS.Print is reclaimed from AceConsole and is NS.Util.print", function()
@@ -251,12 +251,12 @@ test("setup: the [Init] summary names the TOC version, not the in-code literal (
     m.C_AddOns = { GetAddOnMetadata = function(_, field)
         if field == "Version" then return "9.9.9" end
     end }
-    assertEqual(NS.version, "1.0.0")
+    assertEqual(NS.version, "2.0.0")
     assertEqual(NS.Version(), "9.9.9", "the TOC wins in NS.Version()")
     local line = NS.addon:InitSummary()
     -- red under: tostring(NS.version) in PGFE:InitSummary
     assertTrue(line:find("PremadeGroupsFilterExtension v9.9.9,", 1, true) ~= nil, line)
-    assertTrue(line:find("v1.0.0", 1, true) == nil, line)
+    assertTrue(line:find("v2.0.0", 1, true) == nil, line)
 end)
 
 -- PGE-52: the brand string is typed once, as NS.BRAND in locales/enUS.lua (the TOC's first authored
