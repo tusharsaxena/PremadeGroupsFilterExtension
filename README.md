@@ -66,8 +66,8 @@ the middle of the screen with your current filters, under an amber *Test mode* s
 to end test mode), until you turn it off or combat starts. **Apply** and **Clear** stay grayed out,
 because they need Premade Groups Filter's window; open it and the panel docks under it as usual.
 
-The panel and the debug console wear one of nine Ka0s skins, picked when you first log in. `/pgfe
-skin`, or **Open skin selector** on the minimap button's menu, opens the skin picker again: hover or
+The panel and the debug console wear one of nine Ka0s skins, picked when you first log in.
+`/pgfe skin`, or **Open skin selector** on the minimap button's menu, opens the skin picker again: hover or
 select a skin to preview it on the panel (shown on its own in test mode when the Group Finder is
 closed; the eye turns that off and on), then press **Apply** to keep it, or close the picker to put
 everything back. Every profile starts on Ka0s Default; pick **WoW Default** for the game's own look.
