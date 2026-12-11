@@ -45,10 +45,10 @@ Click the panel's title strip, or the chevron at its top right, to fold it down 
 the gear beside the chevron opens this addon's settings.
 
 Type a key level, or leave **Smart** ticked and the addon picks the lowest level where at least one
-dungeon is still untimed. The panel lists your best timed level in each dungeon this season. The ones
-you still need stand out in the skin's accent color (gold on Ka0s Default) and the rest are grayed. Set regions, playstyle, composition and the rest (hover any option to
-see what it does), then press **Apply**: Premade Groups Filter's dungeon checkboxes and advanced
-filter update and the search runs. **Clear** takes the extension's part back out, puts the dungeon
+dungeon is still untimed. The panel lists your best timed level in each dungeon this season; the ones
+you still need stand out in the skin's accent color (gold on Ka0s Default) and the rest are grayed.
+Set regions, playstyle, composition and the rest (hover any option to see what it does), then press
+**Apply**: Premade Groups Filter's dungeon checkboxes and advanced filter update and the search runs. **Clear** takes the extension's part back out, puts the dungeon
 checkboxes back as you had them before Apply, and leaves your own text alone. `/pgfe apply` and
 `/pgfe clear` do the same as the buttons, so they work in a macro. Addons can't type into the Group
 Finder's search box, so the panel shows the key range (`14-14`, say) in **Copy into search box**.
@@ -62,22 +62,20 @@ and check it in the preview line above the pickers.
 
 To look at the panel without the Group Finder, type `/pgfe test`, tick **Test mode** on the Master
 controls tab, or pick it from the minimap button's right-click menu. The panel shows on its own in
-the middle of the screen with your current filters until you turn test mode off, or until combat
-starts. An amber strip under its title says it is in test mode (right-click the strip to end it), and
-folded down the title itself starts with *Test mode*. **Apply** and **Clear** stay grayed out there,
+the middle of the screen with your current filters, under an amber *Test mode* strip (right-click it
+to end test mode), until you turn it off or combat starts. **Apply** and **Clear** stay grayed out,
 because they need Premade Groups Filter's window; open it and the panel docks under it as usual.
 
-The panel and the debug console wear one of nine Ka0s skins, picked when you first log in or later on
-Settings → General → **Skin**. `/pgfe skin`, or **Open skin selector** on the minimap button's menu,
-opens the skin picker at any time: hover or select a skin to preview it on the panel, which the
-picker shows on its own in test mode when the Group Finder is closed (the eye turns that test mode on
-or off), then press **Apply** to keep it, or close the picker to put everything back. The Skin tab
-also sets the font, the bar texture and where text gets an outline, with each font in the list drawn
-in its own face, and can copy your choice to every other Ka0s addon. Every profile starts on Ka0s
-Default; pick **WoW Default** for the game's own look. The settings pages stay in the game's look
-unless you untick **Ignore settings panel** there. If you use EllesmereUI, pick it as the skin source
-on the same tab and the panel takes your EllesmereUI theme once EllesmereUI's third-party skinning is
-on for this addon (the tab shows what's missing). Premade Groups Filter has its own EllesmereUI
+The panel and the debug console wear one of nine Ka0s skins, picked when you first log in. `/pgfe
+skin`, or **Open skin selector** on the minimap button's menu, opens the skin picker again: hover or
+select a skin to preview it on the panel (shown on its own in test mode when the Group Finder is
+closed; the eye turns that off and on), then press **Apply** to keep it, or close the picker to put
+everything back. Every profile starts on Ka0s Default; pick **WoW Default** for the game's own look.
+Settings → General → **Skin** also sets the font, the bar texture and where text gets an outline,
+copies your choice to every other Ka0s addon, and dresses the settings pages if you untick **Ignore
+settings panel**. If you use EllesmereUI, pick it as the skin source there and the panel takes your
+EllesmereUI theme once EllesmereUI's third-party skinning is on for this addon (the tab shows what's
+missing). Premade Groups Filter has its own EllesmereUI
 [skin](https://www.curseforge.com/wow/addons/premade-groups-filter-ellesmereui) for its window, and
 the bottom of the Skin tab says whether you have it.
 
@@ -98,7 +96,7 @@ Everything else is on this addon's page under Settings → AddOns, which `/pgfe`
 |----------|--------|
 | Can it fill in the search box for me? | No. The game blocks addons from typing into it, and a listing's title is hidden from addons, so the key level can't be filtered any other way. Click the Copy into search box field, then Ctrl+C, Enter, Ctrl+V, Enter. |
 | Can it filter on the leader's item level? | No. The game only tells addons the item level a group *requires*, not the leader's. For the leader's M+ rating, use Premade Groups Filter's own M+ Rating row. |
-| Do I need PremadeRegions? | No, this addon replaces it. It shows each listing's server region in front of the dungeon name (and each applicant's in front of their name), and the region filter uses its own realm list. You can uninstall PremadeRegions; while it is still installed, this addon leaves the tags to it so you don't see two. Turn the tags off with **Show region tags in the Group Finder** under Settings → AddOns → Ka0s Premade Groups Filter Extension → General → Region tags, and pick each region's color on the same tab. |
+| Do I need PremadeRegions? | No, this addon replaces it. It shows each listing's server region in front of the dungeon name (and each applicant's in front of their name), and the region filter uses its own realm list. While PremadeRegions is still installed, this addon leaves the tags to it so you don't see two. The tags' switch and colors are on General → Region tags. |
 | Why does it need Premade Groups Filter? | It works through Premade Groups Filter's own checkboxes and advanced filter, so there is nothing for it to do on its own. |
 | Does it change anything I typed in the advanced filter? | No. Apply adds its own marked block around your text, and Clear removes only that block. |
 | Are my settings shared between characters? | Filter choices are per character. Presets are shared by all your characters. |
