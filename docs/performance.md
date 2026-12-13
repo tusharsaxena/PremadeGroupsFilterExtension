@@ -49,7 +49,7 @@ event frame, events-frames-taint-§1, PGE-32), and every hook runs on a player U
 
 | Site | Hit | Work per event or call | Runs in combat? |
 |---|---|---|---|
-| `core/PGFE.lua` | `registerFeatureEvents`, through `NS.SafeRegisterEvent` (`core/CoreSetup.lua`) | The feature registration site. It registers the `NS.FEATURE_EVENTS` rows below (the four rows naming them) on enable and stand-up, and unregisters them on stand-down | — |
+| `core/PGFE.lua` | `registerFeatureEvents`, through `NS.SafeRegisterEvent` (`core/CoreSetup.lua`) | The feature registration site. It registers the `NS.FEATURE_EVENTS` rows below (the three rows naming them) on enable and stand-up, and unregisters them on stand-down | — |
 | `modules/EnvInject.lua`, its `NS.FEATURE_EVENTS` rows | `ACTIVE_PLAYER_SPECIALIZATION_CHANGED`, `PLAYER_SPECIALIZATION_CHANGED` | `RefreshPlayer`: 3 calls (spec index, spec info, `UnitClass`) | Rare (a spec change) |
 | `modules/Panel.lua`, its `NS.FEATURE_EVENTS` rows | `CHALLENGE_MODE_MAPS_UPDATE`, `CHALLENGE_MODE_COMPLETED`, `MYTHIC_PLUS_CURRENT_AFFIX_UPDATE` | `OnPanelSeasonData`: one season read shared by Smart's level and the readout over 8 dungeons, and no readout rebuild while the panel is hidden (its next show's Refresh rebuilds it). 17 calls, about 3.5 KB (34 and about 7 KB before PGE-47; `tests/perf.lua` `combatEvents` 92 calls and 18097.1 bytes, from 143 and 28113.1) | Rare (a season-data reply, a completed key, an affix change) |
 | `modules/Panel.lua`, its `NS.FEATURE_EVENTS` row | `PLAYER_ENTERING_WORLD` | Re-arms the season request, then `Panel.UpdateVisibility` (the readout as above). 35 calls | At a loading screen |
