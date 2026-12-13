@@ -16,11 +16,11 @@
   "socials": [],
   "relations": [
     {
-      "project": "PremadeGroupsFilter",
+      "project": "Premade Groups Filter",
       "type": "Required Dependency"
     },
     {
-      "project": "PremadeRegions",
+      "project": "Premade Regions",
       "type": "Optional Dependency"
     },
     {
