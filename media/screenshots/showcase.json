@@ -271,5 +271,49 @@
   "capture": {
     "commit": "4aa7a825ecce28b566efe5975edba04a8010cede",
     "date": "2026-12-13"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1736636,
+      "date": "2026-12-13",
+      "images": [
+        {
+          "id": 2390769,
+          "file": "showcase.gif",
+          "title": "Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply",
+          "url": "https://media.forgecdn.net/attachments/2390/769/premadegroupsfilterextension-showcase-gif.gif"
+        },
+        {
+          "id": 2390770,
+          "file": "01-hero.jpg",
+          "title": "Every untimed key, one Apply",
+          "url": "https://media.forgecdn.net/attachments/2390/770/premadegroupsfilterextension-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2390771,
+          "file": "02-panel.jpg",
+          "title": "Your whole search, in one panel",
+          "url": "https://media.forgecdn.net/attachments/2390/771/premadegroupsfilterextension-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2390772,
+          "file": "03-apply.jpg",
+          "title": "Sets Premade Groups Filter, then searches",
+          "url": "https://media.forgecdn.net/attachments/2390/772/premadegroupsfilterextension-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2390773,
+          "file": "04-region-tags.jpg",
+          "title": "See where the leader plays",
+          "url": "https://media.forgecdn.net/attachments/2390/773/premadegroupsfilterextension-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2390774,
+          "file": "05-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2390/774/premadegroupsfilterextension-showcase-05-jpg.jpg"
+        }
+      ]
+    }
   }
 }
