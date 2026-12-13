@@ -995,8 +995,9 @@ EllesmereUI read took a shorter path; nothing should look different.
   LibKa0s v1.132.0, SkinEUI 5).** With EllesmereUI and its Blizzard Skin installed, `/pgfe skin`, pick
   EllesmereUI, `/reload`, and open PGF's dialog on Dungeons with the panel showing. Each checkbox on the
   panel (*Use the extension's filters* and each filter row's box) shows EllesmereUI's border around the box itself,
-  inset from the button's edge, and hovering a box lightens it as EllesmereUI's own checkboxes do.
-  Fail: the border drawn on the button's outer edge, no hover change, or a Lua error. Result:
+  inset from the button's edge. Hovering a box changes nothing: the panel passes EllesmereUI no
+  `hover` wash, as Premade Groups Filter's own skinned dialog does not (PGFE-REV). Fail: the border
+  drawn on the button's outer edge, or a Lua error. Result:
 - **SKIN-61. Beside Premade Groups Filter's EllesmereUI skin the panel's checkboxes match the dialog's
   (PGFE-28, GitHub #28).** With EllesmereUI, its Blizzard Skin and Premade Groups Filter - EllesmereUI
   Skin all enabled, `/pgfe skin`, pick EllesmereUI, `/reload`, and open PGF's dialog on Dungeons with
