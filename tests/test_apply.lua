@@ -408,6 +408,16 @@ test("apply: Clear restores the dungeon ticks Apply replaced", function()
     assertEqual(NS.addon.db.char.dungeonSnapshot, nil, "the snapshot is spent")
 end)
 
+-- red under: the old L.CLEAR_TOOLTIP, which said the dungeon checkboxes "stay as they are"
+-- (LibKa0s#135, PGFE-RM-1)
+test("apply: the Clear tooltip says the checkboxes go back to how they were before Apply", function()
+    local NS = T.newAddon()
+    local tip = NS.L.CLEAR_TOOLTIP
+    assertFalse(tip:find("stay as they are", 1, true) ~= nil, "no claim that the checkboxes stay")
+    assertTrue(tip:find("before you pressed Apply", 1, true) ~= nil, "it says Clear restores them")
+    assertTrue(tip:find("your own text", 1, true) ~= nil, "and that your own text is kept")
+end)
+
 -- red under: snapshot on every Apply instead of only when none is held
 test("apply: a second Apply keeps the first snapshot, so Clear still restores the player's picks", function()
     local NS, _, m = T.enableAddon{}

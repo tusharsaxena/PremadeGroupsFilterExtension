@@ -18,8 +18,8 @@ takes the next free number in its theme and a retired number is never reused.
 | COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
 | DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
-| TEST-1..7 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09) |
-| APPLY-1..31 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2) |
+| TEST-1..8 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138) |
+| APPLY-1..32 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -32,7 +32,7 @@ takes the next free number in its theme and a retired number is never reused.
 | SKIN-56 | Skins | The LibKa0s v1.105.0 adoption run (Ka0sAddonsCommonTasks `docs/2026-11-17-LIBKA0S_V1_105_ADOPTION/`, AD-DS-PGFE): a new profile's skin is the library's per-client default |
 | SKIN-57 | Skins | The LibKa0s v1.105.0 adoption run, wave B (AD-86-PGFE, LibKa0s#86): the panel's title-bar marks on `W.HeaderButtons`' strip, the collapse toggle and the new settings mark |
 | SKIN-58 | Skins | Round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, FB2-PGFE-01, LibKa0s v1.113.0): a clean load, and a dropdown's selected entry stands apart from the other rows in Ka0s Default's gold under every skin (amended for the owner's ruling of 2026-11-24, FB2-PGFE-02) |
-| SKIN-59 | Skins | The LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE): the collapse chevron swaps through the mark's own art (WidgetsHeader 3) and looks the same |
+| SKIN-59..60 | Skins | SKIN-60: EllesmereUI's inset checkbox border (LibKa0s v1.132.0). The LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE): the collapse chevron swaps through the mark's own art (WidgetsHeader 3) and looks the same |
 | SKIN-34..42 | Skins | The skin fonts and feedback run (2026-10-30, LibKa0s v1.82.0): the Font outline setting, the panel's text and the Font outline's default, the new faces, the attached panel's width parity across skins, the collapse button's chevron and place; the findings remediation's re-anchor check, the panel's flat dropdowns and the one media picker |
 
 ## Before you start
@@ -197,6 +197,13 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   title, at its docked height. Fail: no strip, a strip over a row or the title band, a collapsed panel
   alone with no *Test mode* in its title, a strip or the mode word on the docked panel, a right-click
   that leaves the mode on, or a Lua error. Result: pass (owner-marked 2026-12-10)
+- **TEST-8. Test mode never shows your character's name or realm (RV-PGFE, LibKa0s#138, LibKa0s
+  v1.132.0).** With the Group Finder closed, `/pgfe test` → read the whole panel: its title band, the
+  test strip, every row, the Region tags preview lines on Settings → General → *Region tags*, and the
+  tooltips of Apply, Clear and the title-bar marks. Collapse and expand it once. Nowhere does your
+  character's name or your realm's name appear. `/pgfe test` again to end it. Fail: your character's
+  name or realm anywhere on the panel, its strip or a tooltip while test mode is on, or a Lua error.
+  Result:
 
 ## Profiles
 
@@ -452,6 +459,13 @@ substitute its numbers.
   leader's realm the addon does not know (SKIN-46). Changing a region's color moves its tag and
   leaves the `?` as it was. Fail: no `?`, a `?` in another color than the listing's, or a Lua error.
   Result: pass (owner-marked 2026-12-10)
+- **APPLY-32. Clear's tooltip says what Clear does (RV-PGFE, LibKa0s#135 row PGFE-RM-1).** Open PGF's
+  dialog on Dungeons with the panel showing, hover **Clear** → the tooltip reads *Remove this addon's
+  block from Premade Groups Filter's advanced filter. It keeps your own text there and puts the dungeon
+  checkboxes back the way they were before you pressed Apply.* Tick two dungeons yourself, press Apply,
+  then Clear → the two ticks you made are back, as the tooltip says (APPLY-29). Fail: the old sentence
+  saying the checkboxes stay as they are, a tooltip that does not match what Clear did, or a Lua error.
+  Result:
 
 ## EllesmereUI skin
 
@@ -900,6 +914,12 @@ EllesmereUI read took a shorter path; nothing should look different.
   → the same. `/reload` while folded → the panel comes back folded with the chevron pointing down.
   Fail: a chevron pointing the wrong way for the panel's state, a chevron that changes size or shifts
   off center when it flips, a blank mark, or a Lua error. Result:
+- **SKIN-60. Under EllesmereUI the panel's checkboxes wear EllesmereUI's border on the box (RV-PGFE,
+  LibKa0s v1.132.0, SkinEUI 5).** With EllesmereUI and its Blizzard Skin installed, `/pgfe skin`, pick
+  EllesmereUI, `/reload`, and open PGF's dialog on Dungeons with the panel showing. Each checkbox on the
+  panel (*Use the extension's filters* and each filter row's box) shows EllesmereUI's border around the box itself,
+  inset from the button's edge, and hovering a box lightens it as EllesmereUI's own checkboxes do.
+  Fail: the border drawn on the button's outer edge, no hover change, or a Lua error. Result:
 - **SKIN-56. A new profile wears the client's default skin (AD-DS-PGFE, skinning-§2).** Settings →
   Profiles: create a new profile and switch to it → the first-run skin picker shows with Ka0s Default
   selected, and `/pgfe get skin.skin` prints `ka0s`. Switch back to your own profile → its stored skin
@@ -1009,3 +1029,5 @@ Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTIO
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, 2026-12-09): TEST-7 (TS-1) and APPLY-31 (TS-2), new; TEST-1 and TEST-5 re-checked as amended for the test strip (TS-1), their 2026-11-04 passes cleared.
 
 Owed from the LibKa0s v1.130.0 re-vendor (`docs/revendor/2026-12-09-v1.130.0/`, 2026-12-09): COMBAT-4, new.
+
+Owed from the LibKa0s v1.132.0 re-vendor (`docs/revendor/2026-12-13-v1.132.0/`, RV-PGFE of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, 2026-12-13): TEST-8, APPLY-32 and SKIN-60, new.
