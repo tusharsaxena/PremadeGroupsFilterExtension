@@ -1,0 +1,12 @@
+PGFE-REV independent review of feat/2026-12-13-issue-batch (RV-PGFE, PGFE-28, PGFE-27, PGFE-3), 2026-12-14.
+Verdict: PASS after one doc fix.
+Vendor: libs/LibKa0s and tests/_kit match git archive v1.132.0 (kit identical; lib differs only by the icon prune to the CLAUDE.md declaration, 12 icons, and the sounds prune, no sounds line = none); provenance line v1.132.0.
+Findings:
+1. CONFIRMED, FIXED (131550f): smoke SKIN-60 expected a hover wash on the panel's checkboxes; EllesmereUI draws one only with opts.hover, which PGFE does not pass (PGFE-28 decision, same as PremadeGroupsFilter_EllesmereUI). Row reworded. The frozen docs/revendor/2026-12-13-v1.132.0/05_SUMMARY.md and 02_CANDIDATES.md carry the same 'and hover' wording; left as the bundle's record.
+2. DISMISSED: PGFE-27 load commits but does not search (issue text says 'refreshes PGF's dialog and search'); item spec says commit through Bridge.Commit, which re-filters via TriggerFilterExpressionChange.
+3. DISMISSED (plausible, unverifiable headless): an EllesmereUI re-tint of the checked texture after PanelAccent's cached paint could tint the square; PremadeGroupsFilter_EllesmereUI has the identical exposure. Covered by SKIN-61.
+4. NIT, not changed: Blocklist.Key lowercases byte-wise, so a typed name with a non-ASCII capital differs from the listing's; menu blocks use the listing's own name.
+5. NIT, not changed: a click on a panel checkbox while stood down skips Refresh, so the accent ring can lag until the next Refresh; the panel is hidden while stood down.
+Checked and clean: PGF 7.6.6 seams (DungeonPanel Init fields, Main.lua FilterSearchResults, PutPremadeRegionInfo per result, MENU_LFG_FRAME_SEARCH_ENTRY tag), secret leaderName guarded by IsConcatSafe on menu/tooltip/env, no secure-path writes, combat guards on Refilter and preset load, AceDB defaults for global.blocklist and hideBlockedLeaders (no migration needed), rowsForPage split, test-cases.md in sync, US English, README Usage 786 words.
+Follow-up for the lead: file the PGFE-3 import/export follow-up issue (owner ruling).
+Gate: lua tests/run.lua 674 passed, 0 failed, 1 skipped (kit diagnostics-contract skip, pre-existing), 675 total; ka0s-bounded luacheck . 0 warnings / 0 errors in 82 files; no file over 1500 lines.
