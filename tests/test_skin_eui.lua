@@ -81,7 +81,7 @@ end)
 test("eui: no addon file reads EllesmereUIDB or registers with EllesmereUI itself", function()
     -- skinning-§5, anti-pattern #107: SkinEUI.lua is the one reader. red under: a host gate copy.
     local files = { "core/SkinSetup.lua", "core/Database.lua", "core/PGFE.lua", "modules/Panel.lua",
-        "modules/PanelRows.lua", "modules/Diagnostics.lua", "settings/Panel.lua" }
+        "modules/PanelRows.lua", "modules/PanelAccent.lua", "modules/Diagnostics.lua", "settings/Panel.lua" }
     for _, rel in ipairs(files) do
         local fh = assert(io.open(T.root .. "/" .. rel, "rb"))
         local src = fh:read("*a"); fh:close()
@@ -211,6 +211,126 @@ test("eui: the title-bar marks are the strip's art, never EllesmereUI's box or a
     end
     local tp, trel, _, _, ty = f.TitleContainer.TitleText:GetPoint(1)
     assertEqual(tp, "CENTER"); assertTrue(trel == band, "the title on the band too"); assertEqual(ty, 0)
+end)
+
+-- ── PGFE-28: the accent ring and square beside PGF's EllesmereUI skin ────────────────────────────
+--
+-- Owner ruling (2026-12-13): while the source is eui AND PremadeGroupsFilter_EllesmereUI is loaded, the
+-- panel's checkboxes also wear that addon's 1px accent ring (shown while checked) and a solid 10px
+-- accent square in place of the glyph (modules/PanelAccent.lua).
+
+--- The mock's check buttons answer a recording checked texture and a real checked state (the kit's
+--- stub answers the frame itself to both).
+local function recordingChecks(mm)
+    local create = mm.CreateFrame
+    mm.CreateFrame = function(kind, ...)
+        local f = create(kind, ...)
+        if kind == "CheckButton" then
+            local mark = { points = {} }
+            function mark.SetColorTexture(self, r, g, b, a) self.color = { r, g, b, a } end
+            function mark.SetVertexColor(self, r, g, b, a) self.vertex = { r, g, b, a } end
+            function mark.ClearAllPoints(self) self.points = {} end
+            function mark.SetPoint(self, p) self.points[#self.points + 1] = p end
+            function mark.SetSize(self, w, h) self.w, self.h = w, h end
+            rawset(f, "GetCheckedTexture", function() return mark end)
+            rawset(f, "SetChecked", function(self, v) self.__checked = v and true or false end)
+            rawset(f, "GetChecked", function(self) return self.__checked == true end)
+        end
+        return f
+    end
+end
+
+--- `painted` with recording check buttons; `spec` goes to installEUI.
+local function accented(spec)
+    local NS, _, m = T.enableAddon({ mock = function(mm) mm.installEUI(spec); recordingChecks(mm) end })
+    NS.SchemaRuntime.Set("skin.source", "eui")
+    m.eui.dispatch(OWNER)
+    m.pgf.dialog.shown = true
+    NS.Panel.UpdateVisibility()
+    return NS, m
+end
+
+local function allChecks(f)
+    local out = { f.activeCheck }
+    for _, cb in pairs(f.checks) do out[#out + 1] = cb end
+    return out
+end
+
+local function sameColor(got, want, label)
+    assertTrue(type(got) == "table", label .. ": no color written")
+    for i = 1, 3 do assertEqual(got[i], want[i], label) end
+end
+
+test("eui accent: beside PGF's EllesmereUI skin every box gets the ring and the accent square", function()
+    -- red under: no modules/PanelAccent.lua, or a Sync that never runs from Panel.Refresh.
+    local NS, m = accented()
+    assertTrue(NS.PanelAccent.Active())
+    local f = NS.Panel.frame
+    local n = 0
+    for _, cb in ipairs(allChecks(f)) do
+        n = n + 1
+        local mark = cb:GetCheckedTexture()
+        assertTrue(cb.markRing ~= nil, "a ring on every box")
+        sameColor(mark.color, m.eui.accent, "the square is the accent")
+        sameColor(mark.vertex, { 1, 1, 1 }, "EllesmereUI's accent tint is taken off")
+        assertEqual(mark.points[1], "CENTER")
+        assertEqual(mark.w, 10); assertEqual(mark.h, 10)
+        assertEqual(cb.markRing:IsShown(), cb:GetChecked(), "the ring shows only while checked")
+    end
+    assertTrue(n > 1, "the Use box and the filter rows")
+end)
+
+test("eui accent: the ring follows the box's state on every refresh", function()
+    local NS = accented()
+    local f = NS.Panel.frame
+    NS.Filters.SetActive(true)
+    NS.Panel.Refresh()
+    assertTrue(f.activeCheck:GetChecked() and f.activeCheck.markRing:IsShown(), "checked: ring shown")
+    NS.Filters.SetActive(false)
+    NS.Panel.Refresh()
+    assertFalse(f.activeCheck.markRing:IsShown(), "unchecked: ring hidden")
+end)
+
+test("eui accent: a live EllesmereUI accent change recolors the square and the ring", function()
+    -- red under: a color written once at build and never again (EllesmereUI's OnLooksChanged).
+    local NS, m = accented()
+    m.eui.accent = { 0.9, 0.2, 0.1 }
+    for _, fn in ipairs(m.eui.looks) do fn() end
+    sameColor(NS.Panel.frame.activeCheck:GetCheckedTexture().color, { 0.9, 0.2, 0.1 }, "the new accent")
+end)
+
+test("eui accent: without PGF's EllesmereUI skin loaded the boxes stay EllesmereUI's own", function()
+    for _, state in ipairs({ false, "missing" }) do
+        local NS = accented({ pgfSkin = state })
+        assertTrue(NS.SkinEUIPainted(), "EllesmereUI painted the owner")
+        assertFalse(NS.PanelAccent.Active())
+        assertTrue(NS.Panel.frame.activeCheck.markRing == nil, tostring(state) .. ": no ring")
+        assertTrue(NS.Panel.frame.activeCheck:GetCheckedTexture().color == nil, "no square")
+    end
+end)
+
+test("eui accent: before EllesmereUI paints, or on another source, there is no ring", function()
+    -- red under: a gate on PGF's skin alone.
+    local NS = accented({ masterOff = true })
+    assertFalse(NS.SkinEUIPainted())
+    assertTrue(NS.Panel.frame.activeCheck.markRing == nil, "the eui source, not painted")
+    local NS2, _, m2 = T.enableAddon({ mock = function(mm) mm.installEUI(); recordingChecks(mm) end })
+    m2.pgf.dialog.shown = true
+    NS2.Panel.UpdateVisibility()
+    assertFalse(NS2.PanelAccent.Active())
+    assertTrue(NS2.Panel.frame.activeCheck.markRing == nil, "the Ka0s source")
+end)
+
+test("eui accent: the square snaps to whole pixels with the box's parity", function()
+    local NS = T.newAddon()
+    local size = NS.PanelAccent.CenteredSize
+    assertEqual(size(1, 16, 10), 10, "one pixel per unit: 10")
+    assertEqual(size(0.5, 16, 10), 10, "two pixels per unit: 20 px, even like the box's 32")
+    -- 0.75 units a pixel: the box is 21 px (odd), the mark 13 px (odd): kept
+    assertEqual(size(0.75, 16, 10), 13 * 0.75)
+    -- 0.7 units a pixel: the box is 23 px (odd), the mark 14 px (even): one pixel less
+    assertEqual(size(0.7, 16, 10), 13 * 0.7)
+    assertEqual(size(nil, 16, 10), 10, "no pixel size: the design size")
 end)
 
 -- ── diagnostics ──────────────────────────────────────────────────────────────────────────────────

@@ -37,6 +37,22 @@ library's:
   `PremadeGroupsFilter_EllesmereUI` is loaded, installed but disabled, or missing (with its
   CurseForge link), from `C_AddOns` only (`settings/Panel.lua`, DECISIONS D2).
 
-The old bridge's own decorations (the accent ring on checked boxes, the pixel-snapped mark and its
-scale re-layout, the minus and plus glyphs on the arrows, the 12pt box font) are gone: under `eui`
-the controls are EllesmereUI's own (DECISIONS D4).
+The old bridge's own decorations (the minus and plus glyphs on the arrows, the 12pt box font) are
+gone: under `eui` the controls are EllesmereUI's own (DECISIONS D4). One came back:
+
+- **The checkbox accent (PGFE-28, GitHub #28, owner ruling 2026-12-13).** The panel's check buttons
+  go to EllesmereUI's `Checkbox` with `borderInset = 4`, which LibKa0s's provider passes through
+  since SkinEUI 5 (LibKa0s v1.132.0), so EllesmereUI's border hugs the 16px box. PGF's own dialog
+  is skinned by `PremadeGroupsFilter_EllesmereUI`, which also draws a 1px accent ring around a
+  checked box and a solid 10px accent square in place of the check glyph; stock EllesmereUI draws
+  neither. While EllesmereUI paints this owner (`NS.SkinEUIPainted()`) AND that addon is loaded
+  (`NS.Compat.IsAddOnLoaded`), `modules/PanelAccent.lua` draws the same two on every panel box, so
+  the panel matches the dialog. The answer is latched once true: both halves are one-way for the
+  session. `Accent.Sync` runs at the end of every `Panel.Refresh` (after the `SetChecked` writes,
+  every click, every show and the library's `OnLooksChanged`), so the ring follows the box and a
+  live EllesmereUI accent change recolors both, with no hook on the buttons. The accent is the
+  facade's `S.GetAccentColor()` (`text.accent`, derived from EllesmereUI's accent under `eui`); the
+  square is snapped to whole physical pixels with the box's parity (`NS.PixelSize`), re-laid when
+  the pixel size moved at the next Refresh. Whether that addon's own entry is on in EllesmereUI's
+  Third-Party Addons list is not asked: that is a read of EllesmereUI's saved variables, which only
+  the library's provider may make (library-stack-§6).

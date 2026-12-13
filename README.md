@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-639%2F639_passing-green)
+![Tests](https://img.shields.io/badge/Tests-647%2F647_passing-green)
 
 ![Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply](https://media.forgecdn.net/attachments/2390/769/premadegroupsfilterextension-showcase-gif.gif)
 
@@ -87,7 +87,8 @@ settings panel**. If you use EllesmereUI, pick it as the skin source there and t
 EllesmereUI theme once EllesmereUI's third-party skinning is on for this addon (the tab shows what's
 missing). Premade Groups Filter has its own EllesmereUI
 [skin](https://www.curseforge.com/wow/addons/premade-groups-filter-ellesmereui) for its window, and
-the bottom of the Skin tab says whether you have it.
+the bottom of the Skin tab says whether you have it. With both on, the panel's checkboxes match the
+window's: a checked box gets the same accent-colored ring and square.
 
 Everything else is on this addon's page under Settings → AddOns, which `/pgfe` opens; `/pgfe help`
 (or `/premadegroupsfilterextension help`) lists the commands.

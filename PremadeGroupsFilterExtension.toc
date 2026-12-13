@@ -106,6 +106,9 @@ modules\Apply.lua
 # LOAD-BEARING: reads NS.L (locales\enUS.lua) at load and publishes NS.PanelRows, which
 # modules\Panel.lua takes as file-scope upvalues at load, so it stays above it.
 modules\PanelRows.lua
+# LOAD-BEARING: reads NS.Constants.LAYERS (core\Constants.lua) at load; publishes NS.PanelAccent, which
+# modules\Panel.lua calls at Refresh time (PGFE-28).
+modules\PanelAccent.lua
 # LOAD-BEARING: reads NS.L (locales\enUS.lua), NS.PanelRows (modules\PanelRows.lua) and NS.addon, appends
 # NS.FEATURE_EVENTS/NS.STAND_DOWN/NS.STAND_UP (core\PGFE.lua), calls NS.Bridge.HookDialog
 # (core\PGFBridge.lua) at load.

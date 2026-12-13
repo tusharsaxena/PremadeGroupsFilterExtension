@@ -13,6 +13,7 @@ local _, NS = ...
 --                           at host level + LEVEL.ABOVE_HOST = L
 --     body, collapse mark, settings mark, header click, template, test strip   L + 1 (child default)
 --     body widgets (checks, edit boxes, dropdowns, buttons, hover frame)   L + 2
+--       a check's accent ring (PGFE-28, beside PGF's EllesmereUI skin)   its check + LEVEL.ACCENT_RING
 --   the attached panel ALONE (test mode)   STRATA.ALONE (HIGH), under the skin picker (DIALOG)
 --   PGFE StaticPopups shown while the panel is visible   STRATA.POPUP, lifted and put back
 --                           (core/Popup.lua; a borrowed confirmation, T8)
@@ -41,5 +42,8 @@ NS.Constants.LAYERS = {
         -- client drew it over the panel's title strip in no fixed order (owner screenshot). Raised
         -- clear of it, the panel always draws on top.
         ABOVE_HOST  = 5,
+        -- Over its check button (modules/PanelAccent.lua): above EllesmereUI's border host, which
+        -- its Checkbox lays at the button + 1, as PremadeGroupsFilter_EllesmereUI lays its own ring.
+        ACCENT_RING = 3,
     },
 }

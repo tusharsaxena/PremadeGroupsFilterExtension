@@ -32,7 +32,7 @@ takes the next free number in its theme and a retired number is never reused.
 | SKIN-56 | Skins | The LibKa0s v1.105.0 adoption run (Ka0sAddonsCommonTasks `docs/2026-11-17-LIBKA0S_V1_105_ADOPTION/`, AD-DS-PGFE): a new profile's skin is the library's per-client default |
 | SKIN-57 | Skins | The LibKa0s v1.105.0 adoption run, wave B (AD-86-PGFE, LibKa0s#86): the panel's title-bar marks on `W.HeaderButtons`' strip, the collapse toggle and the new settings mark |
 | SKIN-58 | Skins | Round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, FB2-PGFE-01, LibKa0s v1.113.0): a clean load, and a dropdown's selected entry stands apart from the other rows in Ka0s Default's gold under every skin (amended for the owner's ruling of 2026-11-24, FB2-PGFE-02) |
-| SKIN-59..60 | Skins | SKIN-60: EllesmereUI's inset checkbox border (LibKa0s v1.132.0). The LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE): the collapse chevron swaps through the mark's own art (WidgetsHeader 3) and looks the same |
+| SKIN-59..61 | Skins | SKIN-60: EllesmereUI's inset checkbox border (LibKa0s v1.132.0). SKIN-61: the checkboxes' accent ring and square beside Premade Groups Filter's EllesmereUI skin (PGFE-28). The LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE): the collapse chevron swaps through the mark's own art (WidgetsHeader 3) and looks the same |
 | SKIN-34..42 | Skins | The skin fonts and feedback run (2026-10-30, LibKa0s v1.82.0): the Font outline setting, the panel's text and the Font outline's default, the new faces, the attached panel's width parity across skins, the collapse button's chevron and place; the findings remediation's re-anchor check, the panel's flat dropdowns and the one media picker |
 
 ## Before you start
@@ -920,6 +920,21 @@ EllesmereUI read took a shorter path; nothing should look different.
   panel (*Use the extension's filters* and each filter row's box) shows EllesmereUI's border around the box itself,
   inset from the button's edge, and hovering a box lightens it as EllesmereUI's own checkboxes do.
   Fail: the border drawn on the button's outer edge, no hover change, or a Lua error. Result:
+- **SKIN-61. Beside Premade Groups Filter's EllesmereUI skin the panel's checkboxes match the dialog's
+  (PGFE-28, GitHub #28).** With EllesmereUI, its Blizzard Skin and Premade Groups Filter - EllesmereUI
+  Skin all enabled, `/pgfe skin`, pick EllesmereUI, `/reload`, and open PGF's dialog on Dungeons with
+  the panel showing. Run `/pgfe diagnostics` and confirm the skin section says `EllesmereUI ok=true painted=true`. Then, side by
+  side with a checkbox in PGF's dialog above: each checked box on the panel (*Use the extension's
+  filters* and the filter rows) shows a thin ring in your EllesmereUI accent color around the box and a
+  solid accent-colored square in its middle, the same size and color as the dialog's; an unchecked box
+  shows neither, only EllesmereUI's gray border. Tick and untick a few boxes → the ring and square come
+  and go with the tick. In EllesmereUI's options change the accent color → the panel's rings and
+  squares take the new color at once (or at the next open of the dialog), matching the dialog's. Take
+  a side-by-side screenshot for the issue. Then disable Premade Groups Filter - EllesmereUI Skin,
+  `/reload` → the panel's boxes are EllesmereUI's own (tinted check glyph, no ring). Fail: a ring or
+  square that differs from the dialog's in size, color or position, a ring shown on an unchecked box,
+  the old check glyph still drawn on a checked box beside the skin, a ring with the skin disabled, or
+  a Lua error. Result:
 - **SKIN-56. A new profile wears the client's default skin (AD-DS-PGFE, skinning-§2).** Settings →
   Profiles: create a new profile and switch to it → the first-run skin picker shows with Ka0s Default
   selected, and `/pgfe get skin.skin` prints `ka0s`. Switch back to your own profile → its stored skin
@@ -1031,3 +1046,5 @@ Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, 2026-12-09
 Owed from the LibKa0s v1.130.0 re-vendor (`docs/revendor/2026-12-09-v1.130.0/`, 2026-12-09): COMBAT-4, new.
 
 Owed from the LibKa0s v1.132.0 re-vendor (`docs/revendor/2026-12-13-v1.132.0/`, RV-PGFE of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, 2026-12-13): TEST-8, APPLY-32 and SKIN-60, new.
+
+Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PGFE-28, GitHub #28): SKIN-61, new.

@@ -49,6 +49,7 @@ if not lib then
     -- No pixel watch without the library (CorePixel), so nothing to bound and nothing to re-lay.
     NS.PixelStop       = function() return nil end
     NS.RefreshPixels   = function() end
+    NS.PixelSize       = function(_, n) return n end
 
     -- The SafeRegister* family as ONE-RUNG pcall bodies (events-frames-taint-§1).
     local function reject(rejected, event)
@@ -108,6 +109,12 @@ end
 -- The re-lay for a scale change above the stop, which no hook sees.
 NS.RefreshPixels = function()
     if type(lib.RefreshPixels) == "function" then lib.RefreshPixels() end
+end
+-- `n` physical pixels in `frame`'s UI units (CorePixel 2's public PixelSize; `n` itself without it):
+-- modules/PanelAccent.lua's ring and square (PGFE-28).
+NS.PixelSize = function(frame, n)
+    if type(lib.PixelSize) == "function" then return lib.PixelSize(frame, n) end
+    return n
 end
 
 -- `sink` is the Lua global print so the headless harness captures every chat line.

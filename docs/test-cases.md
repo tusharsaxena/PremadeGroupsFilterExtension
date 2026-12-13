@@ -250,7 +250,7 @@ Total.
 - bridge: env hook refuses when the seam is missing
 - bridge: HookDialog wires SwitchToPanel and both scripts
 
-### test_apply.lua (39)
+### test_apply.lua (40)
 
 - apply: the module publishes its namespace table
 - apply: N=14 ticks AOF/RLP/BV/KR, writes block, triggers, searches
@@ -289,6 +289,7 @@ Total.
 - apply: a Clear refusal and a Clear success each write one [Clear] line
 - apply: a filtersActive toggle writes one [Apply] toggled line
 - apply: Clear restores the dungeon ticks Apply replaced
+- apply: the Clear tooltip says the checkboxes go back to how they were before Apply
 - apply: a second Apply keeps the first snapshot, so Clear still restores the player's picks
 - apply: a refused Apply takes no snapshot, and a Clear with none leaves the ticks alone
 
@@ -529,7 +530,7 @@ Total.
 - skin tools: a host release is chained onto the skin's restore, both run
 - skin tools: the debug console is painted for this owner
 
-### test_skin_eui.lua (17)
+### test_skin_eui.lua (23)
 
 - eui migration: with EllesmereUI, every profile but an explicit false moves to skin.source eui
 - eui migration: without EllesmereUI every profile keeps the Ka0s source
@@ -545,6 +546,12 @@ Total.
 - eui: no addon file reaches the library-internal __DrawsKey
 - eui: the collapsed panel folds to EllesmereUI's 25px shell bar
 - eui: the title-bar marks are the strip's art, never EllesmereUI's box or a worded PageButton
+- eui accent: beside PGF's EllesmereUI skin every box gets the ring and the accent square
+- eui accent: the ring follows the box's state on every refresh
+- eui accent: a live EllesmereUI accent change recolors the square and the ring
+- eui accent: without PGF's EllesmereUI skin loaded the boxes stay EllesmereUI's own
+- eui accent: before EllesmereUI paints, or on another source, there is no ring
+- eui accent: the square snaps to whole pixels with the box's parity
 - eui diagnostics: the skin section names the key the library draws by, in every state
 - eui diagnostics: the skin section reports the choice and the library's EllesmereUI gate
 - friz migration: a stored Ka0s Friz Quadrata TT moves to Ka0s Ubuntu in every profile, Blizzard's Friz kept
@@ -571,7 +578,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_testmode.lua (26)
+### test_testmode.lua (27)
 
 - test mode: /pgfe test shows the panel alone, centered on UIParent, and again puts it away
 - test mode: /pgfe test on and off set it, and repeat calls change nothing
@@ -599,6 +606,7 @@ Total.
 - test mode: /pgfe skin with the panel hidden turns it on, and every close puts it back
 - test mode: with PGF's dialog open, /pgfe skin and its close change nothing
 - test mode: the eye toggles it, and a mode the player turned on stays after the close
+- test mode: nothing the mode draws names the player's real character or realm
 
 ### test_sample_names.lua (2)
 
@@ -798,7 +806,7 @@ Total.
 | test_envinject.lua | 14 |
 | test_regiontags.lua | 16 |
 | test_bridge.lua | 18 |
-| test_apply.lua | 39 |
+| test_apply.lua | 40 |
 | test_panel.lua | 52 |
 | test_panel_layout.lua | 37 |
 | test_layers.lua | 9 |
@@ -810,10 +818,10 @@ Total.
 | test_tooltips.lua | 10 |
 | test_menu_selected.lua | 2 |
 | test_skin_picker.lua | 17 |
-| test_skin_eui.lua | 17 |
+| test_skin_eui.lua | 23 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
-| test_testmode.lua | 26 |
+| test_testmode.lua | 27 |
 | test_sample_names.lua | 2 |
 | test_reset.lua | 10 |
 | test_diagnostics.lua | 6 |
@@ -829,4 +837,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **639** |
+| **Total** | **647** |

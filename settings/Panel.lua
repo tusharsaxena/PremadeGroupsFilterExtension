@@ -217,16 +217,9 @@ end
 local PGF_SKIN_ADDON = "PremadeGroupsFilter_EllesmereUI"
 local PGF_SKIN_URL = "https://www.curseforge.com/wow/addons/premade-groups-filter-ellesmereui"
 
--- C_AddOns.IsAddOnLoaded's second answer (loaded, not merely loading), the first on a client that
--- answers one.
-local function loaded(name)
-    local api = C_AddOns
-    if type(api) ~= "table" or type(api.IsAddOnLoaded) ~= "function" then return false end
-    local ok, first, second = pcall(api.IsAddOnLoaded, name)
-    if not ok then return false end
-    if second ~= nil then return second == true end
-    return first == true
-end
+-- C_AddOns.IsAddOnLoaded's second answer (loaded, not merely loading): core/Compat.lua's reader,
+-- shared with modules/PanelAccent.lua (PGFE-28).
+local loaded = NS.Compat.IsAddOnLoaded
 
 -- Installed at all: C_AddOns.DoesAddOnExist, else GetAddOnInfo's reason ("MISSING" when it is not in
 -- the AddOns folder). A client without either reads as installed, so it never claims one missing.

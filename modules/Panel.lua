@@ -486,6 +486,8 @@ function Panel.Refresh()
     updateReadout(f)
     updateRange(f)
     applyLayout(f)
+    -- After SetChecked: the accent ring follows the box (PGFE-28, modules/PanelAccent.lua).
+    NS.PanelAccent.Sync(f)
 end
 
 -- ── THE TEST MODE (R7-PG; preview-mode, skinning-§10) ──────────────────────────────────────────
