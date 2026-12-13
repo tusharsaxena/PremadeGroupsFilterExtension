@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "main": "Miscellaneous",
+    "additional": []
+  },
+  "flags": {
+    "allowComments": true,
+    "unlisted": false,
+    "projectPages": false,
+    "thirdPartyDistribution": true,
+    "automaticPackaging": true
+  },
+  "wiki": "",
+  "donation": null,
+  "socials": [],
+  "relations": [
+    {
+      "project": "PremadeGroupsFilter",
+      "type": "Required Dependency"
+    },
+    {
+      "project": "PremadeRegions",
+      "type": "Optional Dependency"
+    },
+    {
+      "project": "EllesmereUI",
+      "type": "Optional Dependency"
+    }
+  ],
+  "logo": {
+    "sha256": "ed01c1e29dc82ed86ae2507938857a021e37987b69726d2fd1b353d24e938b8a",
+    "date": "2026-12-13"
+  }
+}
