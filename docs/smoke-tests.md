@@ -19,7 +19,7 @@ takes the next free number in its theme and a retired number is never reused.
 | DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | TEST-1..8 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138) |
-| APPLY-1..32 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135) |
+| APPLY-1..33 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -466,6 +466,21 @@ substitute its numbers.
   then Clear → the two ticks you made are back, as the tooltip says (APPLY-29). Fail: the old sentence
   saying the checkboxes stay as they are, a tooltip that does not match what Clear did, or a Lua error.
   Result:
+- **APPLY-33. A preset keeps Premade Groups Filter's own Dungeons settings (PGFE-27, GitHub #27).**
+  Open PGF's dialog on Dungeons with the panel showing. In PGF set an M+ Rating minimum, a Members
+  range, a Tanks or Heals row, a difficulty, tick *Party fit*, tick two dungeons and type `voice` in the
+  advanced filter. Press Apply, then *Save as* `p27` → one line, *Saved preset "p27".*, and nothing else.
+  Change every one of those PGF rows, untick the dungeons, type other text, then pick `p27` from the
+  Presets menu → every PGF row, the two dungeons you ticked yourself (not Apply's) and `voice` are back,
+  the advanced filter holds no `[pgfe]` block, and no chat line. Apply → exactly one block is added.
+  Minimize PGF's dialog (still on Dungeons), pick another preset saved the same way, maximize → its
+  PGF rows show. Switch PGF to Raids and pick `p27` → the extension's options load and one line says
+  Premade Groups Filter is not on the Dungeons category; Raids' rows are untouched. In combat, pick
+  `p27` on Dungeons → one line says its settings cannot be loaded in combat. Pick a preset saved
+  before this change → one line says it was saved without Premade Groups Filter's settings, and PGF's
+  rows stay as they were. `/reload` and pick `p27` → still restored. Fail: a PGF row not restored, a
+  doubled `[pgfe]` block, Apply's ticks saved instead of yours, more than one chat line, Raids' rows
+  changed, or a Lua error. Result:
 
 ## EllesmereUI skin
 
@@ -1047,4 +1062,4 @@ Owed from the LibKa0s v1.130.0 re-vendor (`docs/revendor/2026-12-09-v1.130.0/`, 
 
 Owed from the LibKa0s v1.132.0 re-vendor (`docs/revendor/2026-12-13-v1.132.0/`, RV-PGFE of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, 2026-12-13): TEST-8, APPLY-32 and SKIN-60, new.
 
-Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PGFE-28, GitHub #28): SKIN-61, new.
+Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PGFE-28, GitHub #28): SKIN-61, new. From its PGFE-27 (GitHub #27): APPLY-33, new.

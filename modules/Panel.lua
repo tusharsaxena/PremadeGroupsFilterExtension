@@ -610,10 +610,14 @@ function Panel.UpdateVisibility()
     if want then Panel.Refresh() end
 end
 
---- Load a preset into the filter options and show it as selected (the dropdown's setSelected).
+--- Load a preset into the filter options and show it as selected (the dropdown's setSelected),
+--- printing the one note on Premade Groups Filter's part when it was not written (PGFE-27).
 function Panel.SelectPreset(name)
     if stoodDown() then return end
-    if NS.Presets.Load(name) then Panel.Refresh() end
+    local ok, note, arg = NS.Presets.Load(name)
+    if not ok then return end
+    NS.Presets.Report(note, arg)
+    Panel.Refresh()
 end
 
 -- ── events, stand-down, hooks ───────────────────────────────────────────────────────────────────

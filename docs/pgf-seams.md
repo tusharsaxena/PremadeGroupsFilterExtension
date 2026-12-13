@@ -23,6 +23,7 @@ in order and names the first missing one; the panel and Apply then show "PGF ver
 | `activeState.dungeon` (`PremadeGroupsFilterState[activeId]`) | `UI/Dialog.lua:183`, `:196`, `:216-224` | Where checkboxes and `expression` are written | no |
 | `panel:Init(state)` | `UI/DungeonPanel.lua:217-255` | Push written state into the live panel | no (called only when the dungeon panel is the active one) |
 | `panel.Advanced.Expression.EditBox` | `UI/Common.lua:144-156` (commit on `OnEditFocusLost`, `:153-156`) | Clear focus before reading, so typed text is committed | yes |
+| Dungeon panel filter rows `difficulty mprating members tanks heals dps` (tables) and `partyfit blfit needsbl notdeclined` (booleans) in `activeState.dungeon` (`Bridge.GetDungeonFilters` / `SetDungeonFilters`, PGFE-27) | `UI/DungeonPanel.lua:220-225`, `:246-249` (read against **7.6.6**) | A preset's PGF part | no (a missing row reads as empty) |
 | `Dialog:SwitchToPanel` | `UI/Dialog.lua:116-128`, `:178-199` | Hooked: category switch, minimize, maximize | no (hook skipped if absent) |
 
 When the dialog is minimized the dungeon panel is not the active panel (`SwitchToPanel` makes

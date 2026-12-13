@@ -18,7 +18,9 @@ Mythic+ conveniences on top of Premade Groups Filter (PGF), applied through PGF'
 - **Experienced leader** — the leader has timed this dungeon at N or above.
 - **Maximum group age** — drop listings older than M minutes.
 - **Presets** — named snapshots of the options (Smart included), shared by every character; the
-  live options are per character.
+  live options are per character. A preset saved on PGF's Dungeons category also carries PGF's own
+  Dungeons settings (rows, ticked dungeons by challenge-mode id, the user's advanced-filter text) and
+  writes them back on load there (PGFE-27).
 - **Tooltips** — every option, dropdown and button explains itself on hover; a dropdown's tooltip names its entries.
 - **Use the extension's filters** — one switch (panel and settings page) that takes the addon's
   block out of PGF's expression without turning the addon off, and puts it back.

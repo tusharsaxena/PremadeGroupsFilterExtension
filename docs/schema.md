@@ -61,7 +61,7 @@ first Apply that wrote the checkboxes. Owner `modules/Apply.lua`: `Apply.Run` st
 | Key | Default | Notes |
 |---|---|---|
 | `schemaVersion` | `0` | Never the current version (savedvariables-§1); the runner stamps it |
-| `presets` | `{}` | `[name] = <copy of char.filters>`; owner `modules/Presets.lua` |
+| `presets` | `{}` | `[name] = <copy of char.filters>`, plus `pgf = { version = 1, fields, dungeons = { [cmID] = true }, expression }` when saved on PGF's Dungeons category (PGFE-27; `expression` is the user's text with the `[pgfe]` block stripped, absent when the block was damaged; a preset without `pgf` leaves PGF alone on load); owner `modules/Presets.lua` |
 | `minimap` | `{ hide = false }` | LibDBIcon's own table; the *Minimap button* row inverts `hide` |
 | `skinNotice` | none | The one-time skin notice's record (LibKa0s `O.SkinNotice`, SG-L3): the notice version this account has seen, a number, written by the library through `core/SkinSetup.lua`'s `noticeStore`, including while stood down. Account-wide, so a profile switch never shows the notice twice |
 

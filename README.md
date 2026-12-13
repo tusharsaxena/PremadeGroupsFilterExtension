@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-647%2F647_passing-green)
+![Tests](https://img.shields.io/badge/Tests-659%2F659_passing-green)
 
 ![Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply](https://media.forgecdn.net/attachments/2390/769/premadegroupsfilterextension-showcase-gif.gif)
 
@@ -65,7 +65,9 @@ Finder's search box, so the panel shows the key range (`14-14`, say) in **Copy i
 Click it, press Ctrl+C, then Enter to jump to the search box, then Ctrl+V and Enter.
 
 Filter choices are saved per character, and presets load on any character; the preset you last
-picked stays selected after a reload. **Use the extension's filters**, the panel's first box, switches
+picked stays selected after a reload. Saved while Premade Groups Filter is on Dungeons, a preset
+also keeps that panel's own settings (M+ rating, members and roles, difficulty, the ticked dungeons
+and your advanced-filter text) and puts them back when loaded there. **Use the extension's filters**, the panel's first box, switches
 the filtering off without turning the addon off. The region tags in the Group Finder have their own
 tab, Settings → General → **Region tags**: switch them off there, or give each region its own color
 and check it in the preview line above the pickers.
@@ -111,6 +113,7 @@ Everything else is on this addon's page under Settings → AddOns, which `/pgfe`
 | Why does it need Premade Groups Filter? | It works through Premade Groups Filter's own checkboxes and advanced filter, so there is nothing for it to do on its own. |
 | Does it change anything I typed in the advanced filter? | No. Apply adds its own marked block around your text, and Clear removes only that block. |
 | Are my settings shared between characters? | Filter choices are per character. Presets are shared by all your characters. |
+| Do presets keep Premade Groups Filter's own settings? | Yes, for its Dungeons category: rating, members and roles, difficulty, the four boxes, the ticked dungeons and your own advanced-filter text. Save and load with the dialog on Dungeons (minimized is fine); on another category, in combat, or for a preset saved before this, only the extension's options are used and one chat line says so. |
 | Where did the EllesmereUI skin tab go? | It is now a choice on the Skin tab: set the skin source to EllesmereUI. The tab lists anything EllesmereUI still needs. |
 
 ## Troubleshooting

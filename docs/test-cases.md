@@ -180,7 +180,7 @@ Total.
 - filters: ApplySmartLevel sets the level from the season only when Smart is on
 - filters: composition applies only while its box is on
 
-### test_presets.lua (10)
+### test_presets.lua (22)
 
 - presets: save/load round-trip is a deep copy into the same table
 - presets: list sorted, delete, bad names, missing
@@ -192,6 +192,18 @@ Total.
 - presets: Save and Load select; Delete of the selected one clears it
 - presets: a selection whose preset is gone from the shared registry reads as none, and the read writes nothing
 - presets: login drops a selection whose preset another character deleted
+- presets: a preset saves and restores PGF's own Dungeons settings through the bridge
+- presets: only the user's part of the advanced filter is stored, so a load never doubles the block
+- presets: a damaged [pgfe] block leaves the advanced filter out of the preset, with one note
+- presets: dungeon ticks are stored by challenge-mode id and follow a row move; a stale id ticks nothing
+- presets: while an Apply holds the player's picks those are saved, and a load drops the snapshot
+- presets: an older preset with no PGF part leaves PGF untouched and says so once
+- presets: the PGF part never lands in the extension's filter options
+- presets: PGF missing or changed saves and loads the extension's part with one note
+- presets: off the Dungeons category the PGF part is skipped with one note
+- presets: minimized on Dungeons, a load writes PGF's state for its next Init and does not Init now
+- presets: in combat a load skips the PGF part with one note; a save still reads it
+- presets: a PGF part survives a reload
 
 ### test_envinject.lua (14)
 
@@ -802,7 +814,7 @@ Total.
 | test_season.lua | 8 |
 | test_expression.lua | 22 |
 | test_filters.lua | 12 |
-| test_presets.lua | 10 |
+| test_presets.lua | 22 |
 | test_envinject.lua | 14 |
 | test_regiontags.lua | 16 |
 | test_bridge.lua | 18 |
@@ -837,4 +849,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **647** |
+| **Total** | **659** |
