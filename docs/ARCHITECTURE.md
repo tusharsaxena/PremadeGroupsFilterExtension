@@ -383,6 +383,7 @@ documentation-§3 from v2.129.0; the kit's prose gate skips both from revision 7
 | `ellesmereui-seams.md` | EllesmereUI as a LibKa0s-Skin-1.0 source: registration, the four-condition gate, the paint, the migration, PGF's own EllesmereUI skin |
 | `panel-chrome.md` | The attached panel's title-bar marks, its tooltip placement table, and its frame layering tiers |
 | `expression-block.md` | The managed `[pgfe]` block in PGF's Advanced Filter Expression: clause order, the wrapped and bare shapes, damage, refusals |
+| `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 
 ## Documented deviations
 
