@@ -7,6 +7,8 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-639%2F639_passing-green)
 
+![Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply](https://media.forgecdn.net/attachments/2390/769/premadegroupsfilterextension-showcase-gif.gif)
+
 A small companion to [Premade Groups Filter](https://www.curseforge.com/wow/addons/premade-groups-filter)
 for Mythic+. You type the key level you want to push (or let Smart pick it), and it ticks every
 dungeon you haven't timed at that level yet. It can also narrow the list to leaders from the server
@@ -25,17 +27,25 @@ Forever.
 
 ## Screenshots
 
-**_Classic Skin_**
+**_Every untimed key, one Apply_**
 
-![Classic Skin](https://media.forgecdn.net/attachments/2034/686/screenshot-01-png.png)
+![Every untimed key, one Apply](https://media.forgecdn.net/attachments/2390/770/premadegroupsfilterextension-showcase-01-jpg.jpg)
 
-**_EllesmereUI Skin_**
+**_Your whole search, in one panel_**
 
-![EllesmereUI Skin](https://media.forgecdn.net/attachments/2034/687/screenshot-02-png.png)
+![Your whole search, in one panel](https://media.forgecdn.net/attachments/2390/771/premadegroupsfilterextension-showcase-02-jpg.jpg)
 
-**_Addon in Action_**
+**_Sets Premade Groups Filter, then searches_**
 
-![Addon in Action](https://media.forgecdn.net/attachments/2034/688/screenshot-03-png.png)
+![Sets Premade Groups Filter, then searches](https://media.forgecdn.net/attachments/2390/772/premadegroupsfilterextension-showcase-03-jpg.jpg)
+
+**_See where the leader plays_**
+
+![See where the leader plays](https://media.forgecdn.net/attachments/2390/773/premadegroupsfilterextension-showcase-04-jpg.jpg)
+
+**_Nine skins, one click_**
+
+![Nine skins, one click](https://media.forgecdn.net/attachments/2390/774/premadegroupsfilterextension-showcase-05-jpg.jpg)
 
 ## Usage
 

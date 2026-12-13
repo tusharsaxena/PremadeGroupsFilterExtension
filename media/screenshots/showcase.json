@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Premade Groups Filter Extension",
+    "tagline": "Every Mythic+ key you still need to time, found with one Apply",
+    "accent": "#2a86d8"
+  },
+  "shots": [
+    {
+      "id": "01-panel",
+      "file": "01-panel.png",
+      "skin": "ka0s",
+      "setup": [
+        "Close the Group Finder if it is open, then /pgfe test on, so the filter panel shows on its own in the middle of the screen",
+        "On the panel: tick Use the extension's filters, tick Untimed dungeons at key level with Smart ticked, so the dungeon readout lists your best timed level in each dungeon",
+        "Pick two or three Server regions, one Playstyle and both Composition options (no same spec, no same class in your role), tick Experienced leader and Max group age (15 min)",
+        "Press Save as, name the preset Push keys and save it, so it shows selected in Presets",
+        "Move the mouse off the panel so no tooltip shows, and do not press Apply (it stays grayed in test mode)"
+      ],
+      "shows": "The filter panel alone and expanded in Ka0s Default: the filters row, the key level box with Smart ticked, the dungeon readout with the untimed dungeons in gold and the rest grayed, Server regions, Playstyle and Composition dropdowns showing your picks, Experienced leader, Max group age, the Push keys preset selected, Apply, Clear and the Copy into search box field; no tooltip and no open dropdown"
+    },
+    {
+      "id": "02-group-finder",
+      "file": "02-group-finder.png",
+      "skin": "ka0s",
+      "setup": [
+        "/pgfe test off",
+        "Open the Group Finder (I), then Dungeons & Raids, Premade Groups, Dungeons, with Premade Groups Filter's dialog maximized so the panel docks under it, keeping the filters from shot 1",
+        "Press Apply on the panel and wait for the search results to fill the list",
+        "Move the mouse to an empty part of the screen, off every listing, so no listing or Raider.IO tooltip (which names players) shows"
+      ],
+      "shows": "Blizzard's Group Finder search results with a colored region tag in front of each listing's dungeon name, Premade Groups Filter's dialog beside it with the untimed dungeons ticked and the -- [pgfe] block in Advanced Filter Expression, and the extension's panel docked under the dialog; no tooltip, no player name"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-panel",
+      "crop": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "kicker": "MYTHIC+",
+      "headline": [
+        "Every untimed key,",
+        "one Apply"
+      ],
+      "body": "Type the key level you want to push, or let Smart pick it.\nThe extension ticks every dungeon you have not timed there yet."
+    },
+    {
+      "id": "02-panel",
+      "layout": "callouts",
+      "shot": "01-panel",
+      "crop": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "kicker": "THE PANEL",
+      "headline": [
+        "Your whole search,",
+        "in one panel"
+      ],
+      "body": "It sits under Premade Groups Filter's dialog and follows it.\nRegions, playstyle, composition and presets, set once and saved per character.",
+      "callouts": [
+        {
+          "title": "Key level and Smart",
+          "text": "Type the level to push, or tick Smart",
+          "target": [
+            0.971,
+            0.283
+          ]
+        },
+        {
+          "title": "Untimed dungeons",
+          "text": "Your best timed level per dungeon; the ones you need stand out",
+          "target": [
+            0.863,
+            0.344
+          ]
+        },
+        {
+          "title": "Server regions",
+          "text": "Only leaders from the regions you pick",
+          "target": [
+            0.988,
+            0.42
+          ]
+        },
+        {
+          "title": "Composition",
+          "text": "Skip groups that already have your spec or your class in your role",
+          "target": [
+            0.988,
+            0.573
+          ]
+        },
+        {
+          "title": "Presets",
+          "text": "Save a setup under a name and load it on any character",
+          "target": [
+            0.988,
+            0.824
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-apply",
+      "layout": "callouts",
+      "shot": "02-group-finder",
+      "crop": [
+        1595,
+        92,
+        509,
+        904
+      ],
+      "kicker": "APPLY",
+      "headline": [
+        "Sets Premade Groups Filter,",
+        "then searches"
+      ],
+      "body": "Apply ticks the same checkboxes and writes the same filter you could set by hand,\nso you can always see and edit what it did. Clear puts it all back.",
+      "callouts": [
+        {
+          "title": "Dungeons ticked",
+          "text": "Every dungeon still untimed at your level, and only those",
+          "target": [
+            0.953,
+            0.206
+          ]
+        },
+        {
+          "title": "A marked filter block",
+          "text": "Your other choices, between [pgfe] markers",
+          "target": [
+            0.246,
+            0.483
+          ]
+        },
+        {
+          "title": "Search runs",
+          "text": "Apply presses Search for you",
+          "target": [
+            0.904,
+            0.553
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-region-tags",
+      "layout": "callouts",
+      "shot": "02-group-finder",
+      "crop": [
+        913,
+        92,
+        682,
+        519
+      ],
+      "kicker": "REGION TAGS",
+      "headline": [
+        "See where",
+        "the leader plays"
+      ],
+      "body": "Each listing and applicant shows the leader's server region, in colors you choose.\nNo need for PremadeRegions any more.",
+      "callouts": [
+        {
+          "title": "Region tag",
+          "text": "The leader's server region in front of the dungeon name",
+          "target": [
+            0.456,
+            0.272
+          ]
+        },
+        {
+          "title": "Your colors",
+          "text": "Give each region its own color under Settings, Region tags",
+          "target": [
+            0.463,
+            0.356
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "Pick a skin with /pgfe skin and the panel and debug console wear it,\nor take your EllesmereUI theme."
+    }
+  ],
+  "skins": {
+    "surface": "The filter panel in test mode, alone on screen with the filters from shot 1: close the Group Finder, select the skin in /pgfe skin, press Apply, close the skin picker, then /pgfe test on so the panel shows on its own",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "obsidian": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "azeroth": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "ember": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "midnight": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "forever": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "glass": [
+        1466,
+        516,
+        508,
+        408
+      ],
+      "contrast": [
+        1467,
+        516,
+        506,
+        408
+      ],
+      "wow": [
+        1461,
+        511,
+        518,
+        418
+      ]
+    }
+  },
+  "capture": {
+    "commit": "4aa7a825ecce28b566efe5975edba04a8010cede",
+    "date": "2026-12-13"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1736636,
+      "date": "2026-12-13",
+      "images": [
+        {
+          "id": 2390769,
+          "file": "showcase.gif",
+          "title": "Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply",
+          "url": "https://media.forgecdn.net/attachments/2390/769/premadegroupsfilterextension-showcase-gif.gif"
+        },
+        {
+          "id": 2390770,
+          "file": "01-hero.jpg",
+          "title": "Every untimed key, one Apply",
+          "url": "https://media.forgecdn.net/attachments/2390/770/premadegroupsfilterextension-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2390771,
+          "file": "02-panel.jpg",
+          "title": "Your whole search, in one panel",
+          "url": "https://media.forgecdn.net/attachments/2390/771/premadegroupsfilterextension-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2390772,
+          "file": "03-apply.jpg",
+          "title": "Sets Premade Groups Filter, then searches",
+          "url": "https://media.forgecdn.net/attachments/2390/772/premadegroupsfilterextension-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2390773,
+          "file": "04-region-tags.jpg",
+          "title": "See where the leader plays",
+          "url": "https://media.forgecdn.net/attachments/2390/773/premadegroupsfilterextension-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2390774,
+          "file": "05-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2390/774/premadegroupsfilterextension-showcase-05-jpg.jpg"
+        }
+      ]
+    }
+  }
+}
