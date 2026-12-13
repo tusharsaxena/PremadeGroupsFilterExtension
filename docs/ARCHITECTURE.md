@@ -31,7 +31,7 @@ child), its third-party skinning and this addon's Third-Party Addons entry are o
 ([`superpowers/plans/2026-10-09-eui-skin.md`](superpowers/plans/2026-10-09-eui-skin.md)) was
 retired by the skinning rollout (2026-10-29).
 
-Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.131.0 (one setup file per adopted
+Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.131.1 (one setup file per adopted
 major), schema-driven master settings, the launcher, one stand-down latch, headless tests and
 luacheck. Retail only (`## Interface: 120107`). The design is
 [`superpowers/specs/2026-10-09-m-plus-v0.1-design.md`](superpowers/specs/2026-10-09-m-plus-v0.1-design.md)
@@ -64,8 +64,10 @@ are Retail-only, so no feature carries a per-client declaration (clients-§2, cl
 (`core/MediaSetup.lua`), Compat (`core/Compat.lua`), Env (`core/EnvSetup.lua`), DebugLog
 (`core/DebugLogSetup.lua`), Launcher (`core/LauncherSetup.lua`), Lifecycle
 (`core/LifecycleSetup.lua`), Schema (`settings/SchemaSetup.lua`), Options
-(`settings/OptionsSetup.lua`), Slash (`settings/Slash.lua`), Widgets (`core/WidgetsSetup.lua`). Vendored and not wired: Bus, Pool, Item,
-Perf (the performance-§12 exemption), Glow, Sim, Toast, Charts. Ace3, LibSharedMedia, LibDataBroker and LibDBIcon are vendored under `libs/` too
+(`settings/OptionsSetup.lua`), Slash (`settings/Slash.lua`), Widgets (`core/WidgetsSetup.lua`). Tooltip has
+no setup file: `modules/PanelRows.lua` resolves it at call time for the panel's tooltips. Vendored and
+not wired: Bus, Callout, Charts, Export, Feed, ForeverDB, Glow, IconBrowser, Item, Perf (the
+performance-§12 exemption), Pool, Recipes, Role, Sim, Toast, TooltipBlock, Verdict, WaypointArrow. Ace3, LibSharedMedia, LibDataBroker and LibDBIcon are vendored under `libs/` too
 (`DEPENDENCIES.md`).
 
 The feature modules, one purpose each:

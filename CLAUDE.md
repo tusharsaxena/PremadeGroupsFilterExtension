@@ -25,11 +25,12 @@ The newest compliance snapshot is `docs/audits/2026-12-08/` (standard v2.127.0),
 bundle `docs/reviews/2026-12-08/`; their findings were fixed in the `PGE-` commits merged from
 `feat/2026-12-08-collection-sweep`. Since then the addon was refreshed to standard v2.129.0 and
 re-vendored to LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`), then v1.130.1
-(`docs/revendor/2026-12-10-v1.130.1/`) and v1.131.0 (`docs/revendor/2026-12-10-v1.131.0/`), and the
+(`docs/revendor/2026-12-10-v1.130.1/`), v1.131.0 (`docs/revendor/2026-12-10-v1.131.0/`) and the
+v1.131.1 hotfix (commit `RV-1311`, no bundle), and the
 settings-rework and test and sim mode passes ran
 (`docs/settings-rework/2026-12-09/`, `docs/test-sim/2026-12-09/`). The
-newest automated-test record is `docs/automated-tests/20261209-182041/` (amber: perf
-`combatEvents` over its byte ceiling).
+newest automated-test record is `docs/automated-tests/20261210-234040/`, the green release run for
+2.0.0.
 
 When in doubt, treat standard conformance as a hard requirement and ask.
 
