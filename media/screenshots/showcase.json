@@ -37,7 +37,12 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-panel",
-      "crop": "auto",
+      "crop": [
+        1465,
+        515,
+        510,
+        410
+      ],
       "kicker": "MYTHIC+",
       "headline": [
         "Every untimed key,",
@@ -49,7 +54,12 @@
       "id": "02-panel",
       "layout": "callouts",
       "shot": "01-panel",
-      "crop": "auto",
+      "crop": [
+        1465,
+        515,
+        510,
+        410
+      ],
       "kicker": "THE PANEL",
       "headline": [
         "Your whole search,",
@@ -59,42 +69,42 @@
       "callouts": [
         {
           "title": "Key level and Smart",
-          "text": "Type the level to push, or let Smart pick the lowest untimed one",
+          "text": "Type the level to push, or tick Smart",
           "target": [
-            0.5,
-            0.5
+            0.971,
+            0.283
           ]
         },
         {
           "title": "Untimed dungeons",
           "text": "Your best timed level per dungeon; the ones you need stand out",
           "target": [
-            0.5,
-            0.5
+            0.863,
+            0.344
           ]
         },
         {
           "title": "Server regions",
           "text": "Only leaders from the regions you pick",
           "target": [
-            0.5,
-            0.5
+            0.988,
+            0.42
           ]
         },
         {
           "title": "Composition",
           "text": "Skip groups that already have your spec or your class in your role",
           "target": [
-            0.5,
-            0.5
+            0.988,
+            0.573
           ]
         },
         {
           "title": "Presets",
           "text": "Save a setup under a name and load it on any character",
           "target": [
-            0.5,
-            0.5
+            0.988,
+            0.824
           ]
         }
       ]
@@ -103,7 +113,12 @@
       "id": "03-apply",
       "layout": "callouts",
       "shot": "02-group-finder",
-      "crop": "auto",
+      "crop": [
+        1595,
+        92,
+        509,
+        904
+      ],
       "kicker": "APPLY",
       "headline": [
         "Sets Premade Groups Filter,",
@@ -115,24 +130,24 @@
           "title": "Dungeons ticked",
           "text": "Every dungeon still untimed at your level, and only those",
           "target": [
-            0.5,
-            0.5
+            0.953,
+            0.206
           ]
         },
         {
           "title": "A marked filter block",
-          "text": "Your other choices, between -- [pgfe] markers; your own text still applies",
+          "text": "Your other choices, between [pgfe] markers",
           "target": [
-            0.5,
-            0.5
+            0.246,
+            0.483
           ]
         },
         {
           "title": "Search runs",
           "text": "Apply presses Search for you",
           "target": [
-            0.5,
-            0.5
+            0.904,
+            0.553
           ]
         }
       ]
@@ -141,7 +156,12 @@
       "id": "04-region-tags",
       "layout": "callouts",
       "shot": "02-group-finder",
-      "crop": "auto",
+      "crop": [
+        913,
+        92,
+        682,
+        519
+      ],
       "kicker": "REGION TAGS",
       "headline": [
         "See where",
@@ -153,16 +173,16 @@
           "title": "Region tag",
           "text": "The leader's server region in front of the dungeon name",
           "target": [
-            0.5,
-            0.5
+            0.96,
+            0.272
           ]
         },
         {
           "title": "Your colors",
           "text": "Give each region its own color under Settings, Region tags",
           "target": [
-            0.5,
-            0.5
+            0.96,
+            0.356
           ]
         }
       ]
@@ -190,6 +210,66 @@
       "wow": "skin-wow.png",
       "midnight": "skin-midnight.png",
       "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "obsidian": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "azeroth": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "ember": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "midnight": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "forever": [
+        1465,
+        515,
+        510,
+        410
+      ],
+      "glass": [
+        1466,
+        516,
+        508,
+        408
+      ],
+      "contrast": [
+        1467,
+        516,
+        506,
+        408
+      ],
+      "wow": [
+        1461,
+        511,
+        518,
+        418
+      ]
     }
+  },
+  "capture": {
+    "commit": "4aa7a825ecce28b566efe5975edba04a8010cede",
+    "date": "2026-12-13"
   }
 }
