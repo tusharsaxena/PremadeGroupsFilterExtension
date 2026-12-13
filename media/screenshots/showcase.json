@@ -173,7 +173,7 @@
           "title": "Region tag",
           "text": "The leader's server region in front of the dungeon name",
           "target": [
-            0.449,
+            0.456,
             0.272
           ]
         },
@@ -181,7 +181,7 @@
           "title": "Your colors",
           "text": "Give each region its own color under Settings, Region tags",
           "target": [
-            0.456,
+            0.463,
             0.356
           ]
         }
