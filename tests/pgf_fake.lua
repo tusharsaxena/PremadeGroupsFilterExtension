@@ -1,6 +1,6 @@
 -- Minimal stand-in for Premade Groups Filter v7.6.2 — only the seams core/PGFBridge.lua touches.
 return function(env)
-    local calls = { init = 0, trigger = 0, refresh = 0 }
+    local calls = { init = 0, trigger = 0, refresh = 0, refilter = 0 }
     local C = {
         MAP_ID_TO_KEYWORDS = { [2993] = { "mn", "aof", "mns2" }, [2825] = { "mn", "don", "mns2" } },
         SPECIALIZATIONS = {
@@ -20,6 +20,8 @@ return function(env)
             if region then e.region = region; e[region] = true end
         end
     end
+    -- PGF.FilterSearchResults (Main.lua:477-491): re-filter the shown results; counted (PGFE-3).
+    function PGF.FilterSearchResults() calls.refilter = calls.refilter + 1 end
     env.PremadeGroupsFilter = { Debug = PGF }
 
     local panel = { name = "dungeon", Dungeons = {}, state = nil, Advanced = { Expression = { EditBox = {

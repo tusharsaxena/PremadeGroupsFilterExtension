@@ -20,6 +20,7 @@ takes the next free number in its theme and a retired number is never reused.
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | TEST-1..8 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138) |
 | APPLY-1..33 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27) |
+| BLOCK-1..7 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -481,6 +482,67 @@ substitute its numbers.
   rows stay as they were. `/reload` and pick `p27` → still restored. Fail: a PGF row not restored, a
   doubled `[pgfe]` block, Apply's ticks saved instead of yours, more than one chat line, Raids' rows
   changed, or a Lua error. Result:
+
+## Leader blocklist
+
+PGFE-3 (GitHub #3). Retail, PGF's dialog on Dungeons with the panel showing, *Use the extension's
+filters* on, and Apply pressed once after this version loaded (the block then carries
+`not pgfe_blocked`; check PGF's advanced filter shows it). Pick a leader you do not mind hiding, and
+note their `Name-Realm`.
+
+- **BLOCK-1. Block from the result list; the group leaves at once (PGFE-3).** Search, right-click a
+  listing → the menu shows Blizzard's entries (and RaiderIO's or other addons' if installed), then a
+  divider and *Block leader (PGFE)*. Pick it → one chat line, *Blocked Name-Realm. Groups they lead
+  are hidden while Hide blocked leaders is on.*, and the listing leaves the results without a new
+  search; any other listing by that leader is gone too. Search again → still hidden. Settings →
+  Blocked Leaders → General: untick *Hide blocked leaders* → the group is back at once; right-click it
+  → the entry now reads *Unblock leader (PGFE)*; pick it → *Unblocked Name-Realm.* Tick the switch
+  again. Fail: no entry, the entry above Blizzard's, the group still listed after the block, a second
+  chat line, or a Lua error. Result:
+- **BLOCK-2. The tooltip line (PGFE-3).** Block a leader, untick *Hide blocked leaders*, hover their
+  listing → after Premade Groups Filter's own lines the tooltip ends with *Blocked by PGFE* in the
+  skin's red, and the tooltip is sized to fit it. Hover an unblocked group → no such line. Switch PGF
+  to Raids, block a raid leader from its menu, hover the listing → the line shows there too. Fail: the
+  line missing, cut off, on an unblocked leader, or a Lua error. Result:
+- **BLOCK-3. The slash verbs (PGFE-3).** `/pgfe block Name-Realm left the key` → *Blocked …*.
+  `/pgfe block name-realm` (other case) → *Name-Realm is already blocked.* `/pgfe block` → one usage
+  line naming `/pgfe block Name-Realm [note]`. `/pgfe blocklist` → one chat line saying how many lines
+  went to the debug console, and the console opens on a list of every blocked leader with the date
+  added and *left the key*. `/pgfe unblock Name-Realm` → *Unblocked …*; again → *… is not on your
+  blocklist.* With every leader removed, `/pgfe blocklist` → *No leaders are blocked.* in chat and no
+  console. `/pgfe disable`, then `/pgfe block X` → the disabled line, nothing added; `/pgfe enable`.
+  Fail: a list printed into chat, a wrong count, or a Lua error. Result:
+- **BLOCK-4. The Blocked Leaders page (PGFE-3).** Settings → AddOns → this addon → *Blocked Leaders*
+  sits between General and Profiles. Its strip reads *General | Blocked leaders*. General: the *Hide
+  blocked leaders* box and a note on how the list works. Blocked leaders: a *Block a leader* heading
+  over a *Name-Realm* box, a *Note* box and *Block*, then a heading with the count and one line per
+  leader, sorted by name: the name over the date it was added (gray), its note in a box, *Remove*.
+  Type a name and press Enter → it joins the list; type a note on an entry and press Enter, close and
+  reopen the page → the note stayed. *Remove* → the line goes and that leader's groups show again on
+  the next look at the results. Header *Defaults* (with the switch off) → the switch is on again, the
+  list unchanged; its tooltip says the list is kept. Master controls → *Reset all settings* → the
+  list is still there. Log onto another character → the same list. Skins: with *Ignore settings
+  panel* off, switch skins → the page's boxes and buttons follow the skin. Fail: the page missing or
+  out of place, a widget left over after a Remove, a note lost, a reset that empties the list, a
+  per-character list, or a Lua error. Result:
+- **BLOCK-5. Realm names (PGFE-3).** Block a leader from your own realm (the listing shows no
+  realm) → the page lists them as `Name-YourRealm` (spaces dropped), and their groups hide. Block one
+  from a realm with a space, hyphen or apostrophe (Azjol-Nerub, Mal'Ganis, Area 52, Twisting Nether)
+  from the menu → their groups hide; `/pgfe unblock` with the realm typed differently (`azjolnerub`,
+  `Area52`) → *Unblocked …*. Fail: a leader not matched because of how the realm is written, or a Lua
+  error. Result:
+- **BLOCK-6. Sign-up, combat and other categories (PGFE-3).** With a leader blocked, sign up to
+  another group by left-click (and with PGF's one-click sign-up if you use it) → the sign-up dialog
+  and the application work as before; no *Interface action failed because of an AddOn* message and no
+  `ADDON_ACTION_BLOCKED` in BugSack. Right-click a group and close the menu without picking → nothing
+  happens. Enter combat (a training dummy), `/pgfe block Name-Realm` → *Blocked …*, no error (the
+  list re-filters at the next search). On Raids or Custom, type `not pgfe_blocked` into PGF's advanced
+  filter → the blocked leader's groups hide there too. Fail: a blocked action, a taint message, or a
+  Lua error. Result:
+- **BLOCK-7. Diagnostics (PGFE-3).** `/pgfe diagnostics` → the dependencies section has
+  `blocklist: entries=N hide=true menu=true tooltip=true` with N your list's size. Untick *Hide
+  blocked leaders* → `hide=false`. Fail: `menu=false` or `tooltip=false` on Retail, or a wrong
+  count. Result:
 
 ## EllesmereUI skin
 
@@ -1062,4 +1124,4 @@ Owed from the LibKa0s v1.130.0 re-vendor (`docs/revendor/2026-12-09-v1.130.0/`, 
 
 Owed from the LibKa0s v1.132.0 re-vendor (`docs/revendor/2026-12-13-v1.132.0/`, RV-PGFE of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, 2026-12-13): TEST-8, APPLY-32 and SKIN-60, new.
 
-Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PGFE-28, GitHub #28): SKIN-61, new. From its PGFE-27 (GitHub #27): APPLY-33, new.
+Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PGFE-28, GitHub #28): SKIN-61, new. From its PGFE-27 (GitHub #27): APPLY-33, new. From its PGFE-3 (GitHub #3): BLOCK-1 to BLOCK-7, new.

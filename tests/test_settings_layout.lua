@@ -41,6 +41,8 @@ local PINNED = {
     { "skin.texture",         "string", "" },
     { "skin.outline",         "string", "hud" },
     { "skin.pickerSeen",      "bool",  "false" },
+    -- PGFE-3: the Blocked Leaders page's switch (settings/Blocklist.lua), after every General row.
+    { "hideBlockedLeaders",   "bool",  "true" },
 }
 
 local function defaultText(row)
@@ -248,7 +250,7 @@ test("layout: the Filters pointer is a schema note row the page draws", function
     local Settings = NS.addon.Settings
     local note
     for _, row in ipairs(Settings.Schema) do
-        if row.type == "note" then note = row end
+        if row.type == "note" and row.group == "Filters" then note = row end
     end
     -- red under: the line back in AFTER_GROUP[FILTER_GROUP]
     assertTrue(note ~= nil, "the schema carries the note")

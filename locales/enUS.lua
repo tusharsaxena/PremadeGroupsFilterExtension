@@ -76,6 +76,49 @@ L.MSG_APPLIED_NO_TARGETING = "Applied (dungeon checkboxes left as they were)."
 L.MSG_CLEARED      = "Removed this addon's block from the Advanced Filter Expression."
 L.MSG_INACTIVE     = "The extension's filters are off; tick Use the extension's filters first."
 
+-- The leader blocklist (modules/Blocklist.lua, settings/Blocklist.lua, settings/Slash.lua; PGFE-3)
+L.MENU_BLOCK_LEADER    = "Block leader (PGFE)"
+L.MENU_UNBLOCK_LEADER  = "Unblock leader (PGFE)"
+L.TOOLTIP_BLOCKED      = "Blocked by PGFE"
+L.MSG_BLOCKED          = "Blocked %s. Groups they lead are hidden while Hide blocked leaders is on."
+L.MSG_UNBLOCKED        = "Unblocked %s."
+L.MSG_BLOCK_ALREADY    = "%s is already blocked."
+L.MSG_BLOCK_NOT_LISTED = "%s is not on your blocklist."
+L.MSG_BLOCK_BAD_NAME   = "Type a character name as Name or Name-Realm."
+L.MSG_BLOCKLIST_EMPTY  = "No leaders are blocked."
+L.BLOCKLIST_LINE       = "%s  (added %s)"
+L.BLOCKLIST_LINE_NOTE  = "%s  (added %s): %s"
+L.BLOCKLIST_COUNT      = "%d blocked leader(s):"
+L.HIDE_BLOCKED         = "Hide blocked leaders"
+L.HIDE_BLOCKED_TOOLTIP = "Hide every group whose leader is on your blocklist. The filter is part of this addon's block in Premade Groups Filter's Dungeons filter, so Apply once on the Dungeons panel; after that, blocking or unblocking a leader takes effect at once. Off: blocked leaders' groups show again, still marked Blocked by PGFE in their tooltip. The list itself is kept."
+L["Blocked Leaders"]   = "Blocked Leaders"   -- the settings sub-page's name (Title Case, a sidebar page)
+L["Blocked leaders"]   = "Blocked leaders"   -- its list tab
+L["The blocklist is shared by every character on your account. Right-click a group in the Group Finder and choose Block leader (PGFE) to add its leader, or add one on the Blocked leaders tab. On a category other than Dungeons, add  not pgfe_blocked  to Premade Groups Filter's Advanced filter yourself to hide them there too."] =
+    "The blocklist is shared by every character on your account. Right-click a group in the Group Finder and choose Block leader (PGFE) to add its leader, or add one on the Blocked leaders tab. On a category other than Dungeons, add  not pgfe_blocked  to Premade Groups Filter's Advanced filter yourself to hide them there too."
+L["Block a leader"]    = "Block a leader"
+L["Name-Realm"]        = "Name-Realm"
+L["Note"]              = "Note"
+L["Block"]             = "Block"
+L["Remove"]            = "Remove"
+L["The leader's character name, as Name-Realm. A name with no realm is on your own realm."] =
+    "The leader's character name, as Name-Realm. A name with no realm is on your own realm."
+L["Why you blocked them, for your own reference. Optional."] =
+    "Why you blocked them, for your own reference. Optional."
+L["Add this leader to the blocklist."] = "Add this leader to the blocklist."
+L["Take this leader off the blocklist. Their groups show again."] =
+    "Take this leader off the blocklist. Their groups show again."
+L["Your note for this leader. Press Enter to keep it."] = "Your note for this leader. Press Enter to keep it."
+L["No leaders are blocked yet. Right-click a group in the Group Finder and choose Block leader (PGFE), or type a name above."] =
+    "No leaders are blocked yet. Right-click a group in the Group Finder and choose Block leader (PGFE), or type a name above."
+L["Restore Hide blocked leaders to its default (on). The blocklist itself is kept."] =
+    "Restore Hide blocked leaders to its default (on). The blocklist itself is kept."
+L["Block a group leader: their groups are hidden \226\128\148 `/pgfe block Name-Realm [note]`"] =
+    "Block a group leader: their groups are hidden \226\128\148 `/pgfe block Name-Realm [note]`"
+L["Take a leader off the blocklist \226\128\148 `/pgfe unblock Name-Realm`"] =
+    "Take a leader off the blocklist \226\128\148 `/pgfe unblock Name-Realm`"
+L["Write the blocked leaders to the debug console"] = "Write the blocked leaders to the debug console"
+L["|cffFFFF00%s|r takes a character name: |cffFFFF00%s|r."] = "|cffFFFF00%s|r takes a character name: |cffFFFF00%s|r."
+
 -- The attached panel (modules/Panel.lua; the key is a widget id, the value its text)
 L.PANEL_TITLE           = NS.BRAND
 L.PANEL_COLLAPSE_TIP    = "Collapse"

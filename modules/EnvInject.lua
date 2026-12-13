@@ -7,6 +7,8 @@ local _, NS = ...
 -- module post-hooks that call and adds:
 --   pgfe_samespec       members sharing the player's spec (env[<player spec keyword>])
 --   pgfe_sameclassrole  members sharing the player's class in the player's role
+--   pgfe_blocked        the leader is on the blocklist and "Hide blocked leaders" is on (PGFE-3,
+--                       modules/Blocklist.lua)
 --   pgfe_on             true unless switched off in the panel; the managed block is `not pgfe_on or (...)`, so it is neutral
 --                       whenever this hook did not run (stood down, disabled, uninstalled)
 --   region + the twelve region keys, only when PremadeRegions is not loaded (PGF's own plugin
@@ -67,6 +69,7 @@ function EnvInject.Apply(env, leaderName)
     if not PremadeRegions then injectRegions(env, leaderName) end
     env.pgfe_samespec = player.spec and tonumber(env[player.spec]) or 0
     env.pgfe_sameclassrole = player.classRole and tonumber(env[player.classRole]) or 0
+    env.pgfe_blocked = NS.Blocklist.EnvValue(leaderName)
 end
 
 -- Spec changes: ACTIVE_PLAYER_SPECIALIZATION_CHANGED (no payload) and PLAYER_SPECIALIZATION_CHANGED

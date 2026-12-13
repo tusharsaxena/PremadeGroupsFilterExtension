@@ -21,6 +21,11 @@ Mythic+ conveniences on top of Premade Groups Filter (PGF), applied through PGF'
   live options are per character. A preset saved on PGF's Dungeons category also carries PGF's own
   Dungeons settings (rows, ticked dungeons by challenge-mode id, the user's advanced-filter text) and
   writes them back on load there (PGFE-27).
+- **Leader blocklist** — block a group leader from the search entry's right-click menu
+  (*Block leader (PGFE)*), `/pgfe block`, or the Blocked Leaders settings page; their groups are
+  hidden through `not pgfe_blocked` in the managed block, and their listings' tooltips say *Blocked by
+  PGFE*. Account-wide, with a note and the date added; leader only, no expiry, no import or export
+  (owner ruling 2026-12-13, PGFE-3). *Hide blocked leaders* shows them again without emptying the list.
 - **Tooltips** — every option, dropdown and button explains itself on hover; a dropdown's tooltip names its entries.
 - **Use the extension's filters** — one switch (panel and settings page) that takes the addon's
   block out of PGF's expression without turning the addon off, and puts it back.

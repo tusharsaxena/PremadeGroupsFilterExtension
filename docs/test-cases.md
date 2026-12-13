@@ -222,6 +222,24 @@ Total.
 - envinject: a protected leader name injects no region
 - envinject: a spec refresh logs the keywords once, and again only when they change
 
+### test_blocklist.lua (15)
+
+- blocklist: names normalize like the Regions module, with the player's realm by default
+- blocklist: add, refuse a duplicate, remove; the list is account-wide with note and date
+- blocklist: entries sort by name, case-insensitive
+- blocklist: pgfe_blocked is set per result, with no re-apply, and only while hiding is on
+- blocklist: the managed block carries `not pgfe_blocked`, last
+- blocklist: a change asks PGF to filter the shown results again, never in combat
+- blocklist: the search entry menu offers Block, then Unblock, for the listing's leader
+- blocklist: no menu entry without a readable leader, or while stood down
+- blocklist: a blocked leader's tooltip says Blocked by PGFE, whether hiding is on or off
+- blocklist: /pgfe block takes a name and a note; /pgfe unblock takes it off
+- blocklist: /pgfe blocklist answers in chat when empty, else reports to the console
+- blocklist page: a General tab with the switch, then the Blocked leaders list tab
+- blocklist page: the list tab adds, lists and removes leaders
+- blocklist page: Defaults restores the switch and keeps the list
+- blocklist: diagnostics reports the list and both hooks
+
 ### test_regiontags.lua (16)
 
 - regiontags: a search row gets the leader's colored region in front of its activity
@@ -816,6 +834,7 @@ Total.
 | test_filters.lua | 12 |
 | test_presets.lua | 22 |
 | test_envinject.lua | 14 |
+| test_blocklist.lua | 15 |
 | test_regiontags.lua | 16 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 40 |
@@ -849,4 +868,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **659** |
+| **Total** | **674** |

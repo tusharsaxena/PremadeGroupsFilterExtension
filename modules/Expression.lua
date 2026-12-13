@@ -35,7 +35,9 @@ function Expression.Normalize(text)
     return table.concat(parts, " ")
 end
 
--- Clause order is fixed: regions, playstyles, samespec, sameclassrole, experienced leader, age.
+-- Clause order is fixed: regions, playstyles, samespec, sameclassrole, experienced leader, age,
+-- blocked leaders. The last is `not pgfe_blocked` (PGFE-3): the env hook answers it per result from
+-- the blocklist, so blocking or unblocking a leader never needs a re-apply.
 -- (No leader-rating clause: PGF's own M+ Rating row filters on mprating.)
 function Expression.BuildClauses(opts)
     local c = {}
@@ -51,6 +53,7 @@ function Expression.BuildClauses(opts)
         c[#c + 1] = ("( mpmapintime and mpmapmaxkey >= %d )"):format(opts.keyLevel)
     end
     if opts.maxAge then c[#c + 1] = ("age <= %d"):format(opts.maxAge) end
+    if opts.blocked then c[#c + 1] = "not pgfe_blocked" end
     return c
 end
 

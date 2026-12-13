@@ -22,6 +22,7 @@ env hook (`EnvInject.Apply`) and the Blizzard row painters write nothing.
 | `Clear` | `modules/Apply.lua` `Clear` | `refused: MSG_X`; on success `wrote <n> expr chars, dungeon rows <restored\|untouched>`, then `ok: MSG_CLEARED` |
 | `Panel` | `modules/Panel.lua` `UpdateVisibility` | `shown` / `hidden`, on a change only (`DebugChanged` key `panel.vis`); the stand-down re-arms the key, so the stand-up's `shown` is written |
 | `Preset` | `modules/Presets.lua` | `saved '<name>' (pgf ok\|<MSG_PRESET_PGF_X>)`, `loaded '<name>' (pgf ok\|<MSG_PRESET_PGF_X>)`, `deleted '<name>'`, `delete '<name>': absent`, `save refused: badName`, `load '<name>' refused: missing` |
+| `Blocklist` | `modules/Blocklist.lua` | `blocked <Name-Realm> (<n> listed)`, `unblocked <Name-Realm> (<n> listed)` on every list change (PGFE-3); `/pgfe blocklist`'s report lands under this tag too |
 | `Env` | `modules/EnvInject.lua` `RefreshPlayer` | `spec=<keyword> classRole=<keyword>`, on a change only (`DebugChanged` key `env.spec`); `env hook not installed: <reason>` at load |
 | `Init` | `core/PGFE.lua` `OnEnable` | `PGF seams ok\|missing <seam>; PremadeRegions loaded\|absent; hooks env= dialog= searchRow= applicantRow=` (`DebugAtEnable`: held until logging is turned on), beside the library's session summary |
 | `Profile` | `core/PGFE.lua` `OnProfileChanged` | `switched to '<name>'` |

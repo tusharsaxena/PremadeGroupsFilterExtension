@@ -80,6 +80,10 @@ PGF builds one `env` per result, counts the members into it (`<spec>_<class>s`,
    whitespace and ASCII punctuation dropped), lookup in the per-portal table built once from
    `NS.RealmLists`. Sets `env.region` and `env[region] = true`.
 4. `env.pgfe_samespec` and `env.pgfe_sameclassrole` from the two cached player keywords.
+5. `env.pgfe_blocked = Blocklist.EnvValue(leaderName)` (PGFE-3): an empty list answers `false` after
+   one `next()`; otherwise the leader name is normalized (`Blocklist.Key`: the name lowercased, the
+   realm through `Regions.Normalize`, the player's realm when there is no suffix) and looked up in
+   `global.blocklist`, gated by *Hide blocked leaders*.
 
 PGF then evaluates the expression, including the addon's block, against that env.
 

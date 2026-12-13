@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-659%2F659_passing-green)
+![Tests](https://img.shields.io/badge/Tests-674%2F674_passing-green)
 
 ![Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply](https://media.forgecdn.net/attachments/2390/769/premadegroupsfilterextension-showcase-gif.gif)
 
@@ -72,6 +72,15 @@ the filtering off without turning the addon off. The region tags in the Group Fi
 tab, Settings → General → **Region tags**: switch them off there, or give each region its own color
 and check it in the preview line above the pickers.
 
+To stop seeing a leader's groups, right-click one of their listings and pick **Block leader
+(PGFE)**, or type `/pgfe block Name-Realm` with an optional note after it. Their groups drop out of
+the results right away, and once you've pressed Apply on the Dungeons panel, blocking or unblocking
+someone needs no new Apply. A blocked leader's tooltip says *Blocked by PGFE*. The list is shared by
+all your characters: Settings → **Blocked Leaders** shows it, with the date each name was added, a
+note to edit and a Remove button, and **Hide blocked leaders** there shows their groups again without
+emptying the list. `/pgfe unblock Name-Realm` takes one off, and `/pgfe blocklist` writes the list to
+the debug console. Only the group's leader is matched, not its members.
+
 To look at the panel without the Group Finder, type `/pgfe test`, tick **Test mode** on the Master
 controls tab, or pick it from the minimap button's right-click menu. The panel shows on its own in
 the middle of the screen with your current filters, under an amber *Test mode* strip (right-click it
@@ -100,7 +109,8 @@ Everything else is on this addon's page under Settings → AddOns, which `/pgfe`
 - The addon reads your season's dungeons and your best timed run in each one from the game.
 - Every dungeon you haven't timed at your chosen level gets ticked in Premade Groups Filter, and the rest get unticked. Premade Groups Filter passes that list on to the game's own dungeon filter. The addon remembers how you had the checkboxes, so Clear can put them back.
 - Your other choices become a short block in Premade Groups Filter's advanced filter. The block is marked with comments, so you can see where it starts and ends, and anything you wrote yourself still applies on top of it.
-- For each group in the results, the addon adds a few values Premade Groups Filter doesn't have on its own: the leader's server region, and whether the group already has your spec or your class in your role. The filter block uses those.
+- For each group in the results, the addon adds a few values Premade Groups Filter doesn't have on its own: the leader's server region, whether the group already has your spec or your class in your role, and whether its leader is on your blocklist. The filter block uses those.
+- Your blocklist is checked the same way: the block hides any group whose leader is on it. On another Premade Groups Filter category, add `not pgfe_blocked` to its advanced filter yourself.
 - Apply then presses Premade Groups Filter's search button for you.
 
 ## FAQ

@@ -369,6 +369,11 @@ local VERBS = {
     diagnostics = { check = function(_, _, ctx) return ctx.diag.n == 1 end },
     apply       = { check = function(NS, m, ctx) return onlyLine(m, disabledLine(NS)) and ctx.run.n == 0 end },
     clear       = { check = function(NS, m, ctx) return onlyLine(m, disabledLine(NS)) and ctx.clear.n == 0 end },
+    -- PGFE-3: the blocklist verbs are feature verbs; refused, they add or remove nothing.
+    block       = { args = "Bob-Frostmourne",
+                    check = function(NS, m) return onlyLine(m, disabledLine(NS)) and NS.Blocklist.IsEmpty() end },
+    unblock     = { args = "Bob-Frostmourne", check = function(NS, m) return onlyLine(m, disabledLine(NS)) end },
+    blocklist   = { check = function(NS, m) return onlyLine(m, disabledLine(NS)) end },
 }
 
 -- A fresh, disabled instance per dispatch, so `enable` cannot change what the next verb meets.

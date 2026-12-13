@@ -83,6 +83,7 @@ The feature modules, one purpose each:
 | Expression | `modules/Expression.lua` | Pure: options → clauses → the marked block; merge and strip |
 | Filters | `modules/Filters.lua` | The live `char.filters` table, the multi-select toggles (all ticked = Any), validation, the clause options, the Smart level write |
 | Presets | `modules/Presets.lua` | Named snapshots in `global.presets` |
+| Blocklist | `modules/Blocklist.lua`, `settings/Blocklist.lua` | The leader blocklist (PGFE-3): the account's `global.blocklist`, `pgfe_blocked`'s per-result value, the *Block leader (PGFE)* entry on the search entry's right-click menu, the *Blocked by PGFE* tooltip line, the three slash verbs and the Blocked Leaders settings page |
 | Env injector | `modules/EnvInject.lua` | The env post-hook body: `pgfe_*` and, without PremadeRegions, the region variables |
 | Apply | `modules/Apply.lua` | Apply and Clear: refusals first, then the bridge writes, then the search |
 | Region tags | `modules/RegionTags.lua` | The leader's / applicant's colored server region on Group Finder rows (replaces PremadeRegions' display) |
@@ -219,14 +220,16 @@ EllesmereUI's skin callback is not this addon's: LibKa0s-Skin-1.0 registers the 
 `EllesmereUI.RegisterSkin` when `core/SkinSetup.lua` calls `RegisterOwner` at file load, and takes
 the facade when EllesmereUI calls back (see [`ellesmereui-seams.md`](ellesmereui-seams.md)).
 
-Besides events, four `hooksecurefunc` hooks run (see [Taint Notes](#taint-notes)): the env post-hook;
+Besides events, five `hooksecurefunc` hooks and one menu modifier run (see [Taint Notes](#taint-notes)): the env post-hook;
 the dialog hook (`SwitchToPanel`, plus `OnShow`/`OnHide` script hooks), which calls
 `Panel.UpdateVisibility()`; and the two Group Finder row hooks of `modules/RegionTags.lua`
-(`LFGListSearchEntry_Update`, `LFGListApplicationViewer_UpdateApplicantMember`). Stand-up re-runs `EnvInject.RefreshPlayer` and
+(`LFGListSearchEntry_Update`, `LFGListApplicationViewer_UpdateApplicantMember`); and
+`modules/Blocklist.lua`'s tooltip post-hook (`LFGListUtil_SetSearchEntryTooltip`) and its
+`Menu.ModifyMenu` callback on the search entry menu (PGFE-3). Stand-up re-runs `EnvInject.RefreshPlayer` and
 `Panel.UpdateVisibility`; stand-down hides the panel, and `GameTooltip` first when the panel or a
 frame inside it owns it (the tooltip handlers' own `OnLeave` gates on the stand-down). Whether each
 hook went in is kept on the module that installed it (`EnvInject.hooked`, `Panel.dialogHooked`,
-`RegionTags.hooked[<painter>]`); `/pgfe diagnostics` prints all three, and `core/PGFE.lua`
+`RegionTags.hooked[<painter>]`, `Blocklist.hooked.menu` / `.tooltip`); `/pgfe diagnostics` prints them all, and `core/PGFE.lua`
 `logInstalls` writes them with the seam check as an `Init` line at enable.
 
 ## Taint Notes
@@ -243,6 +246,14 @@ hook went in is kept on the module that installed it (`EnvInject.hooked`, `Panel
   PremadeRegions is loaded. The env hook's region lookup (`Regions.GetRegion`) probes the leader
   name the same way before matching it, so a protected name leaves `region` nil and every region
   key false.
+- `modules/Blocklist.lua` (PGFE-3) adds one entry to Blizzard's search entry menu through
+  `Menu.ModifyMenu("MENU_LFG_FRAME_SEARCH_ENTRY", …)` (the tag RaiderIO and EllesmereUI's Group Finder
+  use) and post-hooks `LFGListUtil_SetSearchEntryTooltip`, both at file load and both returning at once
+  while stood down. The menu entry only edits this addon's list and calls `PGF.FilterSearchResults`
+  (`Bridge.Refilter`, skipped in combat), the same call PGF makes from its own controls; it never
+  touches sign-up, and PGF's one-click sign-up (`LFGListSearchEntry_OnClick`) ignores the right button
+  that opens the menu. A nil or protected leader name gets no entry and no tooltip line, and
+  `pgfe_blocked` stays false for it.
 - `LFGListFrame.SearchPanel.SearchBox` has `securityDisableSetText`: no code path writes it. The key
   range is shown in a read-only field (*Copy into search box*, whose tooltip says why) for the player to copy. Clicking that field
   selects its text (Apply leaves keyboard focus alone); Enter in it moves keyboard focus to the search box (`SetFocus`, pcall-guarded,
@@ -288,7 +299,7 @@ Strata and levels come from `NS.Constants.LAYERS`; the panel takes PGF's dialog 
 
 ## Injected variables
 
-The env post-hook injects `pgfe_on`, `pgfe_samespec`, `pgfe_sameclassrole` and, without PremadeRegions, the region variables: [`pgf-seams.md` → Injected variables](pgf-seams.md#injected-variables).
+The env post-hook injects `pgfe_on`, `pgfe_samespec`, `pgfe_sameclassrole`, `pgfe_blocked` (the leader blocklist, PGFE-3) and, without PremadeRegions, the region variables: [`pgf-seams.md` → Injected variables](pgf-seams.md#injected-variables).
 
 ## Expression block format
 

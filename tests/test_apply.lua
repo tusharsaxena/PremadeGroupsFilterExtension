@@ -33,7 +33,7 @@ test("apply: N=14 ticks AOF/RLP/BV/KR, writes block, triggers, searches", functi
     local s = m.pgf.panel.state
     assertTrue(s.dungeon5 and s.dungeon6 and s.dungeon7 and s.dungeon8)
     assertFalse(s.dungeon1 or s.dungeon2 or s.dungeon3 or s.dungeon4)
-    assertEqual(NS.Expression.Normalize(s.expression), "( not pgfe_on or ( age <= 15 ) )")
+    assertEqual(NS.Expression.Normalize(s.expression), "( not pgfe_on or ( age <= 15 and not pgfe_blocked ) )")
     assertEqual(m.pgf.calls.trigger, 1); assertEqual(m.pgf.calls.refresh, 1)
     assertEqual(NS.Apply.LastRange, "14-14")
 end)
@@ -93,7 +93,7 @@ test("apply: keeps user text; clear restores it", function()
     local f = NS.Filters.Get(); f.keyLevel = 14; f.compositionEnabled = true; f.noSameSpec = true
     NS.Apply.Run{}
     assertEqual(NS.Expression.Normalize(m.pgf.panel.state.expression),
-        "( not pgfe_on or ( pgfe_samespec == 0 ) ) and ( voice or myrealm )")
+        "( not pgfe_on or ( pgfe_samespec == 0 and not pgfe_blocked ) ) and ( voice or myrealm )")
     NS.Apply.Clear()
     assertEqual(m.pgf.panel.state.expression, "voice or myrealm")
 end)

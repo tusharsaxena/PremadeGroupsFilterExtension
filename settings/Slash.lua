@@ -41,6 +41,7 @@ local ENABLED_PATH = "enabled"
 local TEST_PATH    = "state.testMode"
 
 local runConfig, runDebug, runReset, runResetAll, runEnabled, runApply, runClear, runTest
+local runBlock, runUnblock, runBlocklist
 
 local COMMANDS = {
     {"help",     L["List available commands"],
@@ -79,6 +80,13 @@ local COMMANDS = {
         feature(function() runApply() end)},
     {"clear",    L["Remove this addon's block from the Advanced Filter Expression"],
         feature(function() runClear() end)},
+    -- The leader blocklist (PGFE-3, modules/Blocklist.lua): feature verbs, refused while disabled.
+    {"block",    L["Block a group leader: their groups are hidden \226\128\148 `/pgfe block Name-Realm [note]`"],
+        feature(function(rest) runBlock(rest) end)},
+    {"unblock",  L["Take a leader off the blocklist \226\128\148 `/pgfe unblock Name-Realm`"],
+        feature(function(rest) runUnblock(rest) end)},
+    {"blocklist", L["Write the blocked leaders to the debug console"],
+        feature(function() runBlocklist() end)},
 }
 NS.COMMANDS = COMMANDS
 PGFE.COMMANDS = COMMANDS
@@ -246,6 +254,43 @@ function PGFE:ToggleTestMode() runTest("") end
 -- `apply` / `clear`: modules/Apply.lua decides; this only prints its message.
 function runApply() NS.Apply.Report(NS.Apply.Run{ search = true }) end
 function runClear() NS.Apply.Report(NS.Apply.Clear()) end
+
+-- `block` / `unblock`: the first word is the name (a character name has no space, and Group Finder
+-- writes the realm without one), the rest of the line is the note. modules/Blocklist.lua prints the
+-- outcome. An empty argument prints the usage line and writes nothing.
+local function blockUsage(verb, shape)
+    NS.Print(L["|cffFFFF00%s|r takes a character name: |cffFFFF00%s|r."]:format(verb, shape))
+end
+
+function runBlock(rest)
+    local name, note = trim(rest):match("^(%S+)%s*(.*)$")
+    if not name then return blockUsage("/pgfe block", "/pgfe block Name-Realm [note]") end
+    NS.Blocklist.Block(name, note)
+end
+
+function runUnblock(rest)
+    local name = trim(rest):match("^(%S+)")
+    if not name then return blockUsage("/pgfe unblock", "/pgfe unblock Name-Realm") end
+    NS.Blocklist.Unblock(name)
+end
+
+-- `blocklist`: a report (debug-logging-§15), so the list goes to the debug console with one chat
+-- pointer; an empty list is a one-line answer in chat and writes no report.
+function runBlocklist()
+    local B = NS.Blocklist
+    local entries = B.Entries()
+    if #entries == 0 then return NS.Print(L.MSG_BLOCKLIST_EMPTY) end
+    NS.DebugLog:Report("Blocklist", "blocklist", function(out)
+        out(L.BLOCKLIST_COUNT:format(#entries))
+        for _, e in ipairs(entries) do
+            if e.note ~= "" then
+                out(L.BLOCKLIST_LINE_NOTE:format(e.name, B.DateText(e.added), e.note))
+            else
+                out(L.BLOCKLIST_LINE:format(e.name, B.DateText(e.added)))
+            end
+        end
+    end)
+end
 
 function PGFE:SlashEnabled(on) runEnabled(on and true or false) end
 

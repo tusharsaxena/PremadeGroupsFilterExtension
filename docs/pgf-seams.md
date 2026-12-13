@@ -24,6 +24,7 @@ in order and names the first missing one; the panel and Apply then show "PGF ver
 | `panel:Init(state)` | `UI/DungeonPanel.lua:217-255` | Push written state into the live panel | no (called only when the dungeon panel is the active one) |
 | `panel.Advanced.Expression.EditBox` | `UI/Common.lua:144-156` (commit on `OnEditFocusLost`, `:153-156`) | Clear focus before reading, so typed text is committed | yes |
 | Dungeon panel filter rows `difficulty mprating members tanks heals dps` (tables) and `partyfit blfit needsbl notdeclined` (booleans) in `activeState.dungeon` (`Bridge.GetDungeonFilters` / `SetDungeonFilters`, PGFE-27) | `UI/DungeonPanel.lua:220-225`, `:246-249` (read against **7.6.6**) | A preset's PGF part | no (a missing row reads as empty) |
+| `PGF.FilterSearchResults()` (`Bridge.Refilter`, PGFE-3) | `Main.lua:477-491` (read against **7.6.6**; returns early when filtering is off or the Group Finder is restricted) | Re-filter the shown results after a blocklist change, so a blocked leader's group leaves the list at once | no (skipped when absent, and in combat; the next search applies the change) |
 | `Dialog:SwitchToPanel` | `UI/Dialog.lua:116-128`, `:178-199` | Hooked: category switch, minimize, maximize | no (hook skipped if absent) |
 
 When the dialog is minimized the dungeon panel is not the active panel (`SwitchToPanel` makes
@@ -43,6 +44,7 @@ The env post-hook (`modules/EnvInject.lua`, installed at file load through
 | `pgfe_on` | `true` — the managed block's guard (`not pgfe_on or ( … )`); `false` while *Use the extension's filters* (`filtersActive`) is off | Always (while not stood down) |
 | `pgfe_samespec` | `env[<player spec keyword>]` or 0 — members with the player's spec | Always (while not stood down) |
 | `pgfe_sameclassrole` | `env[<role prefix>_<class>s]` or 0 — members of the player's class in the player's role | Always (while not stood down) |
+| `pgfe_blocked` | `true` when the leader (`Name-Realm`, normalized) is on the account's blocklist and *Hide blocked leaders* (`hideBlockedLeaders`) is on; `false` otherwise, and for a nil or protected leader name (PGFE-3, `modules/Blocklist.lua`) | Always (while not stood down) |
 | `region` | The leader's region key, or nil | Only when `PremadeRegions` is not loaded |
 | `oce la chi mex bzl eng ger fra ita spa por rus` | `false`, then `true` for the leader's region | Only when `PremadeRegions` is not loaded |
 

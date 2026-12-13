@@ -20,12 +20,15 @@ positional triples `{name, desc, fn}`, passed in.
 | `diagnostics` | Writes the diagnostics report to the console | yes |
 | `apply` | `NS.Apply.Run{ search = true }`, then prints its message (a typed command is a hardware event, so it may search) | no |
 | `clear` | `NS.Apply.Clear()`, then prints its message | no |
+| `block` | `block Name-Realm [note]`: adds the leader to the account's blocklist (`NS.Blocklist.Block`, PGFE-3); the first word is the name, the rest of the line the note. Prints `MSG_BLOCKED`, `MSG_BLOCK_ALREADY` or `MSG_BLOCK_BAD_NAME`; with no name, one usage line | no |
+| `unblock` | `unblock Name-Realm`: takes the leader off (`NS.Blocklist.Unblock`). Prints `MSG_UNBLOCKED`, `MSG_BLOCK_NOT_LISTED` or `MSG_BLOCK_BAD_NAME` | no |
+| `blocklist` | A report (debug-logging-§15): every blocked leader with the date added and the note, through `NS.DebugLog:Report`, with one chat pointer line. An empty list is one chat line, `MSG_BLOCKLIST_EMPTY`, and writes no report | no |
 
 `perf` is a reserved verb (slash-commands-§2) that this addon does not register: it holds the
 performance-§12 no-combat-path exemption, so no perf harness is wired. `/pgfe perf` answers with the
 library's unknown-command line and the index, the same enabled and disabled.
 
-`skin`, `test`, `apply` and `clear` are feature verbs, refused with the library's disabled line while the
+`skin`, `test`, `apply`, `clear`, `block`, `unblock` and `blocklist` are feature verbs, refused with the library's disabled line while the
 addon is off. The line is chosen by the `disabled` hold (the descriptor's `isEnabled` reads
 `NS.Lifecycle:IsHeld(NS.HOLD_DISABLED)`), never by the bare stood-down latch (slash-commands-§7, *Which
 refusal, by hold*; PGE-12): under a `perf` hold alone each prints the collection's one line, `Not

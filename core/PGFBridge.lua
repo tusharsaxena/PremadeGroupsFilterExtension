@@ -233,6 +233,18 @@ function Bridge.Search()
     if d and d.RefreshButton then d.RefreshButton:Click() end
 end
 
+--- Ask PGF to filter the shown search results again (PGF.FilterSearchResults, Main.lua:477-491), so a
+--- change the env hook reads (the leader blocklist, PGFE-3) shows without a new search. PGF's own
+--- function returns early when filtering is off or the Group Finder is restricted. Skipped in combat
+--- and when the seam is missing: the next search applies the change anyway.
+--- @return boolean called
+function Bridge.Refilter()
+    local ns = pgf()
+    if not (ns and type(ns.FilterSearchResults) == "function") or InCombatLockdown() then return false end
+    ns.FilterSearchResults()
+    return true
+end
+
 local envHooked = false
 
 --- Post-hook PGF's per-result PutPremadeRegionInfo(env, leaderName). PGF looks it up through its

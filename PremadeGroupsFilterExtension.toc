@@ -96,6 +96,9 @@ modules\Expression.lua
 modules\Filters.lua
 # Conventional: publishes NS.Presets; reads NS.addon.db, NS.C and NS.Filters at call time.
 modules\Presets.lua
+# Conventional (vs. addon files): hooks Blizzard's search-entry menu (Menu.ModifyMenu) and tooltip at
+# load; publishes NS.Blocklist, which modules\EnvInject.lua reads at call time (PGFE-3).
+modules\Blocklist.lua
 # LOAD-BEARING: reads NS.addon, appends NS.FEATURE_EVENTS/NS.STAND_UP (core\PGFE.lua), calls
 # NS.Bridge.InstallEnvHook (core\PGFBridge.lua) at load.
 modules\EnvInject.lua
@@ -131,5 +134,8 @@ settings\Panel.lua
 # LOAD-BEARING: captures NS.SchemaRuntime.Get/Set/FindRow/ApplyDefault (settings\Schema.lua) and
 # NS.Version (core\EnvSetup.lua) at load.
 settings\Slash.lua
+# Conventional: the Blocked Leaders page (PGFE-3); registers after General's and before Profiles',
+# reading NS.Blocklist (modules\Blocklist.lua) at render time.
+settings\Blocklist.lua
 # LAST, so its RegisterOptionsPage call queues behind General's (options-ui-§3).
 settings\Profiles.lua

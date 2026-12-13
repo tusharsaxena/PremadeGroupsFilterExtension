@@ -24,6 +24,9 @@ read_globals = {
   "CreateFrame", "UIParent", "GameTooltip", "NineSliceUtil",
   "InCombatLockdown", "GetCurrentRegion", "GetRealmName", "UnitClass", "UnitName",
   "Settings", "PlaySound", "SOUNDKIT", "LFGListFrame", "MenuResponse", "C_LFGList", "C_Timer", "StaticPopup_Show", "StaticPopup_Hide", "YES", "NO",
+  -- The leader blocklist (modules/Blocklist.lua, PGFE-3): the entry date, Blizzard_Menu's ModifyMenu on
+  -- the search entry menu, and the search entry tooltip filler it post-hooks.
+  "time", "date", "Menu", "LFGListUtil_SetSearchEntryTooltip",
   -- Premade Groups Filter (## Dependencies): read by core/PGFBridge.lua and modules/Diagnostics.lua
   -- (presence only).
   -- PremadeRegions (## OptionalDeps): read by modules/EnvInject.lua, modules/RegionTags.lua and

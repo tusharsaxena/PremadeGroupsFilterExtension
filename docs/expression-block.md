@@ -6,7 +6,11 @@ registered there in `## Documentation map` -> `### Addon-specific`.
 `modules/Expression.lua` owns one marked block in the dungeon state's `expression`. Clauses, each
 only when its option is on, in this order: regions `( oce or chi )`, playstyles
 `( relaxed or carry )`, `pgfe_samespec == 0`, `pgfe_sameclassrole == 0`,
-`( mpmapintime and mpmapmaxkey >= N )`, `age <= M`.
+`( mpmapintime and mpmapmaxkey >= N )`, `age <= M`, and last `not pgfe_blocked`, which is in every
+block Apply writes (PGFE-3): the env hook answers it per result from the leader blocklist
+(`modules/Blocklist.lua`), `false` for everyone while *Hide blocked leaders* is off, so a block, an
+unblock or that switch never needs a re-apply. With no other option on, the block is
+`( not pgfe_on or ( not pgfe_blocked ) )`.
 
 With user text `U` that has real (non-comment) content:
 

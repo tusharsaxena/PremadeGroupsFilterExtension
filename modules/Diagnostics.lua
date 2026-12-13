@@ -70,6 +70,10 @@ local function hooks(out)
     out:add(TAG, "hooks: env=%s dialog=%s searchRow=%s applicantRow=%s",
         E and E.hooked == true or false, P and P.dialogHooked == true or false,
         rows.LFGListSearchEntry_Update == true, rows.LFGListApplicationViewer_UpdateApplicantMember == true)
+    local B = NS.Blocklist
+    local bh = B and B.hooked or {}
+    out:add(TAG, "blocklist: entries=%s hide=%s menu=%s tooltip=%s", B and read(B.Count) or "unavailable",
+        B and read(B.HidesBlocked), bh.menu == true, bh.tooltip == true)
 end
 
 -- The two addons this one reads: PGF is a hard dependency, PremadeRegions optional.

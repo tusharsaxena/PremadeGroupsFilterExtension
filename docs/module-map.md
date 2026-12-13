@@ -67,6 +67,7 @@ Profiles page. The constraints that fix the order:
 | `modules/Expression.lua` | Pure: options → PGF expression block, merge and strip |
 | `modules/Filters.lua` | The per-character filter options: get/set, region, playstyle and composition toggles (all ticked = Any), validation, clause options, the Smart level write |
 | `modules/Presets.lua` | Named presets, account-wide: list, save, load in place, delete |
+| `modules/Blocklist.lua` | The leader blocklist (PGFE-3): `global.blocklist`, name normalization, add/remove/note, `pgfe_blocked`'s value, the search entry menu entry (`Menu.ModifyMenu`) and tooltip line, both installed at load |
 | `modules/EnvInject.lua` | The PGF env post-hook body and the player's cached spec keywords; installs the hook at load |
 | `modules/RegionTags.lua` | The region tag on Group Finder rows and applicants; installs its two Blizzard hooks at load |
 | `modules/Apply.lua` | Apply / Clear orchestration: prechecks, validation, targeting, expression merge, bridge writes, search |
@@ -78,6 +79,7 @@ Profiles page. The constraints that fix the order:
 | `settings/Schema.lua` | The write seam (`NS.SchemaRuntime`), the closure stamping for session and global rows (`Settings.StampClosureRows`), schema validation, defaults assembly and the reset. Declares no rows: `settings/Panel.lua` adds every row at load |
 | `settings/OptionsSetup.lua` | `LibKa0s-Options-1.0`: the settings panel descriptor, with the `getLSM` the Skin tab's pickers and the panel's font preload read |
 | `settings/Panel.lua` | Landing page body and the General page, in four tabs: Master controls, Filters (`filtersActive` and a line pointing at the attached panel), Region tags (`showRegionTags`, then `regionColors.<key>`, `REGION_ROWS`) and Skin (the library's tab over the `skin.*` rows, its entry copied with the render wrapped so that, while EllesmereUI is loaded, a pointer to Premade Groups Filter's own EllesmereUI skin follows the library's rows) |
+| `settings/Blocklist.lua` | The Blocked Leaders page (PGFE-3): the `hideBlockedLeaders` row on its General tab and the list editor tab |
 | `settings/Slash.lua` | `NS.COMMANDS` and `LibKa0s-Slash-1.0` |
 | `settings/Profiles.lua` | The Profiles page |
 | `tests/run.lua` | Suite list, factories, surface source, diagnostics facts |
