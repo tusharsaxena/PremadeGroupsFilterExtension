@@ -148,6 +148,40 @@ test("blocklist: no menu entry without a readable leader, or while stood down", 
     assertEqual(#m.openMenu(TAG, { resultID = 3 }).items, 0)
 end)
 
+-- TS-3 of docs/test-sim/2026-12-14/: the cases above feed a SECRET table, which only the type guard
+-- meets. A client secret string answers type() == "string", so NS.IsConcatSafe is what must stop it
+-- before :match, :lower or `..`; this is the faithful shape tests/test_regiontags.lua uses.
+test("blocklist: a protected leader string (concat-unsafe) is never matched, menued or tooltipped", function()
+    -- red under: a Blocklist.Key or leaderOf that drops the NS.IsConcatSafe check.
+    local NS, _, m = T.enableAddon{}
+    local B = NS.Blocklist
+    local P = "Mockveiled-Samplerealm"
+    assertTrue(B.Add(P), "the same name is on the list, so only the guard can refuse it")
+    local realSafe = NS.IsConcatSafe
+    NS.IsConcatSafe = function(v)
+        if v == P then return false end
+        return realSafe(v)
+    end
+    local ok, err = pcall(function()
+        assertNil(B.Key(P), "never keyed")
+        assertFalse(B.IsBlocked(P), "never matched")
+        assertFalse(runHook(m, P).pgfe_blocked, "the env hook answers false")
+        m.searchResults[9] = { leaderName = P }
+        assertEqual(#m.openMenu(TAG, { resultID = 9 }).items, 0, "no menu entry")
+        local tip = { lines = {} }
+        function tip:AddLine(text) self.lines[#self.lines + 1] = text end
+        function tip.Show() end
+        m.LFGListUtil_SetSearchEntryTooltip(tip, 9)
+        assertEqual(#tip.lines, 0, "no tooltip line")
+        m.prints = {}
+        NS.addon:OnSlashCommand("block " .. P)
+        assertTrue(printed(m, "Type a character name as Name or Name-Realm."), "/pgfe block refuses it")
+        assertEqual(B.Count(), 1, "nothing added")
+    end)
+    NS.IsConcatSafe = realSafe
+    if not ok then error(err, 0) end
+end)
+
 local function tooltip()
     local tip = { lines = {}, shown = 0 }
     function tip:AddLine(text) self.lines[#self.lines + 1] = text end

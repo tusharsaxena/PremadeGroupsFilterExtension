@@ -82,7 +82,7 @@ Files 01 to 03 are frozen from the approval below; only the ledger at the end of
 | TS-7 | Done (675 passed, 0 failed, 1 skipped; luacheck 0/0) | the `TS-7:` commit |
 | TS-1 | Done (676 passed, 0 failed, 1 skipped; luacheck 0/0; seen red first) | the `TS-1:` commit |
 | TS-2 | Done (677 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by a 20-entry cap) | the `TS-2:` commit |
-| TS-3 | Not started | |
+| TS-3 | Done (678 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by dropping either IsConcatSafe check) | the `TS-3:` commit |
 | TS-4 | Not started | |
 | TS-5 | Not started | |
 | TS-6 | Not started | |
