@@ -84,6 +84,6 @@ Files 01 to 03 are frozen from the approval below; only the ledger at the end of
 | TS-2 | Done (677 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by a 20-entry cap) | the `TS-2:` commit |
 | TS-3 | Done (678 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by dropping either IsConcatSafe check) | the `TS-3:` commit |
 | TS-4 | Done (679 passed, 0 failed, 1 skipped; luacheck 0/0; additive) | the `TS-4:` commit |
-| TS-5 | Not started | |
+| TS-5 | Done (680 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by an IsShown gate in IsDungeonCategory) | the `TS-5:` commit |
 | TS-6 | Not started | |
 | TS-8 | Not started | |
