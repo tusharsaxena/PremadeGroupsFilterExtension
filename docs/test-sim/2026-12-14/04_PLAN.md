@@ -79,11 +79,16 @@ Files 01 to 03 are frozen from the approval below; only the ledger at the end of
 
 | ID | Status | Commit |
 |---|---|---|
-| TS-7 | Done (675 passed, 0 failed, 1 skipped; luacheck 0/0) | the `TS-7:` commit |
-| TS-1 | Done (676 passed, 0 failed, 1 skipped; luacheck 0/0; seen red first) | the `TS-1:` commit |
-| TS-2 | Done (677 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by a 20-entry cap) | the `TS-2:` commit |
-| TS-3 | Done (678 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by dropping either IsConcatSafe check) | the `TS-3:` commit |
-| TS-4 | Done (679 passed, 0 failed, 1 skipped; luacheck 0/0; additive) | the `TS-4:` commit |
-| TS-5 | Done (680 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by an IsShown gate in IsDungeonCategory) | the `TS-5:` commit |
-| TS-6 | Done (681 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by a layout cached across a scale change) | the `TS-6:` commit |
-| TS-8 | Not started | |
+| TS-7 | Done (675 passed, 0 failed, 1 skipped; luacheck 0/0) | `ad372f7` |
+| TS-1 | Done (676 passed, 0 failed, 1 skipped; luacheck 0/0; seen red first) | `7ac931f` |
+| TS-2 | Done (677 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by a 20-entry cap) | `141dbc2` |
+| TS-3 | Done (678 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by dropping either IsConcatSafe check) | `af3e0c9` |
+| TS-4 | Done (679 passed, 0 failed, 1 skipped; luacheck 0/0; additive) | `0f6142a` |
+| TS-5 | Done (680 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by an IsShown gate in IsDungeonCategory) | `823813d` |
+| TS-6 | Done (681 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by a layout cached across a scale change) | `a7b7fe6` |
+| TS-8 | Done (681 passed, 0 failed, 1 skipped; luacheck 0/0; doc only) | the `TS-8:` commit (this one) |
+
+Gate at the end of the run, Retail (the only client): `lua tests/run.lua` 681 passed, 0 failed, 1
+skipped (676 cases before TS-1 landed: 675 passed, 1 skipped; six cases added); `luacheck .` 0
+warnings / 0 errors in 82 files. Smoke owed, every Result blank: BLOCK-8, BLOCK-9 and TEST-9 (new);
+BLOCK-4 (amended for the preview), BLOCK-5 (an accented-name step) and SKIN-61 (a panel-alone step).
