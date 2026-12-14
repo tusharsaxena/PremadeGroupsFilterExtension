@@ -1,0 +1,6 @@
+M6 independent review (RV133-PGFE 99e1f84, MIN-PGFE e271c12): PASS, no defects, no fix commits.
+- Payload: tests/_kit equals LibKa0s v1.133.0 (07813e50) testkit both ways; libs/LibKa0s equals the tag's LibKa0s except the declared prune (undeclared media/icons, media/sounds/callout under sounds-none); the 16 shipped icon files are byte-identical to the tag. expand + minimise declared because DebugLogWindow minor 6 builds a Fold and the stock mark unconditionally (newFold, line 651); CLAUDE.md-only prose waiver for the catalog spelling.
+- Rulings: D1 B met exactly (standard v2.132.0 standalone-windows names this panel as keeping its chevron); D9 console mark arrives via the library (smoke DIAG-5, Result empty); no other titled PGFE window, popups are StaticPopups (D7); D2-D8 not applicable. Deviation row in ARCHITECTURE.md with ruling, date and re-check trigger.
+- New guard fails without the change: a scratch-copy mutation giving the panel's HeaderButtons a minimize spec reds 'the panel keeps its chevron and carries no stock minimize mark'.
+- Nit only: no smoke row for MIN-PGFE (no behavior changed, so none owed).
+- Gate re-run at e271c12 (Retail only, per the roster): 675 passed, 0 failed, 1 skipped (676); luacheck 0/0 in 82 files; eol test passes; no file over 1500 lines.
