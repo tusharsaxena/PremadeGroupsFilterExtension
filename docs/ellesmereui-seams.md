@@ -53,6 +53,9 @@ gone: under `eui` the controls are EllesmereUI's own (DECISIONS D4). One came ba
   live EllesmereUI accent change recolors both, with no hook on the buttons. The accent is the
   facade's `S.GetAccentColor()` (`text.accent`, derived from EllesmereUI's accent under `eui`); the
   square is snapped to whole physical pixels with the box's parity (`NS.PixelSize`), re-laid when
-  the pixel size moved at the next Refresh. Whether that addon's own entry is on in EllesmereUI's
+  the pixel size moved at the next Refresh. The panel alone in test mode (`/pgfe test`, the dialog
+  closed) runs the same Refresh, so it shows the ring and square too, snapped at the dialog's
+  effective scale it takes there, and docking again re-lays them at the docked size (TS-6 of
+  `docs/test-sim/2026-12-14/`). Whether that addon's own entry is on in EllesmereUI's
   Third-Party Addons list is not asked: that is a read of EllesmereUI's saved variables, which only
   the library's provider may make (library-stack-§6).

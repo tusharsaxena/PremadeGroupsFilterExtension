@@ -333,6 +333,48 @@ test("eui accent: the square snaps to whole pixels with the box's parity", funct
     assertEqual(size(nil, 16, 10), 10, "no pixel size: the design size")
 end)
 
+-- TS-6 of docs/test-sim/2026-12-14/: the panel alone (`/pgfe test`, PGF's dialog closed) runs
+-- Panel.Refresh too, so it wears the ring and square wherever the gate holds, and the skin picker's
+-- eye previews the panel with them. Alone it takes the dialog's effective scale, a pixel size no
+-- docked case uses. Additive: it pins what the live test mode already draws.
+test("eui accent: on the panel alone in test mode the ring and square show on checked boxes, snapped at the alone scale, and docking again keeps them", function()
+    -- red under: a Sync reached only from the docked path, or a layout cached across a scale change
+    -- (cb.accentPx never refreshed).
+    local NS, m = accented()
+    local f = NS.Panel.frame
+    -- One physical pixel in UI units, by the panel's state: alone at a scale the docked panel never
+    -- has (the dialog's effective scale), docked at 1.
+    local realPixel = NS.PixelSize
+    NS.PixelSize = function(_, n) return n * (f.alone and 0.7 or 1) end
+    local ok, err = pcall(function()
+        NS.Filters.SetActive(true)
+        m.pgf.dialog.shown = false
+        NS.Panel.UpdateVisibility()
+        NS.addon:OnSlashCommand("test")
+        assertTrue(f:IsShown() and f.alone == true, "the panel shows alone")
+        local want = NS.PanelAccent.CenteredSize(0.7, 16, 10)
+        assertTrue(want ~= 10, "the alone size differs from the docked one, so the case can tell them apart")
+        local checked = 0
+        for _, cb in ipairs(allChecks(f)) do
+            local mark = cb:GetCheckedTexture()
+            assertTrue(cb.markRing ~= nil, "a ring on every box alone")
+            sameColor(mark.color, m.eui.accent, "the square is the accent alone")
+            assertEqual(mark.w, want, "snapped at the alone pixel size")
+            assertEqual(cb.markRing:IsShown(), cb:GetChecked(), "the ring shows only while checked")
+            if cb:GetChecked() then checked = checked + 1 end
+        end
+        assertTrue(checked > 0, "a checked box to read")
+        -- Docked again: the ring stays and the square snaps back to the docked size.
+        m.pgf.dialog.shown = true
+        NS.Panel.UpdateVisibility()
+        assertFalse(f.alone == true, "docked")
+        assertTrue(f.activeCheck.markRing:IsShown(), "the ring kept on re-dock")
+        assertEqual(f.activeCheck:GetCheckedTexture().w, 10, "re-laid at the docked pixel size")
+    end)
+    NS.PixelSize = realPixel
+    if not ok then error(err, 0) end
+end)
+
 -- ── diagnostics ──────────────────────────────────────────────────────────────────────────────────
 
 local function skinSection(NS)

@@ -33,7 +33,7 @@ takes the next free number in its theme and a retired number is never reused.
 | SKIN-56 | Skins | The LibKa0s v1.105.0 adoption run (Ka0sAddonsCommonTasks `docs/2026-11-17-LIBKA0S_V1_105_ADOPTION/`, AD-DS-PGFE): a new profile's skin is the library's per-client default |
 | SKIN-57 | Skins | The LibKa0s v1.105.0 adoption run, wave B (AD-86-PGFE, LibKa0s#86): the panel's title-bar marks on `W.HeaderButtons`' strip, the collapse toggle and the new settings mark |
 | SKIN-58 | Skins | Round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, FB2-PGFE-01, LibKa0s v1.113.0): a clean load, and a dropdown's selected entry stands apart from the other rows in Ka0s Default's gold under every skin (amended for the owner's ruling of 2026-11-24, FB2-PGFE-02) |
-| SKIN-59..61 | Skins | SKIN-60: EllesmereUI's inset checkbox border (LibKa0s v1.132.0). SKIN-61: the checkboxes' accent ring and square beside Premade Groups Filter's EllesmereUI skin (PGFE-28). The LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE): the collapse chevron swaps through the mark's own art (WidgetsHeader 3) and looks the same |
+| SKIN-59..61 | Skins | SKIN-60: EllesmereUI's inset checkbox border (LibKa0s v1.132.0). SKIN-61: the checkboxes' accent ring and square beside Premade Groups Filter's EllesmereUI skin (PGFE-28), docked and on the panel alone (TS-6 of the test-sim re-look, 2026-12-14). The LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE): the collapse chevron swaps through the mark's own art (WidgetsHeader 3) and looks the same |
 | SKIN-34..42 | Skins | The skin fonts and feedback run (2026-10-30, LibKa0s v1.82.0): the Font outline setting, the panel's text and the Font outline's default, the new faces, the attached panel's width parity across skins, the collapse button's chevron and place; the findings remediation's re-anchor check, the panel's flat dropdowns and the one media picker |
 
 ## Before you start
@@ -1050,7 +1050,9 @@ EllesmereUI read took a shorter path; nothing should look different.
   shows neither, only EllesmereUI's gray border. Tick and untick a few boxes → the ring and square come
   and go with the tick. In EllesmereUI's options change the accent color → the panel's rings and
   squares take the new color at once (or at the next open of the dialog), matching the dialog's. Take
-  a side-by-side screenshot for the issue. Then disable Premade Groups Filter - EllesmereUI Skin,
+  a side-by-side screenshot for the issue. Close the Group Finder, `/pgfe test` → the panel alone
+  shows the same rings and squares on its checked boxes, centered in each box, and none on an
+  unchecked one; `/pgfe test` again to end it (TS-6 of `docs/test-sim/2026-12-14/`). Then disable Premade Groups Filter - EllesmereUI Skin,
   `/reload` → the panel's boxes are EllesmereUI's own (tinted check glyph, no ring). Fail: a ring or
   square that differs from the dialog's in size, color or position, a ring shown on an unchecked box,
   the old check glyph still drawn on a checked box beside the skin, a ring with the skin disabled, or
@@ -1171,4 +1173,4 @@ Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISS
 
 Owed from the LibKa0s v1.133.0 re-vendor (`docs/revendor/2026-12-14-v1.133.0/`, RV133-PGFE of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, 2026-12-14): DIAG-5, new.
 
-Owed from the test and sim mode re-look of the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`, 2026-12-14): BLOCK-8 (TS-1) and BLOCK-9 (TS-2), new; BLOCK-4 re-checked as amended for the preview (TS-1); BLOCK-5 with its accented-name step (TS-4); TEST-9 (TS-5), new.
+Owed from the test and sim mode re-look of the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`, 2026-12-14): BLOCK-8 (TS-1) and BLOCK-9 (TS-2), new; BLOCK-4 re-checked as amended for the preview (TS-1); BLOCK-5 with its accented-name step (TS-4); TEST-9 (TS-5), new; SKIN-61 with its panel-alone step (TS-6).
