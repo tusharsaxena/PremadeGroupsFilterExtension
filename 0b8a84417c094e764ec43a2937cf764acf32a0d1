@@ -1,0 +1,10 @@
+TS-REV (independent review, feat/2026-12-14-test-sim, master..0b8a844): PASS
+- Gate re-run on Retail (the only roster client): lua tests/run.lua 681 passed, 0 failed, 1 skipped; ka0s-bounded luacheck . 0 warnings / 0 errors in 82 files.
+- TS-1 preview reaches the live render path: the General host tab draws Blocklist.TooltipLine(), the hook's own string, with a refresher (ctx.refreshers reset per render by the library); settings canvas, so no test strip owed.
+- Test-mode paths (TS-5 presets PGF part, TS-6 EUI accent) are pinned on the panel alone, the layout that carries the test strip.
+- Falsified in a scratch copy: an IsShown gate in Bridge.IsDungeonCategory turns the TS-5 case red; dropping the list tab's empty-state row turns the TS-2 case red.
+- Builders deterministic (fixed loop, no math.random); every person is a Sample*/Mock* convention name; no ids drawn; Retail-only addon, so no client gate is owed.
+- Smoke: BLOCK-8, BLOCK-9 and TEST-9 are new with blank Results; BLOCK-4, BLOCK-5 and SKIN-61 are amended and still blank.
+- Doc counts match the suite (blocklist 19, presets 23, skin_eui 24, total 681; README badge 681/681).
+- No edits under libs/ or tests/_kit/; index LF / worktree CRLF as declared; largest touched file is 1176 lines (under the 1500 cap).
+- No defects found; no TS-REV fix commit.
