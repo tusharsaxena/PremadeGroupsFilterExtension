@@ -16,7 +16,7 @@ takes the next free number in its theme and a retired number is never reused.
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
 | COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
-| DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
+| DIAG-1..5 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0) |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | TEST-1..8 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138) |
 | APPLY-1..33 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27) |
@@ -259,6 +259,17 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   with PGF → the attached panel still carries its collapse and settings marks (it is the addon's own
   window, not a companion), and its Apply, Clear, Save and Delete buttons look as before, disabled
   ones included. **Fail:** a Lua error, a gear on the copy window, or a mark missing on the panel.
+  Result:
+- **DIAG-5. The console folds to its title bar (LibKa0s v1.133.0, DebugLogWindow minor 6, LK-139).**
+  `/pgfe debug` → the console's title bar reads, right to left, close, settings gear, minimize, Clear,
+  Copy, and every mark draws its glyph (none a green square). Hover the minimize mark → the tip reads
+  *Minimize window*. Click it → the window shrinks to its title bar, the title bar stays where it was,
+  and the log, the scrollbar, the footer and the resize grip hide; the mark now shows the expand face
+  with the tip *Expand window*. Click it again → the log comes back at the height it had. Drag the
+  grip taller, fold and expand → the taller size comes back. Close and reopen the console while folded
+  → it is still folded; `/reload` → it opens expanded (the console's fold is the session's, never
+  saved). **Fail:** a blank or green mark, the title bar moving on a fold, a size lost on expand, or a
+  Lua error.
   Result:
 
 ## Degraded install
@@ -1126,3 +1137,5 @@ Owed from the LibKa0s v1.130.0 re-vendor (`docs/revendor/2026-12-09-v1.130.0/`, 
 Owed from the LibKa0s v1.132.0 re-vendor (`docs/revendor/2026-12-13-v1.132.0/`, RV-PGFE of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, 2026-12-13): TEST-8, APPLY-32 and SKIN-60, new.
 
 Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PGFE-28, GitHub #28): SKIN-61, new. From its PGFE-27 (GitHub #27): APPLY-33, new. From its PGFE-3 (GitHub #3): BLOCK-1 to BLOCK-7, new.
+
+Owed from the LibKa0s v1.133.0 re-vendor (`docs/revendor/2026-12-14-v1.133.0/`, RV133-PGFE of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, 2026-12-14): DIAG-5, new.

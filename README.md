@@ -171,6 +171,6 @@ The addon extends [Premade Groups Filter](https://www.curseforge.com/wow/addons/
 by Bernhard Saumweber. PremadeRegions was the reference for the realm-to-region list.
 
 The addon's icons come from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury (MIT):
-the debug console's clear, copy and close buttons, the skin picker's settings gear and preview eye,
-the panel's collapse and expand chevrons and its settings gear, and the small marks drawn beside
-skinned controls. Only the icons the addon draws are shipped, with their license text beside them.
+the debug console's clear, copy, minimize, expand and close buttons, the skin picker's settings gear
+and preview eye, the panel's collapse and expand chevrons and its settings gear, and the small marks
+drawn beside skinned controls. Only the icons the addon draws are shipped, with their license text beside them.
