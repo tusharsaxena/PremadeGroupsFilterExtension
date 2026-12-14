@@ -4,7 +4,11 @@ local _, NS = ...
 --
 -- Two tabs (options-ui-§13): `General`, the "Hide blocked leaders" switch (profile
 -- `hideBlockedLeaders`, a schema row, so `/pgfe get|set|reset hideBlockedLeaders` and the page's
--- Defaults reach it) and a note saying where the filter works; and `Blocked leaders`, a host tab (a
+-- Defaults reach it), a preview of the tooltip line a blocked leader's listing ends with
+-- (Blocklist.TooltipLine, the hook's own string, repainted on a skin switch; TS-1 of
+-- docs/test-sim/2026-12-14/) and a note saying where the filter works. General is a host tab keyed
+-- by its own group, so the preview sits between the two schema rows, which the flow engine still
+-- draws with their own gaps. `Blocked leaders` is a host tab (a
 -- list editor, U-06a): an add line (name, note, Block), then one line per blocked leader with the
 -- date it was added, its note in an edit box (kept on Enter) and Remove. The list is the account's
 -- `global.blocklist` (modules/Blocklist.lua), not a schema row: neither the page's Defaults nor
@@ -118,7 +122,31 @@ function Settings.RenderBlocklistTab(ctx)
     for _, e in ipairs(entries) do renderEntry(AceGUI, scroll, e) end
 end
 
+--- The preview row's text: the lead-in, then the tooltip line as the hook adds it.
+function Settings.BlockedTooltipPreviewText()
+    return L.BLOCKED_TOOLTIP_PREVIEW .. "\n" .. NS.Blocklist.TooltipLine()
+end
+
+--- The General tab's body: the switch, the tooltip line's preview, then the note. A row is drawn by
+--- the flow engine alone, so each keeps the gap a schema row takes.
+local function renderGeneralTab(ctx, rows)
+    local before, after, noteSeen = {}, {}, false
+    for _, row in ipairs(rows or {}) do
+        if row.type == "note" then noteSeen = true end
+        local into = noteSeen and after or before
+        into[#into + 1] = row
+    end
+    local flow = { noHeadings = true }
+    Helpers.RenderRows(ctx, before, nil, nil, flow)
+    local preview = Helpers.TextRow(ctx, Settings.BlockedTooltipPreviewText(), { gapBelow = true })
+    if preview then
+        ctx.refreshers[#ctx.refreshers + 1] = function() preview:SetText(Settings.BlockedTooltipPreviewText()) end
+    end
+    Helpers.RenderRows(ctx, after, nil, nil, flow)
+end
+
 local PAGE_OPTS = { tabs = {
+    { key = GENERAL_TAB, label = GENERAL_TAB, render = function(ctx, rows) renderGeneralTab(ctx, rows) end },
     { key = LIST_TAB, label = L["Blocked leaders"], render = function(ctx) Settings.RenderBlocklistTab(ctx) end },
 } }
 

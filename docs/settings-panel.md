@@ -107,8 +107,11 @@ has no key bindings, so no tail.
 
 `settings/Blocklist.lua` (PGFE-3), registered after General and before Profiles. Two tabs:
 
-- **General**: *Hide blocked leaders* (`hideBlockedLeaders`, profile, default on), then a note row:
-  the list is account-wide, how to add a leader, and that on a category other than Dungeons the player
+- **General** (a host tab keyed by its own group, so the flow engine still draws both rows):
+  *Hide blocked leaders* (`hideBlockedLeaders`, profile, default on), then a preview of the tooltip
+  line, a lead-in (`L.BLOCKED_TOOLTIP_PREVIEW`) over *Blocked by PGFE* exactly as the hook adds it
+  (`Blocklist.TooltipLine`, in the skin's `sem.bad`, re-read by a refresher; TS-1 of
+  `docs/test-sim/2026-12-14/`), then a note row: the list is account-wide, how to add a leader, and that on a category other than Dungeons the player
   types `not pgfe_blocked` into PGF's Advanced filter. The switch's onChange asks PGF to filter the
   shown results again (`Bridge.Refilter`); no re-apply.
 - **Blocked leaders** (host tab, key `list`; a list editor, U-06a): a *Block a leader* heading over one

@@ -20,7 +20,7 @@ takes the next free number in its theme and a retired number is never reused.
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | TEST-1..8 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138) |
 | APPLY-1..33 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27) |
-| BLOCK-1..7 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3) |
+| BLOCK-1..8 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -525,7 +525,7 @@ note their `Name-Realm`.
   Fail: a list printed into chat, a wrong count, or a Lua error. Result:
 - **BLOCK-4. The Blocked Leaders page (PGFE-3).** Settings → AddOns → this addon → *Blocked Leaders*
   sits between General and Profiles. Its strip reads *General | Blocked leaders*. General: the *Hide
-  blocked leaders* box and a note on how the list works. Blocked leaders: a *Block a leader* heading
+  blocked leaders* box, the tooltip line's preview (BLOCK-8) and a note on how the list works. Blocked leaders: a *Block a leader* heading
   over a *Name-Realm* box, a *Note* box and *Block*, then a heading with the count and one line per
   leader, sorted by name: the name over the date it was added (gray), its note in a box, *Remove*.
   Type a name and press Enter → it joins the list; type a note on an entry and press Enter, close and
@@ -554,6 +554,14 @@ note their `Name-Realm`.
   `blocklist: entries=N hide=true menu=true tooltip=true` with N your list's size. Untick *Hide
   blocked leaders* → `hide=false`. Fail: `menu=false` or `tooltip=false` on Retail, or a wrong
   count. Result:
+- **BLOCK-8. The General tab previews the tooltip line (TS-1 of `docs/test-sim/2026-12-14/`,
+  Retail).** Settings → AddOns → this addon → *Blocked Leaders* → General → under the *Hide blocked
+  leaders* box and above the note, a line *A blocked leader's listing ends its tooltip with:* over
+  *Blocked by PGFE* in the skin's red (Ka0s Default). With *Ignore settings panel* off, switch skins
+  on the Skin tab and come back → the line is still there, in that skin's red. Block a leader and
+  hover their listing (BLOCK-2) → the tooltip's last line looks the same as the preview. Fail: no
+  preview, a preview in another color or wording than the live line, the preview below the note, or
+  a Lua error. Result:
 
 ## EllesmereUI skin
 
@@ -1139,3 +1147,5 @@ Owed from the LibKa0s v1.132.0 re-vendor (`docs/revendor/2026-12-13-v1.132.0/`, 
 Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PGFE-28, GitHub #28): SKIN-61, new. From its PGFE-27 (GitHub #27): APPLY-33, new. From its PGFE-3 (GitHub #3): BLOCK-1 to BLOCK-7, new.
 
 Owed from the LibKa0s v1.133.0 re-vendor (`docs/revendor/2026-12-14-v1.133.0/`, RV133-PGFE of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, 2026-12-14): DIAG-5, new.
+
+Owed from the test and sim mode re-look of the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`, 2026-12-14): BLOCK-8 (TS-1), new; BLOCK-4 re-checked as amended for the preview (TS-1).

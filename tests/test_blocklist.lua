@@ -240,6 +240,61 @@ test("blocklist page: a General tab with the switch, then the Blocked leaders li
     assertEqual(row.page, "blocklist")
 end)
 
+-- TS-1 of docs/test-sim/2026-12-14/: the player first met the "Blocked by PGFE" line live, on a
+-- blocked leader's listing. The General tab now previews it, through the hook's own string.
+test("blocklist page: the General tab previews the tooltip line in the skin's bad color, the hook's own string", function()
+    -- red under: no preview row on the General tab, or a preview built from its own string rather
+    -- than Blocklist.TooltipLine(), which the tooltip hook adds and which could then drift from it.
+    local NS, _, m = T.enableAddon{}
+    local B, H = NS.Blocklist, NS.addon.Settings.Helpers
+    assertTrue(type(B.TooltipLine) == "function", "the hook's line is published")
+    local line = B.TooltipLine()
+    assertEqual(line, NS.SkinEscape("sem.bad") .. "Blocked by PGFE|r", "Ka0s Default's bad color")
+    local ctx = openPage(NS, m)
+    local function find()
+        local boxAt, previewAt, noteAt, preview
+        for i, w in ipairs(flatten(ctx)) do
+            if w.type == "CheckBox" and w.labelText == "Hide blocked leaders" then boxAt = i end
+            if w.type == "Label" and type(w.text) == "string" then
+                if w.text:find(NS.L.BLOCKED_TOOLTIP_PREVIEW, 1, true) then previewAt, preview = i, w end
+                if w.text:find("The blocklist is shared", 1, true) then noteAt = i end
+            end
+        end
+        assertTrue(preview ~= nil, "the General tab draws the preview row")
+        assertTrue(boxAt and noteAt and boxAt < previewAt and previewAt < noteAt, "under the switch, before the note")
+        return preview
+    end
+    assertEqual(find().text, NS.L.BLOCKED_TOOLTIP_PREVIEW .. "\n" .. line, "the lead-in, then the line")
+    -- The hook adds exactly the previewed string.
+    m.searchResults[4] = { leaderName = "Samplebob-Samplerealm" }
+    B.Add("Samplebob-Samplerealm")
+    local tip = tooltip()
+    m.LFGListUtil_SetSearchEntryTooltip(tip, 4)
+    assertEqual(tip.lines[1], line, "the hook's line is TooltipLine()")
+    -- A skin pick (a schema write) redraws the page in the new skin's color. Every Ka0s skin keeps
+    -- Ka0s Default's sem.bad, so the new skin's escape is stubbed to one the case can tell apart.
+    local realEscape = NS.SkinEscape
+    NS.SkinEscape = function(name)
+        if name == "sem.bad" then return "|cff123456" end
+        return realEscape(name)
+    end
+    H.Set("skin.skin", "obsidian")
+    local after = B.TooltipLine()
+    assertEqual(after, "|cff123456Blocked by PGFE|r")
+    assertEqual(find().text, NS.L.BLOCKED_TOOLTIP_PREVIEW .. "\n" .. after, "drawn again after the switch")
+    -- An in-place refresh (the refresher) re-reads it too; a skin that leaves the token alone draws
+    -- the line plain, in the preview as on the tooltip.
+    NS.SkinEscape = function(name)
+        if name == "sem.bad" then return nil end
+        return realEscape(name)
+    end
+    local row = find()
+    H.RefreshScalars()
+    assertEqual(B.TooltipLine(), "Blocked by PGFE")
+    assertEqual(row.text, NS.L.BLOCKED_TOOLTIP_PREVIEW .. "\nBlocked by PGFE", "the refresher re-read it")
+    NS.SkinEscape = realEscape
+end)
+
 test("blocklist page: the list tab adds, lists and removes leaders", function()
     local NS, _, m = T.enableAddon{}
     NS.Blocklist.Add("Samplebob-Samplerealm", "toxic")

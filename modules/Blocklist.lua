@@ -14,7 +14,9 @@ local _, NS = ...
 --   * the search entry's right-click menu (Menu.ModifyMenu on Blizzard's "MENU_LFG_FRAME_SEARCH_ENTRY"
 --     tag) offers Block leader (PGFE) or Unblock leader (PGFE).
 --   * the search entry's tooltip (a post-hook on LFGListUtil_SetSearchEntryTooltip) adds "Blocked by
---     PGFE" for a blocked leader, whether or not the group is hidden.
+--     PGFE" for a blocked leader, whether or not the group is hidden. The line is
+--     Blocklist.TooltipLine(), which the Blocked Leaders page's General tab also previews
+--     (settings/Blocklist.lua; TS-1 of docs/test-sim/2026-12-14/), so the two cannot drift.
 -- Every list change asks PGF to filter the shown results again (Bridge.Refilter), so a block from the
 -- menu takes the group off the list at once, and refreshes the settings page.
 
@@ -216,15 +218,20 @@ function Blocklist.OnSearchEntryMenu(owner, root)
     end)
 end
 
+--- The tooltip's "Blocked by PGFE" line as drawn: in the skin's "bad" color (a library token), or
+--- plain when the skin leaves it alone. The hook below adds it and the settings page previews it.
+function Blocklist.TooltipLine()
+    local esc = NS.SkinEscape("sem.bad")
+    return esc and (esc .. NS.L.TOOLTIP_BLOCKED .. "|r") or NS.L.TOOLTIP_BLOCKED
+end
+
 --- LFGListUtil_SetSearchEntryTooltip(tooltip, resultID, ...) post-hook: "Blocked by PGFE" for a
 --- blocked leader. PGF's own hook (Modules/GroupTooltip.lua:149) runs first and Shows the tooltip;
 --- this one adds its line and Shows it again so the tooltip resizes.
 function Blocklist.OnSearchEntryTooltip(tooltip, resultID)
     if NS.IsStoodDown() or type(tooltip) ~= "table" then return end
     if not Blocklist.IsBlocked(leaderOf(resultID)) then return end
-    -- The skin's "bad" color (a library token); a skin that leaves it alone draws the line plain.
-    local esc = NS.SkinEscape("sem.bad")
-    tooltip:AddLine(esc and (esc .. NS.L.TOOLTIP_BLOCKED .. "|r") or NS.L.TOOLTIP_BLOCKED)
+    tooltip:AddLine(Blocklist.TooltipLine())
     if tooltip.Show then tooltip:Show() end
 end
 
