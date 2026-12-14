@@ -318,6 +318,44 @@ test("blocklist page: the list tab adds, lists and removes leaders", function()
     assertFalse(NS.Blocklist.IsBlocked("Samplebob-Samplerealm"))
 end)
 
+-- TS-2 of docs/test-sim/2026-12-14/: the list tab's empty state and a list long enough to scroll,
+-- neither drawn by any case before (B10, B12). Additive: it pins what the tab already draws.
+test("blocklist page: the list tab says when it is empty, and lists a long list sorted under its count", function()
+    -- red under: the empty branch drawing no line, or an entry cap on a long list.
+    local NS, _, m = T.enableAddon{}
+    local function texts(ctx)
+        local out = {}
+        for _, w in ipairs(flatten(ctx)) do
+            local t = w.text or w.labelText
+            if type(t) == "string" then out[#out + 1] = { w = w, text = t } end
+        end
+        return out
+    end
+    local function has(list, prefix)
+        for _, e in ipairs(list) do if e.text:sub(1, #prefix) == prefix then return true end end
+        return false
+    end
+    local empty = texts(openPage(NS, m, "list"))
+    assertTrue(has(empty, "0 blocked leader(s):"), "the count heading reads 0")
+    assertTrue(has(empty, "No leaders are blocked yet."), "the empty-state line")
+    -- 25 leaders, added in reverse name order from a fixed loop (no math.random).
+    for i = 25, 1, -1 do NS.Blocklist.Add("Samplelead" .. string.char(96 + i) .. "-Samplerealm") end
+    local ctx = openPage(NS, m, "list")
+    local full, names, removes = texts(ctx), {}, 0
+    for _, e in ipairs(full) do
+        local name = e.text:match("^(Samplelead%a%-Samplerealm)\n")
+        if name and e.w.type == "Label" then names[#names + 1] = name end
+        if e.w.type == "Button" and e.text == "Remove" then removes = removes + 1 end
+    end
+    assertTrue(has(full, "25 blocked leader(s):"), "the count heading reads 25")
+    assertTrue(not has(full, "No leaders are blocked yet."), "no empty line over a list")
+    assertEqual(removes, 25, "one Remove per leader")
+    assertEqual(#names, 25)
+    for i = 1, 25 do
+        assertEqual(names[i], "Samplelead" .. string.char(96 + i) .. "-Samplerealm", "sorted at " .. i)
+    end
+end)
+
 test("blocklist page: Defaults restores the switch and keeps the list", function()
     local NS, _, m = T.enableAddon{}
     local H = NS.addon.Settings.Helpers

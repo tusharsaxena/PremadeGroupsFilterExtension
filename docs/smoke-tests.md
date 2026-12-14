@@ -20,7 +20,7 @@ takes the next free number in its theme and a retired number is never reused.
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | TEST-1..8 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138) |
 | APPLY-1..33 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27) |
-| BLOCK-1..8 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14) |
+| BLOCK-1..9 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -562,6 +562,17 @@ note their `Name-Realm`.
   hover their listing (BLOCK-2) → the tooltip's last line looks the same as the preview. Fail: no
   preview, a preview in another color or wording than the live line, the preview below the note, or
   a Lua error. Result:
+- **BLOCK-9. The Blocked leaders tab, empty and long (TS-2 of `docs/test-sim/2026-12-14/`, Retail).**
+  With your list empty (remove every entry, or `/pgfe blocklist` says *No leaders are blocked.*),
+  Settings → *Blocked Leaders* → *Blocked leaders* → under the add line, a heading *0 blocked
+  leader(s):* and a line starting *No leaders are blocked yet.* Then block 25 obviously made-up names
+  a letter apart on a realm that does not exist (`Zzfakea-Nowhererealm` to `Zzfakey-Nowhererealm`,
+  typed in the add line or as a macro of `/pgfe block` lines) → the heading reads *25 blocked
+  leader(s):*, the names are listed in alphabetical order whatever order you typed them, each with
+  its date, note box and *Remove*, and the tab scrolls to the last one at the default panel size.
+  Remove them all → the empty line is back. Made-up names hide no real player's group. Fail: no empty
+  line, a wrong count, an unsorted or cut-short list, a tab that does not scroll, or a Lua error.
+  Result:
 
 ## EllesmereUI skin
 
@@ -1148,4 +1159,4 @@ Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISS
 
 Owed from the LibKa0s v1.133.0 re-vendor (`docs/revendor/2026-12-14-v1.133.0/`, RV133-PGFE of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, 2026-12-14): DIAG-5, new.
 
-Owed from the test and sim mode re-look of the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`, 2026-12-14): BLOCK-8 (TS-1), new; BLOCK-4 re-checked as amended for the preview (TS-1).
+Owed from the test and sim mode re-look of the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`, 2026-12-14): BLOCK-8 (TS-1) and BLOCK-9 (TS-2), new; BLOCK-4 re-checked as amended for the preview (TS-1).
