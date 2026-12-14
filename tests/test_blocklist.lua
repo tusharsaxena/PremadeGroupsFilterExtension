@@ -205,6 +205,38 @@ test("blocklist: a blocked leader's tooltip says Blocked by PGFE, whether hiding
     assertEqual(tip.shown, 1, "re-shown so it resizes")
 end)
 
+-- TS-4 of docs/test-sim/2026-12-14/: a listing's leaderName arrives exactly as the client spells it,
+-- accents included, and Blocklist.Key lowercases byte-wise, so a block from the menu and the later
+-- match agree on the same bytes. The long name is the client's 12-letter maximum.
+test("blocklist: a non-ASCII leader blocked from the menu is matched on every listing they lead and listed under their own spelling", function()
+    -- red under: a Key that strips or folds non-ASCII bytes, or a display name rebuilt from the key.
+    local NS, _, m = T.enableAddon{}
+    local B = NS.Blocklist
+    local leaders = {
+        "\195\137samplelead-Samplerealm",     -- an accented capital first (U+00C9)
+        "\195\137samplewarde-Samplerealm",    -- 12 letters, the accented one included
+    }
+    for i, leader in ipairs(leaders) do
+        local id = 20 + i
+        m.searchResults[id] = { leaderName = leader }
+        local root = m.openMenu(TAG, { resultID = id })
+        assertEqual(root.items[2].text, "Block leader (PGFE)", leader)
+        root.items[2].fn()
+        assertTrue(B.IsBlocked(leader), "matched on the exact leaderName: " .. leader)
+        assertTrue(runHook(m, leader).pgfe_blocked, "the env hook hides it: " .. leader)
+        local tip = { lines = {} }
+        function tip:AddLine(text) self.lines[#self.lines + 1] = text end
+        function tip.Show() end
+        m.LFGListUtil_SetSearchEntryTooltip(tip, id)
+        assertEqual(tip.lines[1], B.TooltipLine(), "the tooltip line shows: " .. leader)
+        assertEqual(m.openMenu(TAG, { resultID = id }).items[2].text, "Unblock leader (PGFE)")
+    end
+    local names = {}
+    for i, e in ipairs(B.Entries()) do names[i] = e.name end
+    assertEqual(table.concat(names, ","), table.concat(leaders, ","), "listed under their own spelling")
+    assertFalse(B.IsBlocked("Samplelead-Samplerealm"), "the accent is part of the name")
+end)
+
 test("blocklist: /pgfe block takes a name and a note; /pgfe unblock takes it off", function()
     local NS, _, m = T.enableAddon{}
     m.prints = {}
