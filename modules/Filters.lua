@@ -119,7 +119,9 @@ local function playstyleClause(f)
 end
 
 -- The opts table Expression.BuildClauses takes. Regions per regionClause, playstyles per
--- playstyleClause; maxAge only when enabled; keyLevel always.
+-- playstyleClause; maxAge only when enabled; keyLevel always; blocked always (PGFE-3): the clause is
+-- in every block Apply writes, and the env hook decides per result (modules/Blocklist.lua), so a
+-- block, an unblock or the "Hide blocked leaders" switch takes effect with no re-apply.
 function Filters.ToClauseOpts(portal)
     local f = Filters.Get()
     return {
@@ -129,6 +131,7 @@ function Filters.ToClauseOpts(portal)
         noSameClassRole = f.compositionEnabled and f.noSameClassRole or nil,
         experiencedLeader = f.experiencedLeader, keyLevel = f.keyLevel,
         maxAge = f.maxAgeEnabled and f.maxAge or nil,
+        blocked = true,
     }
 end
 

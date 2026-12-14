@@ -76,6 +76,49 @@ L.MSG_APPLIED_NO_TARGETING = "Applied (dungeon checkboxes left as they were)."
 L.MSG_CLEARED      = "Removed this addon's block from the Advanced Filter Expression."
 L.MSG_INACTIVE     = "The extension's filters are off; tick Use the extension's filters first."
 
+-- The leader blocklist (modules/Blocklist.lua, settings/Blocklist.lua, settings/Slash.lua; PGFE-3)
+L.MENU_BLOCK_LEADER    = "Block leader (PGFE)"
+L.MENU_UNBLOCK_LEADER  = "Unblock leader (PGFE)"
+L.TOOLTIP_BLOCKED      = "Blocked by PGFE"
+L.MSG_BLOCKED          = "Blocked %s. Groups they lead are hidden while Hide blocked leaders is on."
+L.MSG_UNBLOCKED        = "Unblocked %s."
+L.MSG_BLOCK_ALREADY    = "%s is already blocked."
+L.MSG_BLOCK_NOT_LISTED = "%s is not on your blocklist."
+L.MSG_BLOCK_BAD_NAME   = "Type a character name as Name or Name-Realm."
+L.MSG_BLOCKLIST_EMPTY  = "No leaders are blocked."
+L.BLOCKLIST_LINE       = "%s  (added %s)"
+L.BLOCKLIST_LINE_NOTE  = "%s  (added %s): %s"
+L.BLOCKLIST_COUNT      = "%d blocked leader(s):"
+L.HIDE_BLOCKED         = "Hide blocked leaders"
+L.HIDE_BLOCKED_TOOLTIP = "Hide every group whose leader is on your blocklist. The filter is part of this addon's block in Premade Groups Filter's Dungeons filter, so Apply once on the Dungeons panel; after that, blocking or unblocking a leader takes effect at once. Off: blocked leaders' groups show again, still marked Blocked by PGFE in their tooltip. The list itself is kept."
+L["Blocked Leaders"]   = "Blocked Leaders"   -- the settings sub-page's name (Title Case, a sidebar page)
+L["Blocked leaders"]   = "Blocked leaders"   -- its list tab
+L["The blocklist is shared by every character on your account. Right-click a group in the Group Finder and choose Block leader (PGFE) to add its leader, or add one on the Blocked leaders tab. On a category other than Dungeons, add  not pgfe_blocked  to Premade Groups Filter's Advanced filter yourself to hide them there too."] =
+    "The blocklist is shared by every character on your account. Right-click a group in the Group Finder and choose Block leader (PGFE) to add its leader, or add one on the Blocked leaders tab. On a category other than Dungeons, add  not pgfe_blocked  to Premade Groups Filter's Advanced filter yourself to hide them there too."
+L["Block a leader"]    = "Block a leader"
+L["Name-Realm"]        = "Name-Realm"
+L["Note"]              = "Note"
+L["Block"]             = "Block"
+L["Remove"]            = "Remove"
+L["The leader's character name, as Name-Realm. A name with no realm is on your own realm."] =
+    "The leader's character name, as Name-Realm. A name with no realm is on your own realm."
+L["Why you blocked them, for your own reference. Optional."] =
+    "Why you blocked them, for your own reference. Optional."
+L["Add this leader to the blocklist."] = "Add this leader to the blocklist."
+L["Take this leader off the blocklist. Their groups show again."] =
+    "Take this leader off the blocklist. Their groups show again."
+L["Your note for this leader. Press Enter to keep it."] = "Your note for this leader. Press Enter to keep it."
+L["No leaders are blocked yet. Right-click a group in the Group Finder and choose Block leader (PGFE), or type a name above."] =
+    "No leaders are blocked yet. Right-click a group in the Group Finder and choose Block leader (PGFE), or type a name above."
+L["Restore Hide blocked leaders to its default (on). The blocklist itself is kept."] =
+    "Restore Hide blocked leaders to its default (on). The blocklist itself is kept."
+L["Block a group leader: their groups are hidden \226\128\148 `/pgfe block Name-Realm [note]`"] =
+    "Block a group leader: their groups are hidden \226\128\148 `/pgfe block Name-Realm [note]`"
+L["Take a leader off the blocklist \226\128\148 `/pgfe unblock Name-Realm`"] =
+    "Take a leader off the blocklist \226\128\148 `/pgfe unblock Name-Realm`"
+L["Write the blocked leaders to the debug console"] = "Write the blocked leaders to the debug console"
+L["|cffFFFF00%s|r takes a character name: |cffFFFF00%s|r."] = "|cffFFFF00%s|r takes a character name: |cffFFFF00%s|r."
+
 -- The attached panel (modules/Panel.lua; the key is a widget id, the value its text)
 L.PANEL_TITLE           = NS.BRAND
 L.PANEL_COLLAPSE_TIP    = "Collapse"
@@ -176,20 +219,20 @@ L.MAX_AGE_TOOLTIP       = "Hide listings older than this many minutes."
 L.AGE_BOX_TOOLTIP       = "Minutes, a whole number from 1 to 240, kept on Enter."
 L.MINUTES               = "min"
 L.PRESETS               = "Presets"
-L.PRESETS_TOOLTIP       = "Load a saved set of filter options. Presets are shared by all your characters; the options themselves are per character."
+L.PRESETS_TOOLTIP       = "Load a saved set of filter options, with Premade Groups Filter's own Dungeons settings when the preset holds them. Presets are shared by all your characters; the options themselves are per character."
 L.PRESET_NONE           = "Presets"
 L.PRESET_EMPTY          = "No presets saved"
 L.SAVE                  = "Save"
-L.SAVE_TOOLTIP          = "Overwrite the selected preset with the current filter options."
+L.SAVE_TOOLTIP          = "Overwrite the selected preset with the current filter options and Premade Groups Filter's own Dungeons settings."
 L.SAVE_AS               = "Save as"
-L.SAVE_AS_TOOLTIP       = "Save the current filter options as a preset under a new name (an existing name is overwritten)."
+L.SAVE_AS_TOOLTIP       = "Save the current filter options and Premade Groups Filter's own Dungeons settings as a preset under a new name (an existing name is overwritten)."
 L.DELETE                = "Delete"
 L.DELETE_TOOLTIP        = "Delete the selected preset, after confirming."
 L.CANCEL                = "Cancel"
 L.APPLY                 = "Apply"
 L.APPLY_TOOLTIP         = "Set these filters in Premade Groups Filter (its dungeon checkboxes and advanced filter), then search."
 L.CLEAR                 = "Clear"
-L.CLEAR_TOOLTIP         = "Remove this addon's block from Premade Groups Filter's advanced filter. Your own text and the dungeon checkboxes stay as they are."
+L.CLEAR_TOOLTIP         = "Remove this addon's block from Premade Groups Filter's advanced filter. It keeps your own text there and puts the dungeon checkboxes back the way they were before you pressed Apply."
 L.COPY_SEARCH           = "Copy into search box"
 L.COPY_SEARCH_TOOLTIP   = "The game blocks addons from typing into the Group Finder search box, and a listing's title is hidden from addons, so the key level can't be filtered any other way. Copy it yourself: click this box to select the text, press Ctrl+C, then Enter to jump to the search box, then Ctrl+V and Enter."
 L.PRESET_SAVE_AS_PROMPT = "Save the current filter options as a preset named:"
@@ -197,6 +240,12 @@ L.PRESET_DELETE_CONFIRM = "Delete the preset \"%s\"?"
 L.PRESET_SAVED          = "Saved preset \"%s\"."
 L.PRESET_DELETED        = "Deleted preset \"%s\"."
 L.PRESET_BAD_NAME       = "A preset needs a name."
+-- A preset's Premade Groups Filter part (modules/Presets.lua, PGFE-27): one note after a save or load
+L.MSG_PRESET_PGF_MISSING     = "Premade Groups Filter is missing or changed (%s not found), so its own settings were skipped; only the extension's options were used."
+L.MSG_PRESET_PGF_NOT_DUNGEONS = "Premade Groups Filter is not on the Dungeons category, so its own settings were skipped; only the extension's options were used."
+L.MSG_PRESET_PGF_COMBAT      = "Premade Groups Filter's own settings cannot be loaded in combat, so they were skipped; only the extension's options were loaded."
+L.MSG_PRESET_PGF_NONE        = "Preset \"%s\" was saved without Premade Groups Filter's settings, so they were left as they were."
+L.MSG_PRESET_PGF_DAMAGED     = "Premade Groups Filter's advanced filter has a damaged [pgfe] block, so the preset left the advanced filter out."
 
 -- Library-absent and diagnostics lines
 L["%s is unavailable: the LibKa0s library did not load."] =

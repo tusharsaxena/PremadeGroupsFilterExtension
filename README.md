@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-639%2F639_passing-green)
+![Tests](https://img.shields.io/badge/Tests-675%2F675_passing-green)
 
 ![Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply](https://media.forgecdn.net/attachments/2390/769/premadegroupsfilterextension-showcase-gif.gif)
 
@@ -65,10 +65,21 @@ Finder's search box, so the panel shows the key range (`14-14`, say) in **Copy i
 Click it, press Ctrl+C, then Enter to jump to the search box, then Ctrl+V and Enter.
 
 Filter choices are saved per character, and presets load on any character; the preset you last
-picked stays selected after a reload. **Use the extension's filters**, the panel's first box, switches
+picked stays selected after a reload. Saved while Premade Groups Filter is on Dungeons, a preset
+also keeps that panel's own settings (M+ rating, members and roles, difficulty, the ticked dungeons
+and your advanced-filter text) and puts them back when loaded there. **Use the extension's filters**, the panel's first box, switches
 the filtering off without turning the addon off. The region tags in the Group Finder have their own
 tab, Settings → General → **Region tags**: switch them off there, or give each region its own color
 and check it in the preview line above the pickers.
+
+To stop seeing a leader's groups, right-click one of their listings and pick **Block leader
+(PGFE)**, or type `/pgfe block Name-Realm` with an optional note after it. Their groups drop out of
+the results right away, and once you've pressed Apply on the Dungeons panel, blocking or unblocking
+someone needs no new Apply. A blocked leader's tooltip says *Blocked by PGFE*. The list is shared by
+all your characters: Settings → **Blocked Leaders** shows it, with the date each name was added, a
+note to edit and a Remove button, and **Hide blocked leaders** there shows their groups again without
+emptying the list. `/pgfe unblock Name-Realm` takes one off, and `/pgfe blocklist` writes the list to
+the debug console. Only the group's leader is matched, not its members.
 
 To look at the panel without the Group Finder, type `/pgfe test`, tick **Test mode** on the Master
 controls tab, or pick it from the minimap button's right-click menu. The panel shows on its own in
@@ -87,7 +98,8 @@ settings panel**. If you use EllesmereUI, pick it as the skin source there and t
 EllesmereUI theme once EllesmereUI's third-party skinning is on for this addon (the tab shows what's
 missing). Premade Groups Filter has its own EllesmereUI
 [skin](https://www.curseforge.com/wow/addons/premade-groups-filter-ellesmereui) for its window, and
-the bottom of the Skin tab says whether you have it.
+the bottom of the Skin tab says whether you have it. With both on, the panel's checkboxes match the
+window's: a checked box gets the same accent-colored ring and square.
 
 Everything else is on this addon's page under Settings → AddOns, which `/pgfe` opens; `/pgfe help`
 (or `/premadegroupsfilterextension help`) lists the commands.
@@ -97,7 +109,8 @@ Everything else is on this addon's page under Settings → AddOns, which `/pgfe`
 - The addon reads your season's dungeons and your best timed run in each one from the game.
 - Every dungeon you haven't timed at your chosen level gets ticked in Premade Groups Filter, and the rest get unticked. Premade Groups Filter passes that list on to the game's own dungeon filter. The addon remembers how you had the checkboxes, so Clear can put them back.
 - Your other choices become a short block in Premade Groups Filter's advanced filter. The block is marked with comments, so you can see where it starts and ends, and anything you wrote yourself still applies on top of it.
-- For each group in the results, the addon adds a few values Premade Groups Filter doesn't have on its own: the leader's server region, and whether the group already has your spec or your class in your role. The filter block uses those.
+- For each group in the results, the addon adds a few values Premade Groups Filter doesn't have on its own: the leader's server region, whether the group already has your spec or your class in your role, and whether its leader is on your blocklist. The filter block uses those.
+- Your blocklist is checked the same way: the block hides any group whose leader is on it. On another Premade Groups Filter category, add `not pgfe_blocked` to its advanced filter yourself.
 - Apply then presses Premade Groups Filter's search button for you.
 
 ## FAQ
@@ -110,6 +123,7 @@ Everything else is on this addon's page under Settings → AddOns, which `/pgfe`
 | Why does it need Premade Groups Filter? | It works through Premade Groups Filter's own checkboxes and advanced filter, so there is nothing for it to do on its own. |
 | Does it change anything I typed in the advanced filter? | No. Apply adds its own marked block around your text, and Clear removes only that block. |
 | Are my settings shared between characters? | Filter choices are per character. Presets are shared by all your characters. |
+| Do presets keep Premade Groups Filter's own settings? | Yes, for its Dungeons category: rating, members and roles, difficulty, the four boxes, the ticked dungeons and your own advanced-filter text. Save and load with the dialog on Dungeons (minimized is fine); on another category, in combat, or for a preset saved before this, only the extension's options are used and one chat line says so. |
 | Where did the EllesmereUI skin tab go? | It is now a choice on the Skin tab: set the skin source to EllesmereUI. The tab lists anything EllesmereUI still needs. |
 
 ## Troubleshooting
@@ -157,6 +171,6 @@ The addon extends [Premade Groups Filter](https://www.curseforge.com/wow/addons/
 by Bernhard Saumweber. PremadeRegions was the reference for the realm-to-region list.
 
 The addon's icons come from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury (MIT):
-the debug console's clear, copy and close buttons, the skin picker's settings gear and preview eye,
-the panel's collapse and expand chevrons and its settings gear, and the small marks drawn beside
-skinned controls. Only the icons the addon draws are shipped, with their license text beside them.
+the debug console's clear, copy, minimize, expand and close buttons, the skin picker's settings gear
+and preview eye, the panel's collapse and expand chevrons and its settings gear, and the small marks
+drawn beside skinned controls. Only the icons the addon draws are shipped, with their license text beside them.

@@ -103,6 +103,25 @@ The header **Defaults** button runs the same confirmation, and its tooltip is th
 `Helpers.ResetAllTooltip()`, the same words *Reset all settings* carries (options-ui-§12); the addon
 has no key bindings, so no tail.
 
+### Blocked Leaders
+
+`settings/Blocklist.lua` (PGFE-3), registered after General and before Profiles. Two tabs:
+
+- **General**: *Hide blocked leaders* (`hideBlockedLeaders`, profile, default on), then a note row:
+  the list is account-wide, how to add a leader, and that on a category other than Dungeons the player
+  types `not pgfe_blocked` into PGF's Advanced filter. The switch's onChange asks PGF to filter the
+  shown results again (`Bridge.Refilter`); no re-apply.
+- **Blocked leaders** (host tab, key `list`; a list editor, U-06a): a *Block a leader* heading over one
+  line (a *Name-Realm* box, a *Note* box, *Block*; Enter in either box blocks too), then a heading with
+  the count and one line per leader, sorted by name: the name over the date added (in the skin's
+  `text.disabled`), the note in an edit box kept on Enter (`Blocklist.SetNote`), and *Remove*. An empty
+  list draws one line saying how to add a leader. Every add or remove, from here, the Group Finder menu
+  or a slash verb, redraws the page (`Settings.RefreshBlocklistPage`).
+
+The header **Defaults** restores `hideBlockedLeaders` only (its tooltip says so). The list lives in
+`global.blocklist`, not in a schema row, so neither this Defaults nor *Reset all settings* (a profile
+reset) clears it.
+
 ### Profiles
 
 Untabbed by rule: AceConfigDialog draws AceDBOptions' table (`settings/Profiles.lua`). The

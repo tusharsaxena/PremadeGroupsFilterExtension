@@ -29,7 +29,7 @@ end
 
 local SOURCES = {
     "core/Constants.lua", "core/Popup.lua", "modules/Panel.lua", "modules/PanelRows.lua",
-    "settings/Panel.lua", "settings/Slash.lua", "settings/Schema.lua",
+    "modules/PanelAccent.lua", "settings/Panel.lua", "settings/Slash.lua", "settings/Schema.lua",
 }
 
 test("layers: one table names the strata and every level offset", function()
@@ -40,8 +40,9 @@ test("layers: one table names the strata and every level offset", function()
     assertEqual(LAYERS.STRATA.POPUP, "FULLSCREEN_DIALOG", "a borrowed confirmation lifted while shown (T8)")
     assertEqual(LAYERS.LEVEL.ABOVE_HOST, 5)
     assertEqual(LAYERS.LEVEL.HEADER_ART, nil, "the metal header copies are retired")
-    -- red under: an offset left behind by the retired EllesmereUI bridge (PG-06)
-    assertEqual(LAYERS.LEVEL.ACCENT_RING, nil)
+    -- The retired EllesmereUI bridge's ring offset (PG-06) is back for PGFE-28's accent ring
+    -- (modules/PanelAccent.lua), over its check button and above EllesmereUI's border host (+1).
+    assertEqual(LAYERS.LEVEL.ACCENT_RING, 3)
 end)
 
 -- PRE-Z01: the panel reads its host's strata; a PGF release that moves its dialog takes the panel along.

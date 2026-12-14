@@ -26,7 +26,8 @@ bundle `docs/reviews/2026-12-08/`; their findings were fixed in the `PGE-` commi
 `feat/2026-12-08-collection-sweep`. Since then the addon was refreshed to standard v2.129.0 and
 re-vendored to LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`), then v1.130.1
 (`docs/revendor/2026-12-10-v1.130.1/`), v1.131.0 (`docs/revendor/2026-12-10-v1.131.0/`) and the
-v1.131.1 hotfix (commit `RV-1311`, no bundle), and the
+v1.131.1 hotfix (commit `RV-1311`, back-filled by `docs/revendor/2026-12-13-v1.131.1-v1.131.1/`), then
+v1.132.0 (`docs/revendor/2026-12-13-v1.132.0/`) and v1.133.0 (`docs/revendor/2026-12-14-v1.133.0/`), and the
 settings-rework and test and sim mode passes ran
 (`docs/settings-rework/2026-12-09/`, `docs/test-sim/2026-12-09/`). The
 newest automated-test record is `docs/automated-tests/20261210-234040/`, the green release run for
@@ -54,5 +55,5 @@ Green gate before every commit: `lua tests/run.lua` and
 `tests/_kit/` (vendored; re-vendor instead). Never auto-stage/commit/push and never bump the version
 without an explicit instruction.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.131.1 (MIT).
-LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, eye, info, move, reset, settings, volume-high.
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.133.0 (MIT).
+LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, reset, settings, volume-high.

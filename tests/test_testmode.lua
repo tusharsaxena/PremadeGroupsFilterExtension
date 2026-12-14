@@ -554,3 +554,35 @@ test("test mode: the eye toggles it, and a mode the player turned on stays after
     closePicker(NS)
     assertTrue(NS.Panel.IsTestMode(), "a mode on before the picker stays on")
 end)
+
+-- ── no real name (LibKa0s#138) ────────────────────────────────────────────────────────────────────
+
+test("test mode: nothing the mode draws names the player's real character or realm", function()
+    -- LibKa0s#138: test and sim modes stage clean screenshots. This addon's test mode shows the filter
+    -- panel alone, with nobody in it, so it has no sample "you" to draw (the v1.132.0 re-vendor
+    -- bundle records that); this case keeps it so. The kit's sentinel identity is installed before
+    -- any source loads, so a file that caches UnitName or CreateFrame is covered too.
+    -- red under: any test-mode label, title, strip or tooltip drawn from UnitName/GetRealmName.
+    local guard
+    local NS, _, m = T.enableAddon{ mock = function(mm) guard = T.guardRealName(mm) end }
+    local ok, err = pcall(function()
+        NS.addon.Settings.Helpers.HideSkinPicker()
+        m.pgf.dialog.shown = false
+        NS.Panel.UpdateVisibility()
+        run(NS, m, "test")
+        assertTrue(NS.Panel.IsTestMode(), "the mode is on")
+        local f = NS.Panel.frame
+        hoverLines(m, f.applyButton)
+        hoverLines(m, f.clearButton)
+        run(NS, m, "test")
+        local leaks = {}
+        for _, l in ipairs(guard:leaks()) do leaks[#leaks + 1] = l.where .. ": " .. tostring(l.text) end
+        assertEqual(table.concat(leaks, " | "), "", "real-name leaks in test mode")
+        -- The guard is watching: a planted real name on the panel is caught.
+        f.__plant = f.__plant or m.CreateFrame("Frame", nil, f)
+        f.__plant:SetText(m.UnitName("player"))
+        assertTrue(#guard:leaks() > 0, "a planted real name is reported")
+    end)
+    guard:restore()
+    if not ok then error(err, 0) end
+end)

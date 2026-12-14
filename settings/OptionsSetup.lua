@@ -156,7 +156,15 @@ local O = lib:New({
     -- The Skin tab's Font and Texture pickers: without it O.LSMValues answers only its "no media"
     -- row and the panel's font preload never runs (options-ui-§23).
     getLSM      = function() return LibStub and LibStub("LibSharedMedia-3.0", true) end,
-    rowsForPage = function() return Settings.Schema end,
+    -- One page's rows: General's, or the Blocked Leaders page's (settings/Blocklist.lua, PGFE-3). A row
+    -- with no page is General's, as every row was before the second page.
+    rowsForPage = function(pageKey)
+        local out = {}
+        for _, row in ipairs(Settings.Schema) do
+            if (row.page or "general") == pageKey then out[#out + 1] = row end
+        end
+        return out
+    end,
     allRows     = function() return Settings.Schema end,
     validate = function() host.ValidateSchema() end,
     buildMain = function(ctx) Settings.Helpers.BuildMainContent(ctx) end,

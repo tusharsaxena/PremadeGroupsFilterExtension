@@ -1,0 +1,242 @@
+local _, NS = ...
+-- modules/Blocklist.lua — the leader blocklist (PGFE-3, issue #3): group leaders the player never
+-- wants to see again.
+--
+-- The list is account-wide, `global.blocklist`, keyed by the normalized `name-realm` (Blocklist.Key)
+-- and holding `{ name = "Name-Realm", note = "", added = <time()> }`. Owner ruling 2026-12-13: leader
+-- only (members are not matched), no expiry, a "Blocked by PGFE" tooltip line, no import or export.
+--
+-- Three surfaces read it, none of them a re-apply:
+--   * modules/EnvInject.lua sets `pgfe_blocked` on every search result through PGF's env hook, so the
+--     managed block's `not pgfe_blocked` clause (modules/Expression.lua) hides the group on the next
+--     filter pass. `pgfe_blocked` answers false while "Hide blocked leaders" (`hideBlockedLeaders`)
+--     is off, so that switch also needs no re-apply.
+--   * the search entry's right-click menu (Menu.ModifyMenu on Blizzard's "MENU_LFG_FRAME_SEARCH_ENTRY"
+--     tag) offers Block leader (PGFE) or Unblock leader (PGFE).
+--   * the search entry's tooltip (a post-hook on LFGListUtil_SetSearchEntryTooltip) adds "Blocked by
+--     PGFE" for a blocked leader, whether or not the group is hidden.
+-- Every list change asks PGF to filter the shown results again (Bridge.Refilter), so a block from the
+-- menu takes the group off the list at once, and refreshes the settings page.
+
+local Blocklist = NS.Blocklist or {}
+NS.Blocklist = Blocklist
+
+-- The settings page's list and the CLI read entries through these; the store is the global scope.
+local function store()
+    local g = NS.addon.db and NS.addon.db.global
+    if not g then return nil end
+    if type(g.blocklist) ~= "table" then g.blocklist = {} end
+    return g.blocklist
+end
+Blocklist.Store = store
+
+local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+
+--- The normalized key and the display name for a typed or listed `Name` / `Name-Realm`, or nil.
+--- The character name is lowercased (byte-wise, as PremadeRegions and modules/Regions.lua do); the
+--- realm goes through Regions.Normalize, which drops spaces, hyphens and apostrophes, so
+--- "Bob-Azjol-Nerub", "bob-AzjolNerub" and "Bob-Azjol Nerub" are one leader. A name with no realm is
+--- on the player's own realm. The display name keeps the name as given and the realm as given, or
+--- the player's realm with its spaces dropped (the form Group Finder prints).
+--- @return string|nil key
+--- @return string|nil display
+function Blocklist.Key(raw)
+    if type(raw) ~= "string" or not NS.IsConcatSafe(raw) then return nil end
+    raw = trim(raw)
+    local name, realm = raw:match("^([^%-%s]+)%-(.+)$")
+    if not name then
+        name = raw:match("^([^%-%s]+)$")
+        if not name then return nil end
+        realm = NS.Regions.PlayerRealm()
+        if not realm then return nil end
+        realm = realm:gsub("%s", "")
+    end
+    local nrealm = NS.Regions.Normalize(realm)
+    if nrealm == "" then return nil end
+    return name:lower() .. "-" .. nrealm, name .. "-" .. realm
+end
+
+--- Is anyone on the list? The env hook's fast path: an empty list costs one next() per result.
+function Blocklist.IsEmpty()
+    local s = store()
+    return s == nil or next(s) == nil
+end
+
+--- How many leaders are blocked.
+function Blocklist.Count()
+    local n = 0
+    for _ in pairs(store() or {}) do n = n + 1 end
+    return n
+end
+
+--- Is this leader name (a search result's `leaderName`, or a typed name) on the list? A nil, empty
+--- or protected ("secret") name is never blocked: it cannot be read, so it cannot be matched.
+function Blocklist.IsBlocked(leaderName)
+    local s = store()
+    if s == nil or next(s) == nil then return false end
+    local key = Blocklist.Key(leaderName)
+    return key ~= nil and s[key] ~= nil
+end
+
+--- "Hide blocked leaders" (profile `hideBlockedLeaders`): the env reads it per result.
+function Blocklist.HidesBlocked()
+    local p = NS.addon.db and NS.addon.db.profile
+    return not (p and p.hideBlockedLeaders == false)
+end
+
+--- `pgfe_blocked` for one result: blocked, and the switch on.
+function Blocklist.EnvValue(leaderName)
+    return Blocklist.HidesBlocked() and Blocklist.IsBlocked(leaderName)
+end
+
+-- After a change: PGF filters the shown results again, the settings page redraws.
+local function changed(what, display)
+    NS.Debug("Blocklist", "%s %s (%d listed)", what, tostring(display), Blocklist.Count())
+    NS.Bridge.Refilter()
+    local S = NS.addon.Settings
+    if S and S.RefreshBlocklistPage then S.RefreshBlocklistPage() end
+end
+
+--- Add a leader. Answers ok, then the display name, or false and "badName" / "already".
+--- @param note string|nil  the reason, kept as typed (trimmed)
+function Blocklist.Add(raw, note)
+    local key, display = Blocklist.Key(raw)
+    if not key then return false, "badName" end
+    local s = store()
+    if not s then return false, "badName" end
+    if s[key] then return false, "already", s[key].name end
+    s[key] = { name = display, note = type(note) == "string" and trim(note) or "", added = time() }
+    changed("blocked", display)
+    return true, display
+end
+
+--- Remove a leader. Answers ok, then the display name, or false and "badName" / "notListed".
+function Blocklist.Remove(raw)
+    local key = Blocklist.Key(raw)
+    if not key then return false, "badName" end
+    local s = store()
+    local entry = s and s[key]
+    if not entry then return false, "notListed" end
+    s[key] = nil
+    changed("unblocked", entry.name)
+    return true, entry.name
+end
+
+--- Remove by stored key (the settings page's Remove button, which holds the key it drew).
+function Blocklist.RemoveKey(key)
+    local s = store()
+    local entry = s and s[key]
+    if not entry then return false end
+    s[key] = nil
+    changed("unblocked", entry.name)
+    return true
+end
+
+--- Replace the note of a stored key. No refilter: a note filters nothing.
+function Blocklist.SetNote(key, note)
+    local s = store()
+    local entry = s and s[key]
+    if not entry then return false end
+    entry.note = type(note) == "string" and trim(note) or ""
+    return true
+end
+
+--- Every entry, sorted by display name (case-insensitive), as `{ key, name, note, added }` copies.
+function Blocklist.Entries()
+    local out = {}
+    for key, e in pairs(store() or {}) do
+        if type(e) == "table" then
+            out[#out + 1] = { key = key, name = tostring(e.name or key), note = tostring(e.note or ""),
+                added = tonumber(e.added) }
+        end
+    end
+    table.sort(out, function(a, b) return a.name:lower() < b.name:lower() end)
+    return out
+end
+
+--- The date an entry was added, as YYYY-MM-DD; "?" when unknown.
+function Blocklist.DateText(added)
+    if type(added) ~= "number" then return "?" end
+    return date("%Y-%m-%d", added)
+end
+
+-- ── The acts with their chat line (the menu, the slash verbs and the settings page) ───────────────
+
+--- Block, and say so in chat. Answers ok.
+function Blocklist.Block(raw, note)
+    local ok, a, b = Blocklist.Add(raw, note)
+    if ok then
+        NS.Print(NS.L.MSG_BLOCKED:format(a))
+    elseif a == "already" then
+        NS.Print(NS.L.MSG_BLOCK_ALREADY:format(b))
+    else
+        NS.Print(NS.L.MSG_BLOCK_BAD_NAME)
+    end
+    return ok
+end
+
+--- Unblock, and say so in chat. Answers ok.
+function Blocklist.Unblock(raw)
+    local ok, a = Blocklist.Remove(raw)
+    if ok then
+        NS.Print(NS.L.MSG_UNBLOCKED:format(a))
+    elseif a == "notListed" then
+        NS.Print(NS.L.MSG_BLOCK_NOT_LISTED:format(tostring(raw)))
+    else
+        NS.Print(NS.L.MSG_BLOCK_BAD_NAME)
+    end
+    return ok
+end
+
+-- ── The search entry's right-click menu ─────────────────────────────────────────────────────────
+
+-- The leader of the result a menu or tooltip is for, when it can be read: a non-empty, concat-safe
+-- string. A listing hides it for some groups, and a protected one must not reach :match.
+local function leaderOf(resultID)
+    if not resultID then return nil end
+    local info = C_LFGList.GetSearchResultInfo(resultID)
+    local name = info and info.leaderName
+    if type(name) ~= "string" or not NS.IsConcatSafe(name) or name == "" then return nil end
+    return name
+end
+Blocklist.LeaderOf = leaderOf
+
+--- Menu.ModifyMenu's callback for "MENU_LFG_FRAME_SEARCH_ENTRY": one divider and one button, Block or
+--- Unblock. The owner is the search entry (it carries resultID). The button only edits this addon's
+--- list and asks PGF to filter again: nothing here touches sign-up (PGF's one-click sign-up hears
+--- LFGListSearchEntry_OnClick and ignores the right button).
+function Blocklist.OnSearchEntryMenu(owner, root)
+    if NS.IsStoodDown() or type(root) ~= "table" or type(owner) ~= "table" then return end
+    local leader = leaderOf(owner.resultID)
+    if not leader then return end
+    local blocked = Blocklist.IsBlocked(leader)
+    if root.CreateDivider then root:CreateDivider() end
+    root:CreateButton(blocked and NS.L.MENU_UNBLOCK_LEADER or NS.L.MENU_BLOCK_LEADER, function()
+        if blocked then Blocklist.Unblock(leader) else Blocklist.Block(leader) end
+    end)
+end
+
+--- LFGListUtil_SetSearchEntryTooltip(tooltip, resultID, ...) post-hook: "Blocked by PGFE" for a
+--- blocked leader. PGF's own hook (Modules/GroupTooltip.lua:149) runs first and Shows the tooltip;
+--- this one adds its line and Shows it again so the tooltip resizes.
+function Blocklist.OnSearchEntryTooltip(tooltip, resultID)
+    if NS.IsStoodDown() or type(tooltip) ~= "table" then return end
+    if not Blocklist.IsBlocked(leaderOf(resultID)) then return end
+    -- The skin's "bad" color (a library token); a skin that leaves it alone draws the line plain.
+    local esc = NS.SkinEscape("sem.bad")
+    tooltip:AddLine(esc and (esc .. NS.L.TOOLTIP_BLOCKED .. "|r") or NS.L.TOOLTIP_BLOCKED)
+    if tooltip.Show then tooltip:Show() end
+end
+
+-- Installed at FILE LOAD (never AceHook). Both seams are Retail's (12.x); a client without one
+-- skips it, and /pgfe diagnostics says which went in.
+Blocklist.hooked = { menu = false, tooltip = false }
+if type(Menu) == "table" and type(Menu.ModifyMenu) == "function" then
+    Menu.ModifyMenu("MENU_LFG_FRAME_SEARCH_ENTRY", function(owner, root) Blocklist.OnSearchEntryMenu(owner, root) end)
+    Blocklist.hooked.menu = true
+end
+if type(LFGListUtil_SetSearchEntryTooltip) == "function" then
+    hooksecurefunc("LFGListUtil_SetSearchEntryTooltip",
+        function(tooltip, resultID) Blocklist.OnSearchEntryTooltip(tooltip, resultID) end)
+    Blocklist.hooked.tooltip = true
+end

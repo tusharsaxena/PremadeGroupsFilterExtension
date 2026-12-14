@@ -147,3 +147,200 @@ test("presets: login drops a selection whose preset another character deleted", 
     local NS3 = reboot(_G.PremadeGroupsFilterExtensionDB)
     assertEqual(NS3.addon.db.char.selectedPreset, "kept", "a live selection survives the prune")
 end)
+
+-- ── Premade Groups Filter's own part (PGFE-27) ───────────────────────────────────────────────────
+
+-- PGF's Dungeons panel state with a rating, a member range, a box, two ticks and the user's text
+-- wrapped in an applied [pgfe] block.
+local function setPGF(NS, m)
+    local st = m.pgf.panel.state
+    st.mprating = { act = true, min = "2400", max = "" }
+    st.members = { act = true, min = "2", max = "4" }
+    st.difficulty = { act = true, val = 4 }
+    st.partyfit = true
+    st.dungeon5, st.dungeon6 = true, true          -- cmIDs 588, 399 in the fake's row order
+    st.expression = NS.Expression.Merge("voice", { "age <= 15" })
+    return st
+end
+
+local function pgfLine(m, needle)
+    local n = 0
+    for _, line in ipairs(m.prints) do
+        if line:find(needle, 1, true) then n = n + 1 end
+    end
+    return n
+end
+
+-- red under: Save storing copy(Filters.Get()) alone, or Load not writing preset.pgf back
+test("presets: a preset saves and restores PGF's own Dungeons settings through the bridge", function()
+    local NS, _, m = T.bootAddon()
+    local st = setPGF(NS, m)
+    local ok, note = NS.Presets.Save("push")
+    assertTrue(ok); assertEqual(note, nil)
+    local part = NS.addon.db.global.presets.push.pgf
+    assertEqual(part.version, 1)
+    assertEqual(part.fields.mprating.min, "2400"); assertEqual(part.fields.members.max, "4")
+    assertTrue(part.fields.partyfit); assertEqual(part.fields.blfit, nil)
+    assertEqual(part.fields.dungeon5, nil, "no positional keys in the fields")
+    -- change everything in PGF, then load
+    st.mprating = { act = false }; st.members = {}; st.difficulty = {}; st.partyfit = false
+    st.needsbl = true; st.dungeon5, st.dungeon6, st.dungeon1 = false, false, true
+    st.expression = "tanks >= 1"
+    local init, trigger = m.pgf.calls.init, m.pgf.calls.trigger
+    ok, note = NS.Presets.Load("push")
+    assertTrue(ok); assertEqual(note, nil)
+    assertTrue(st.mprating.act); assertEqual(st.mprating.min, "2400")
+    assertEqual(st.members.min, "2"); assertEqual(st.difficulty.val, 4)
+    assertTrue(st.partyfit); assertEqual(st.needsbl, false, "a box the preset did not tick is cleared")
+    assertTrue(st.dungeon5 and st.dungeon6); assertFalse(st.dungeon1)
+    assertEqual(st.expression, "voice")
+    assertEqual(m.pgf.calls.init, init + 1, "Commit re-Inits the active panel")
+    assertEqual(m.pgf.calls.trigger, trigger + 1)
+    -- the stored part is not aliased by the live state
+    st.mprating.min = "9999"
+    assertEqual(NS.addon.db.global.presets.push.pgf.fields.mprating.min, "2400")
+end)
+
+-- red under: storing the live expression whole (the block would be saved and doubled on the next Apply)
+test("presets: only the user's part of the advanced filter is stored, so a load never doubles the block", function()
+    local NS, _, m = T.bootAddon()
+    setPGF(NS, m)
+    NS.Presets.Save("push")
+    assertEqual(NS.addon.db.global.presets.push.pgf.expression, "voice")
+    NS.Presets.Load("push")
+    local text = m.pgf.panel.state.expression
+    assertEqual(select(2, text:gsub("%[pgfe%] begin", "")), 0)
+    local merged = NS.Expression.Merge(text, { "age <= 15" })
+    assertEqual(select(2, merged:gsub("%[pgfe%] begin", "")), 1, "the next Apply writes one block")
+end)
+
+test("presets: a damaged [pgfe] block leaves the advanced filter out of the preset, with one note", function()
+    local NS, _, m = T.bootAddon()
+    local st = setPGF(NS, m)
+    st.expression = NS.Expression.MARK_BEGIN .. "\nvoice"      -- a begin marker with no end
+    local ok, note = NS.Presets.Save("broken")
+    assertTrue(ok); assertEqual(note, "MSG_PRESET_PGF_DAMAGED")
+    local part = NS.addon.db.global.presets.broken.pgf
+    assertEqual(part.expression, nil); assertEqual(part.fields.mprating.min, "2400")
+    st.expression = "mine"
+    NS.Presets.Load("broken")
+    assertEqual(st.expression, "mine", "a part with no expression leaves PGF's text alone")
+end)
+
+-- red under: storing the rows by position (dungeonN) instead of challenge-mode id
+test("presets: dungeon ticks are stored by challenge-mode id and follow a row move; a stale id ticks nothing", function()
+    local NS, _, m = T.bootAddon()
+    local st = setPGF(NS, m)
+    NS.Presets.Save("push")
+    local d = NS.addon.db.global.presets.push.pgf.dungeons
+    assertTrue(d[588] and d[399]); assertEqual(d[586], nil)
+    -- a new season reorders the rows: 588 now on row 2, 399 gone
+    local rows = m.pgf.panel.Dungeons
+    rows.Dungeon2.cmId, rows.Dungeon5.cmId, rows.Dungeon6.cmId = 588, 587, 700
+    NS.Presets.Load("push")
+    assertTrue(st.dungeon2); assertFalse(st.dungeon5); assertFalse(st.dungeon6)
+end)
+
+-- red under: capturePGF reading Bridge.GetDungeons while an Apply holds the player's own picks
+test("presets: while an Apply holds the player's picks those are saved, and a load drops the snapshot", function()
+    local NS, _, m = T.bootAddon()
+    setPGF(NS, m)
+    NS.addon.db.char.dungeonSnapshot = { [586] = true }        -- the picks Apply replaced
+    NS.Presets.Save("push")
+    local d = NS.addon.db.global.presets.push.pgf.dungeons
+    assertTrue(d[586]); assertEqual(d[588], nil)
+    NS.Presets.Load("push")
+    assertTrue(m.pgf.panel.state.dungeon1)
+    assertEqual(NS.addon.db.char.dungeonSnapshot, nil)
+end)
+
+test("presets: an older preset with no PGF part leaves PGF untouched and says so once", function()
+    local NS, _, m = T.enableAddon{}
+    local st = setPGF(NS, m)
+    local before = st.expression
+    NS.addon.db.global.presets.old = { keyLevel = 12 }
+    local ok, note, arg = NS.Presets.Load("old")
+    assertTrue(ok); assertEqual(note, "MSG_PRESET_PGF_NONE"); assertEqual(arg, "old")
+    assertEqual(st.expression, before); assertEqual(st.mprating.min, "2400"); assertTrue(st.dungeon5)
+    assertEqual(NS.Filters.Get().keyLevel, 12)
+    assertEqual(NS.Filters.Get().pgf, nil)
+    m.prints = {}
+    NS.Panel.SelectPreset("old")
+    assertEqual(pgfLine(m, "was saved without Premade Groups Filter"), 1)
+    assertEqual(#m.prints, 1)
+end)
+
+-- red under: Load copying preset.pgf into char.filters
+test("presets: the PGF part never lands in the extension's filter options", function()
+    local NS, _, m = T.bootAddon()
+    setPGF(NS, m)
+    NS.Presets.Save("push")
+    NS.Presets.Load("push")
+    assertEqual(NS.Filters.Get().pgf, nil)
+end)
+
+-- red under: Save or Load raising, or writing PGF, when Bridge.Check() fails
+test("presets: PGF missing or changed saves and loads the extension's part with one note", function()
+    local NS, _, m = T.bootAddon()
+    local st = setPGF(NS, m)
+    NS.Presets.Save("full")
+    local trigger = m.pgf.panel.TriggerFilterExpressionChange
+    m.pgf.panel.TriggerFilterExpressionChange = nil
+    NS.Filters.Get().keyLevel = 17
+    local ok, note, arg = NS.Presets.Save("bare")
+    assertTrue(ok); assertEqual(note, "MSG_PRESET_PGF_MISSING"); assertEqual(arg, "DungeonPanel.TriggerFilterExpressionChange")
+    assertEqual(NS.addon.db.global.presets.bare.pgf, nil)
+    assertEqual(NS.addon.db.global.presets.bare.keyLevel, 17)
+    st.mprating.min = "1000"
+    ok, note = NS.Presets.Load("full")
+    assertTrue(ok); assertEqual(note, "MSG_PRESET_PGF_MISSING")
+    assertEqual(st.mprating.min, "1000", "PGF left alone")
+    m.pgf.panel.TriggerFilterExpressionChange = trigger
+end)
+
+test("presets: off the Dungeons category the PGF part is skipped with one note", function()
+    local NS, _, m = T.bootAddon()
+    local st = setPGF(NS, m)
+    NS.Presets.Save("full")
+    m.pgf.dialog.activeId = "c3f0"
+    local ok, note = NS.Presets.Save("other")
+    assertTrue(ok); assertEqual(note, "MSG_PRESET_PGF_NOT_DUNGEONS")
+    assertEqual(NS.addon.db.global.presets.other.pgf, nil)
+    st.mprating.min = "1000"
+    ok, note = NS.Presets.Load("full")
+    assertTrue(ok); assertEqual(note, "MSG_PRESET_PGF_NOT_DUNGEONS"); assertEqual(st.mprating.min, "1000")
+end)
+
+-- Owner ruling 2026-12-13: write while on Dungeons even when minimized.
+test("presets: minimized on Dungeons, a load writes PGF's state for its next Init and does not Init now", function()
+    local NS, _, m = T.bootAddon()
+    local st = setPGF(NS, m)
+    NS.Presets.Save("push")
+    st.mprating.min = "1000"; st.expression = "x"
+    m.pgf.dialog.activePanel = { name = "mini" }
+    local init = m.pgf.calls.init
+    local ok, note = NS.Presets.Load("push")
+    assertTrue(ok); assertEqual(note, nil)
+    assertEqual(st.mprating.min, "2400"); assertEqual(st.expression, "voice")
+    assertEqual(m.pgf.calls.init, init, "Commit waits for SwitchToPanel")
+end)
+
+test("presets: in combat a load skips the PGF part with one note; a save still reads it", function()
+    local NS, _, m = T.bootAddon()
+    local st = setPGF(NS, m)
+    m.inCombat = true
+    local ok, note = NS.Presets.Save("push")
+    assertTrue(ok); assertEqual(note, nil)
+    st.mprating.min = "1000"
+    ok, note = NS.Presets.Load("push")
+    assertTrue(ok); assertEqual(note, "MSG_PRESET_PGF_COMBAT"); assertEqual(st.mprating.min, "1000")
+    m.inCombat = false
+end)
+
+test("presets: a PGF part survives a reload", function()
+    local NS, _, m = T.bootAddon()
+    setPGF(NS, m)
+    NS.Presets.Save("push")
+    local NS2 = reboot(_G.PremadeGroupsFilterExtensionDB)
+    assertEqual(NS2.addon.db.global.presets.push.pgf.fields.mprating.min, "2400")
+end)

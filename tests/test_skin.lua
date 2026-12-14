@@ -661,7 +661,7 @@ end)
 
 test("skin: modules/Panel.lua and modules/PanelRows.lua type no color: no literal SetTextColor, tooltip color or markup", function()
     -- anti-pattern #107: an addon's own frames read colors from the skin, never literals.
-    for _, rel in ipairs({ "modules/Panel.lua", "modules/PanelRows.lua" }) do
+    for _, rel in ipairs({ "modules/Panel.lua", "modules/PanelRows.lua", "modules/PanelAccent.lua" }) do
         local fh = assert(io.open(T.root .. "/" .. rel, "rb"))
         local src = fh:read("*a")
         fh:close()

@@ -31,7 +31,7 @@ child), its third-party skinning and this addon's Third-Party Addons entry are o
 ([`superpowers/plans/2026-10-09-eui-skin.md`](superpowers/plans/2026-10-09-eui-skin.md)) was
 retired by the skinning rollout (2026-10-29).
 
-Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.131.1 (one setup file per adopted
+Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.133.0 (one setup file per adopted
 major), schema-driven master settings, the launcher, one stand-down latch, headless tests and
 luacheck. Retail only (`## Interface: 120107`). The design is
 [`superpowers/specs/2026-10-09-m-plus-v0.1-design.md`](superpowers/specs/2026-10-09-m-plus-v0.1-design.md)
@@ -83,10 +83,11 @@ The feature modules, one purpose each:
 | Expression | `modules/Expression.lua` | Pure: options → clauses → the marked block; merge and strip |
 | Filters | `modules/Filters.lua` | The live `char.filters` table, the multi-select toggles (all ticked = Any), validation, the clause options, the Smart level write |
 | Presets | `modules/Presets.lua` | Named snapshots in `global.presets` |
+| Blocklist | `modules/Blocklist.lua`, `settings/Blocklist.lua` | The leader blocklist (PGFE-3): the account's `global.blocklist`, `pgfe_blocked`'s per-result value, the *Block leader (PGFE)* entry on the search entry's right-click menu, the *Blocked by PGFE* tooltip line, the three slash verbs and the Blocked Leaders settings page |
 | Env injector | `modules/EnvInject.lua` | The env post-hook body: `pgfe_*` and, without PremadeRegions, the region variables |
 | Apply | `modules/Apply.lua` | Apply and Clear: refusals first, then the bridge writes, then the search |
 | Region tags | `modules/RegionTags.lua` | The leader's / applicant's colored server region on Group Finder rows (replaces PremadeRegions' display) |
-| Panel | `modules/Panel.lua`, `modules/PanelRows.lua` | The frame attached under PGF's dialog, its header, paint and events, and the session-only test mode that shows it alone (`Panel.IsTestMode`, `Panel.SetTestMode`, `Panel.IsShown`; R7-PG), marked alone by the library's amber test strip docked under the title band (`NS.TestStrip`, `core/WidgetsSetup.lua`; the body moves down clear of it) and, collapsed alone, by the mode word leading the title (preview-mode, *Where the strip sits*; TS-1 of `docs/test-sim/2026-12-09/`); its rows (widgets, tooltips, dropdowns, presets, the action row, the copy box) are `modules/PanelRows.lua`'s, published on `NS.PanelRows` and loaded first (split out under layout-§1's on-notice band, PGE-43) |
+| Panel | `modules/Panel.lua`, `modules/PanelRows.lua`, `modules/PanelAccent.lua` | The frame attached under PGF's dialog, its header, paint and events, and the session-only test mode that shows it alone (`Panel.IsTestMode`, `Panel.SetTestMode`, `Panel.IsShown`; R7-PG), marked alone by the library's amber test strip docked under the title band (`NS.TestStrip`, `core/WidgetsSetup.lua`; the body moves down clear of it) and, collapsed alone, by the mode word leading the title (preview-mode, *Where the strip sits*; TS-1 of `docs/test-sim/2026-12-09/`); its rows (widgets, tooltips, dropdowns, presets, the action row, the copy box) are `modules/PanelRows.lua`'s, published on `NS.PanelRows` and loaded first (split out under layout-§1's on-notice band, PGE-43); the checkboxes' accent ring and square beside `PremadeGroupsFilter_EllesmereUI` are `modules/PanelAccent.lua`'s (PGFE-28, [`ellesmereui-seams.md`](ellesmereui-seams.md)) |
 | Diagnostics | `modules/Diagnostics.lua` | The addon's sections of `/pgfe diagnostics` (identity, settings, filters, dependencies with the seam check and hook installs, skin with the library's EllesmereUI gate, registration, launcher); reads only, safe while stood down and in combat |
 
 ## Settings Schema
@@ -219,14 +220,16 @@ EllesmereUI's skin callback is not this addon's: LibKa0s-Skin-1.0 registers the 
 `EllesmereUI.RegisterSkin` when `core/SkinSetup.lua` calls `RegisterOwner` at file load, and takes
 the facade when EllesmereUI calls back (see [`ellesmereui-seams.md`](ellesmereui-seams.md)).
 
-Besides events, four `hooksecurefunc` hooks run (see [Taint Notes](#taint-notes)): the env post-hook;
+Besides events, five `hooksecurefunc` hooks and one menu modifier run (see [Taint Notes](#taint-notes)): the env post-hook;
 the dialog hook (`SwitchToPanel`, plus `OnShow`/`OnHide` script hooks), which calls
 `Panel.UpdateVisibility()`; and the two Group Finder row hooks of `modules/RegionTags.lua`
-(`LFGListSearchEntry_Update`, `LFGListApplicationViewer_UpdateApplicantMember`). Stand-up re-runs `EnvInject.RefreshPlayer` and
+(`LFGListSearchEntry_Update`, `LFGListApplicationViewer_UpdateApplicantMember`); and
+`modules/Blocklist.lua`'s tooltip post-hook (`LFGListUtil_SetSearchEntryTooltip`) and its
+`Menu.ModifyMenu` callback on the search entry menu (PGFE-3). Stand-up re-runs `EnvInject.RefreshPlayer` and
 `Panel.UpdateVisibility`; stand-down hides the panel, and `GameTooltip` first when the panel or a
 frame inside it owns it (the tooltip handlers' own `OnLeave` gates on the stand-down). Whether each
 hook went in is kept on the module that installed it (`EnvInject.hooked`, `Panel.dialogHooked`,
-`RegionTags.hooked[<painter>]`); `/pgfe diagnostics` prints all three, and `core/PGFE.lua`
+`RegionTags.hooked[<painter>]`, `Blocklist.hooked.menu` / `.tooltip`); `/pgfe diagnostics` prints them all, and `core/PGFE.lua`
 `logInstalls` writes them with the seam check as an `Init` line at enable.
 
 ## Taint Notes
@@ -243,6 +246,14 @@ hook went in is kept on the module that installed it (`EnvInject.hooked`, `Panel
   PremadeRegions is loaded. The env hook's region lookup (`Regions.GetRegion`) probes the leader
   name the same way before matching it, so a protected name leaves `region` nil and every region
   key false.
+- `modules/Blocklist.lua` (PGFE-3) adds one entry to Blizzard's search entry menu through
+  `Menu.ModifyMenu("MENU_LFG_FRAME_SEARCH_ENTRY", …)` (the tag RaiderIO and EllesmereUI's Group Finder
+  use) and post-hooks `LFGListUtil_SetSearchEntryTooltip`, both at file load and both returning at once
+  while stood down. The menu entry only edits this addon's list and calls `PGF.FilterSearchResults`
+  (`Bridge.Refilter`, skipped in combat), the same call PGF makes from its own controls; it never
+  touches sign-up, and PGF's one-click sign-up (`LFGListSearchEntry_OnClick`) ignores the right button
+  that opens the menu. A nil or protected leader name gets no entry and no tooltip line, and
+  `pgfe_blocked` stays false for it.
 - `LFGListFrame.SearchPanel.SearchBox` has `securityDisableSetText`: no code path writes it. The key
   range is shown in a read-only field (*Copy into search box*, whose tooltip says why) for the player to copy. Clicking that field
   selects its text (Apply leaves keyboard focus alone); Enter in it moves keyboard focus to the search box (`SetFocus`, pcall-guarded,
@@ -276,7 +287,7 @@ The addon has no EllesmereUI code of its own: EllesmereUI is one source of LibKa
 
 ## The title-bar marks
 
-The panel's collapse toggle and settings mark, on `W.HeaderButtons` with no close, and their geometry: [`panel-chrome.md` → The title-bar marks](panel-chrome.md#the-title-bar-marks).
+The panel's collapse toggle and settings mark, on `W.HeaderButtons` with no close and no stock minimize mark (ruling D1, B), and their geometry: [`panel-chrome.md` → The title-bar marks](panel-chrome.md#the-title-bar-marks).
 
 ## Tooltip placement
 
@@ -288,7 +299,7 @@ Strata and levels come from `NS.Constants.LAYERS`; the panel takes PGF's dialog 
 
 ## Injected variables
 
-The env post-hook injects `pgfe_on`, `pgfe_samespec`, `pgfe_sameclassrole` and, without PremadeRegions, the region variables: [`pgf-seams.md` → Injected variables](pgf-seams.md#injected-variables).
+The env post-hook injects `pgfe_on`, `pgfe_samespec`, `pgfe_sameclassrole`, `pgfe_blocked` (the leader blocklist, PGFE-3) and, without PremadeRegions, the region variables: [`pgf-seams.md` → Injected variables](pgf-seams.md#injected-variables).
 
 ## Expression block format
 
@@ -399,6 +410,7 @@ deviation not in this table is not ratified.
 | frame-layering-§1 | The attached panel takes PGF's dialog strata (FULLSCREEN today, read from the dialog in `modules/Panel.lua` `layerWithDialog`), so when the Group Finder stays open under `/pgfe config` it, and PGF's dialog, draw over the Blizzard Settings panel (HIGH). For the same reason the LibKa0s debug console (DIALOG) can sit under the panel while both are open; its descriptor takes no strata (LibKa0s v1.77.0) | The panel must layer with the host window it is part of (the host-matched surface of frame-layering-§1), and PGF's own dialog covers the Settings panel the same way; lowering the panel would let PGF's FULLSCREEN dialog draw over the panel's title strip. The console case is developer-facing only (item 030 analysis PRE-S05, PRE-S09; change PRE-Z08) | 2026-10-24 (owner, item 030) | PGF moves its dialog off FULLSCREEN, opening the Settings panel is found to close the Group Finder, or the LibKa0s DebugLog descriptor gains a `strata` field |
 | `performance-§12` | No performance harness is wired: no `core/PerfSetup.lua`, no `PremadeGroupsFilterExtensionPerfDB` (the TOC declares one SavedVariables global), no `perf` verb registration (`perf` stays reserved; `/pgfe perf` answers with the library's unknown-command line and the index), no suspend/resume contract (production takes only the `disabled` hold), and no `docs/perf-analysis/`. `libs/LibKa0s/` stays vendored whole apart from `media/icons`, pruned to the declaration, `Perf.lua` included, and `docs/performance.md` stays as the one-screen page. The offline `tests/perf.lua` is shipped anyway (it suspends nothing, ships nothing to the client and adds no SavedVariable), so the runner's `perf` suite reads `pass` rather than this exemption's skip | **Criterion (a) plus (b).** (a): the committed whole-repo sweep of `RegisterEvent` / `SetScript("OnUpdate"` / `C_Timer`, with every `hooksecurefunc` / `HookScript` site, in [`performance.md`](./performance.md), sweep at `0440251`: no `OnUpdate` handler, no ticker, repeating timer or AceTimer (removed, C-35), one one-shot timer (the settings color picker's 50 ms drag throttle, a cancelable `C_Timer.NewTimer` per drag step on a player action, flushed and canceled at the stand-down, PGE-31), one feature registration site over the `NS.FEATURE_EVENTS` rows (as measured on 2026-12-08: `ACTIVE_PLAYER_SPECIALIZATION_CHANGED`, `PLAYER_SPECIALIZATION_CHANGED`, `CHALLENGE_MODE_MAPS_UPDATE`, `CHALLENGE_MODE_COMPLETED`, `MYTHIC_PLUS_CURRENT_AFFIX_UPDATE`, `PLAYER_ENTERING_WORLD`) that each do one small refresh, the first-run picker's and the skin notice's combat retry as an edge, not a timer (one `PLAYER_REGEN_ENABLED` registration on `NS.addon`, PGE-30), the test mode's combat watch (registered only while the session-only mode is on, its one act to end the mode), hooks that run on the player's own Group Finder actions, and `Apply` refusing in combat; `tests/perf.lua`'s `combatEvents` scenario measures the per-event cost. (b): the capture windows open on the player's combat state (performance-§7), so every declared bucket would read `0.000` by construction. Owner checkpoint D1 (C-09, issue #5; audit `docs/audits/2026-10-10/` PGE-09) | 2026-10-10 (owner) | The first `OnUpdate` handler, repeating ticker, or in-combat event handler doing real work re-arms the full wiring MUST (performance-§12): wire `core/PerfSetup.lua`, `PremadeGroupsFilterExtensionPerfDB`, the `perf` verb and the suspend contract, and retire this row |
 | standalone-windows (*Which marks a window owes*, v2.115.0) | The filter panel, a secondary window docked to Premade Groups Filter's dialog, carries no close mark in its header: `modules/Panel.lua` `buildMarks` hides the template's close and builds the header with `close = false`, so its marks are the collapse toggle and settings | It is a docked child of PGF's dialog, not a window of its own: closing PGF's dialog closes it, and the collapse toggle is how the player hides it while the dialog stays open. A close would hide it under a dialog that is still showing | Owner waiver of 2026-11-19 (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/`, its owner rulings; item AF-WVR-PGFE), named in the bullet's waiver list | The panel becomes a standalone window (undocked from PGF's dialog, or shown without it outside the session-only test mode (R7-PG), which `/pgfe test` ends; in that mode the panel is dismissed by ending the mode) |
+| standalone-windows (*The minimize mark*, v2.132.0) | The filter panel carries no stock minimize mark (`W.HeaderButtons`' `spec.minimize`) and no `W.Fold`: its collapse stays the chevron toggle (`modules/Panel.lua` `toggleCollapsed`, stored in `profile.panelCollapsed`), which folds the panel to its title band | The chevron mirrors Premade Groups Filter's own dialog, the host window the panel is docked under and matches; the standard's rule names this panel as the case that keeps its chevron. The collapse already meets the rule's substance: it folds to the band, its state is in the profile, and the panel has no saved size or position to disturb ([`panel-chrome.md` → The title-bar marks](panel-chrome.md#the-title-bar-marks)) | 2026-12-14 (owner ruling D1, B, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`; item MIN-PGFE) | Premade Groups Filter's dialog drops its own minimize chevron, or the panel becomes a standalone window (undocked, movable, or storing geometry) |
 
 ### Files over the 1500-line cap
 

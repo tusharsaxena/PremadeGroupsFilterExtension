@@ -1,9 +1,12 @@
 local _, NS = ...
 -- core/PGFBridge.lua — the only file that touches Premade Groups Filter internals.
 --
--- Every seam below was read against PGF v7.6.2 (PremadeGroupsFilter.toc:3); citations are
--- <PGF file>:<line> in that version. Each accessor nil-guards, so a PGF rename degrades the feature
--- (Check() names the first missing seam) instead of raising. Every PGF global is read at CALL
+-- Every seam below was read against PGF v7.6.2 (PremadeGroupsFilter.toc:3) and re-read against
+-- v7.6.6 for PGFE-27 (every citation still holds); citations are <PGF file>:<line>.
+-- PremadeGroupsFilterSettings (account-wide, Init.lua:195-215 C.SETTINGS_DEFAULT) holds only UI
+-- preferences (tooltips, list look, sign-up behavior), no filter, so presets do not carry it.
+-- Each accessor nil-guards, so a PGF rename degrades the feature (Check() names the first missing
+-- seam) instead of raising. Every PGF global is read at CALL
 -- time, never captured at load. Nothing here writes LFGListFrame.SearchPanel.SearchBox.
 
 local Bridge = NS.Bridge or {}
@@ -167,6 +170,50 @@ function Bridge.SetExpression(text)
     if st then st.expression = text end
 end
 
+-- The dungeon panel's own filter rows, by state key: six min/max (or act/val) tables that Init
+-- defaults to {} (UI/DungeonPanel.lua:220-225) and four plain booleans (UI/DungeonPanel.lua:246-249).
+-- Read against PGF v7.6.6. The dungeon ticks (GetDungeons) and the expression (GetExpression) are
+-- not in this list: both carry the extension's own writes, so a preset stores them separately.
+local FILTER_TABLES = { "difficulty", "mprating", "members", "tanks", "heals", "dps" }
+local FILTER_FLAGS  = { "partyfit", "blfit", "needsbl", "notdeclined" }
+
+local function copyTable(src)
+    local out = {}
+    for k, v in pairs(src) do out[k] = type(v) == "table" and copyTable(v) or v end
+    return out
+end
+
+--- A deep copy of the dungeon panel's own filter rows (difficulty, M+ rating, members, tanks,
+--- heals, DPS and the four boxes), for a preset (PGFE-27).
+--- @return table|nil fields  nil when there is no dungeon state
+function Bridge.GetDungeonFilters()
+    local st = Bridge.GetDungeonState()
+    if not st then return nil end
+    local out = {}
+    for _, k in ipairs(FILTER_TABLES) do
+        if type(st[k]) == "table" then out[k] = copyTable(st[k]) end
+    end
+    for _, k in ipairs(FILTER_FLAGS) do
+        if st[k] ~= nil then out[k] = st[k] == true end
+    end
+    return out
+end
+
+--- Write the dungeon panel's own filter rows from `fields` (a GetDungeonFilters snapshot). A row the
+--- snapshot lacks is reset the way PGF's Init reads an empty state: an empty table, a false box.
+--- Call Commit afterwards. Keys outside the two lists are ignored.
+--- @param fields table
+--- @return boolean written  false when there is no dungeon state
+function Bridge.SetDungeonFilters(fields)
+    local st = Bridge.GetDungeonState()
+    if not st then return false end
+    for _, k in ipairs(FILTER_TABLES) do
+        st[k] = type(fields[k]) == "table" and copyTable(fields[k]) or {}
+    end
+    for _, k in ipairs(FILTER_FLAGS) do st[k] = fields[k] == true end
+    return true
+end
+
 --- Push written state into PGF's visible panel. Only when the dungeon panel is the ACTIVE panel
 --- (maximized): Init(state) re-reads every checkbox and the edit box (UI/DungeonPanel.lua:217-255),
 --- TriggerFilterExpressionChange rebuilds the filter (UI/DungeonPanel.lua:314). Otherwise nothing:
@@ -184,6 +231,18 @@ end
 function Bridge.Search()
     local d = Bridge.GetDialog()
     if d and d.RefreshButton then d.RefreshButton:Click() end
+end
+
+--- Ask PGF to filter the shown search results again (PGF.FilterSearchResults, Main.lua:477-491), so a
+--- change the env hook reads (the leader blocklist, PGFE-3) shows without a new search. PGF's own
+--- function returns early when filtering is off or the Group Finder is restricted. Skipped in combat
+--- and when the seam is missing: the next search applies the change anyway.
+--- @return boolean called
+function Bridge.Refilter()
+    local ns = pgf()
+    if not (ns and type(ns.FilterSearchResults) == "function") or InCombatLockdown() then return false end
+    ns.FilterSearchResults()
+    return true
 end
 
 local envHooked = false

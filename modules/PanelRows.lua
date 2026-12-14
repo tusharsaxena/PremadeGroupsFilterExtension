@@ -644,11 +644,13 @@ end
 
 local function saveAs(name)
     name = trim(name)
-    if not NS.Presets.Save(name) then
+    local ok, note, arg = NS.Presets.Save(name)
+    if not ok then
         NS.Print(L.PRESET_BAD_NAME)
         return
     end
     NS.Print(L.PRESET_SAVED:format(name))
+    NS.Presets.Report(note, arg)
     Panel.Refresh()
 end
 

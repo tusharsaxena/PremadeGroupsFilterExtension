@@ -123,6 +123,31 @@ local function build()
         GetApplicantMemberInfo = function(appID, idx) return (M.applicants[appID] or {})[idx] end,
     }
 
+    -- The search entry's tooltip filler and Blizzard_Menu's ModifyMenu, which modules/Blocklist.lua
+    -- hooks at load (PGFE-3). ModifyMenu keeps each tag's callbacks, so a case can open the menu with
+    -- M.openMenu(tag, owner) and read the root description it filled.
+    M.LFGListUtil_SetSearchEntryTooltip = function() end
+    M.menuMods = {}
+    M.Menu = {
+        ModifyMenu = function(tag, fn)
+            M.menuMods[tag] = M.menuMods[tag] or {}
+            table.insert(M.menuMods[tag], fn)
+        end,
+    }
+    --- Run every ModifyMenu callback of `tag` for `owner` against a recording root description, and
+    --- answer it: `root.items` lists `{ kind = "button"|"divider", text, fn }` in order.
+    M.openMenu = function(tag, owner)
+        local root = { items = {} }
+        function root:CreateDivider() table.insert(self.items, { kind = "divider" }) end
+        function root:CreateButton(text, fn)
+            local item = { kind = "button", text = text, fn = fn }
+            table.insert(self.items, item)
+            return item
+        end
+        for _, fn in ipairs(M.menuMods[tag] or {}) do fn(owner, root) end
+        return root
+    end
+
     -- The chat sink core/CoreSetup.lua hands the printer: captured, so a suite can read it back.
     M.print = function(...)
         local parts = {}

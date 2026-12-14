@@ -16,10 +16,11 @@ takes the next free number in its theme and a retired number is never reused.
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
 | COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
-| DIAG-1..4 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar |
+| DIAG-1..5 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0) |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
-| TEST-1..7 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09) |
-| APPLY-1..31 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2) |
+| TEST-1..8 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138) |
+| APPLY-1..33 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27) |
+| BLOCK-1..7 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -32,7 +33,7 @@ takes the next free number in its theme and a retired number is never reused.
 | SKIN-56 | Skins | The LibKa0s v1.105.0 adoption run (Ka0sAddonsCommonTasks `docs/2026-11-17-LIBKA0S_V1_105_ADOPTION/`, AD-DS-PGFE): a new profile's skin is the library's per-client default |
 | SKIN-57 | Skins | The LibKa0s v1.105.0 adoption run, wave B (AD-86-PGFE, LibKa0s#86): the panel's title-bar marks on `W.HeaderButtons`' strip, the collapse toggle and the new settings mark |
 | SKIN-58 | Skins | Round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, FB2-PGFE-01, LibKa0s v1.113.0): a clean load, and a dropdown's selected entry stands apart from the other rows in Ka0s Default's gold under every skin (amended for the owner's ruling of 2026-11-24, FB2-PGFE-02) |
-| SKIN-59 | Skins | The LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE): the collapse chevron swaps through the mark's own art (WidgetsHeader 3) and looks the same |
+| SKIN-59..61 | Skins | SKIN-60: EllesmereUI's inset checkbox border (LibKa0s v1.132.0). SKIN-61: the checkboxes' accent ring and square beside Premade Groups Filter's EllesmereUI skin (PGFE-28). The LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE): the collapse chevron swaps through the mark's own art (WidgetsHeader 3) and looks the same |
 | SKIN-34..42 | Skins | The skin fonts and feedback run (2026-10-30, LibKa0s v1.82.0): the Font outline setting, the panel's text and the Font outline's default, the new faces, the attached panel's width parity across skins, the collapse button's chevron and place; the findings remediation's re-anchor check, the panel's flat dropdowns and the one media picker |
 
 ## Before you start
@@ -197,6 +198,13 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   title, at its docked height. Fail: no strip, a strip over a row or the title band, a collapsed panel
   alone with no *Test mode* in its title, a strip or the mode word on the docked panel, a right-click
   that leaves the mode on, or a Lua error. Result: pass (owner-marked 2026-12-10)
+- **TEST-8. Test mode never shows your character's name or realm (RV-PGFE, LibKa0s#138, LibKa0s
+  v1.132.0).** With the Group Finder closed, `/pgfe test` → read the whole panel: its title band, the
+  test strip, every row, the Region tags preview lines on Settings → General → *Region tags*, and the
+  tooltips of Apply, Clear and the title-bar marks. Collapse and expand it once. Nowhere does your
+  character's name or your realm's name appear. `/pgfe test` again to end it. Fail: your character's
+  name or realm anywhere on the panel, its strip or a tooltip while test mode is on, or a Lua error.
+  Result:
 
 ## Profiles
 
@@ -251,6 +259,17 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   with PGF → the attached panel still carries its collapse and settings marks (it is the addon's own
   window, not a companion), and its Apply, Clear, Save and Delete buttons look as before, disabled
   ones included. **Fail:** a Lua error, a gear on the copy window, or a mark missing on the panel.
+  Result:
+- **DIAG-5. The console folds to its title bar (LibKa0s v1.133.0, DebugLogWindow minor 6, LK-139).**
+  `/pgfe debug` → the console's title bar reads, right to left, close, settings gear, minimize, Clear,
+  Copy, and every mark draws its glyph (none a green square). Hover the minimize mark → the tip reads
+  *Minimize window*. Click it → the window shrinks to its title bar, the title bar stays where it was,
+  and the log, the scrollbar, the footer and the resize grip hide; the mark now shows the expand face
+  with the tip *Expand window*. Click it again → the log comes back at the height it had. Drag the
+  grip taller, fold and expand → the taller size comes back. Close and reopen the console while folded
+  → it is still folded; `/reload` → it opens expanded (the console's fold is the session's, never
+  saved). **Fail:** a blank or green mark, the title bar moving on a fold, a size lost on expand, or a
+  Lua error.
   Result:
 
 ## Degraded install
@@ -452,6 +471,89 @@ substitute its numbers.
   leader's realm the addon does not know (SKIN-46). Changing a region's color moves its tag and
   leaves the `?` as it was. Fail: no `?`, a `?` in another color than the listing's, or a Lua error.
   Result: pass (owner-marked 2026-12-10)
+- **APPLY-32. Clear's tooltip says what Clear does (RV-PGFE, LibKa0s#135 row PGFE-RM-1).** Open PGF's
+  dialog on Dungeons with the panel showing, hover **Clear** → the tooltip reads *Remove this addon's
+  block from Premade Groups Filter's advanced filter. It keeps your own text there and puts the dungeon
+  checkboxes back the way they were before you pressed Apply.* Tick two dungeons yourself, press Apply,
+  then Clear → the two ticks you made are back, as the tooltip says (APPLY-29). Fail: the old sentence
+  saying the checkboxes stay as they are, a tooltip that does not match what Clear did, or a Lua error.
+  Result:
+- **APPLY-33. A preset keeps Premade Groups Filter's own Dungeons settings (PGFE-27, GitHub #27).**
+  Open PGF's dialog on Dungeons with the panel showing. In PGF set an M+ Rating minimum, a Members
+  range, a Tanks or Heals row, a difficulty, tick *Party fit*, tick two dungeons and type `voice` in the
+  advanced filter. Press Apply, then *Save as* `p27` → one line, *Saved preset "p27".*, and nothing else.
+  Change every one of those PGF rows, untick the dungeons, type other text, then pick `p27` from the
+  Presets menu → every PGF row, the two dungeons you ticked yourself (not Apply's) and `voice` are back,
+  the advanced filter holds no `[pgfe]` block, and no chat line. Apply → exactly one block is added.
+  Minimize PGF's dialog (still on Dungeons), pick another preset saved the same way, maximize → its
+  PGF rows show. Switch PGF to Raids and pick `p27` → the extension's options load and one line says
+  Premade Groups Filter is not on the Dungeons category; Raids' rows are untouched. In combat, pick
+  `p27` on Dungeons → one line says its settings cannot be loaded in combat. Pick a preset saved
+  before this change → one line says it was saved without Premade Groups Filter's settings, and PGF's
+  rows stay as they were. `/reload` and pick `p27` → still restored. Fail: a PGF row not restored, a
+  doubled `[pgfe]` block, Apply's ticks saved instead of yours, more than one chat line, Raids' rows
+  changed, or a Lua error. Result:
+
+## Leader blocklist
+
+PGFE-3 (GitHub #3). Retail, PGF's dialog on Dungeons with the panel showing, *Use the extension's
+filters* on, and Apply pressed once after this version loaded (the block then carries
+`not pgfe_blocked`; check PGF's advanced filter shows it). Pick a leader you do not mind hiding, and
+note their `Name-Realm`.
+
+- **BLOCK-1. Block from the result list; the group leaves at once (PGFE-3).** Search, right-click a
+  listing → the menu shows Blizzard's entries (and RaiderIO's or other addons' if installed), then a
+  divider and *Block leader (PGFE)*. Pick it → one chat line, *Blocked Name-Realm. Groups they lead
+  are hidden while Hide blocked leaders is on.*, and the listing leaves the results without a new
+  search; any other listing by that leader is gone too. Search again → still hidden. Settings →
+  Blocked Leaders → General: untick *Hide blocked leaders* → the group is back at once; right-click it
+  → the entry now reads *Unblock leader (PGFE)*; pick it → *Unblocked Name-Realm.* Tick the switch
+  again. Fail: no entry, the entry above Blizzard's, the group still listed after the block, a second
+  chat line, or a Lua error. Result:
+- **BLOCK-2. The tooltip line (PGFE-3).** Block a leader, untick *Hide blocked leaders*, hover their
+  listing → after Premade Groups Filter's own lines the tooltip ends with *Blocked by PGFE* in the
+  skin's red, and the tooltip is sized to fit it. Hover an unblocked group → no such line. Switch PGF
+  to Raids, block a raid leader from its menu, hover the listing → the line shows there too. Fail: the
+  line missing, cut off, on an unblocked leader, or a Lua error. Result:
+- **BLOCK-3. The slash verbs (PGFE-3).** `/pgfe block Name-Realm left the key` → *Blocked …*.
+  `/pgfe block name-realm` (other case) → *Name-Realm is already blocked.* `/pgfe block` → one usage
+  line naming `/pgfe block Name-Realm [note]`. `/pgfe blocklist` → one chat line saying how many lines
+  went to the debug console, and the console opens on a list of every blocked leader with the date
+  added and *left the key*. `/pgfe unblock Name-Realm` → *Unblocked …*; again → *… is not on your
+  blocklist.* With every leader removed, `/pgfe blocklist` → *No leaders are blocked.* in chat and no
+  console. `/pgfe disable`, then `/pgfe block X` → the disabled line, nothing added; `/pgfe enable`.
+  Fail: a list printed into chat, a wrong count, or a Lua error. Result:
+- **BLOCK-4. The Blocked Leaders page (PGFE-3).** Settings → AddOns → this addon → *Blocked Leaders*
+  sits between General and Profiles. Its strip reads *General | Blocked leaders*. General: the *Hide
+  blocked leaders* box and a note on how the list works. Blocked leaders: a *Block a leader* heading
+  over a *Name-Realm* box, a *Note* box and *Block*, then a heading with the count and one line per
+  leader, sorted by name: the name over the date it was added (gray), its note in a box, *Remove*.
+  Type a name and press Enter → it joins the list; type a note on an entry and press Enter, close and
+  reopen the page → the note stayed. *Remove* → the line goes and that leader's groups show again on
+  the next look at the results. Header *Defaults* (with the switch off) → the switch is on again, the
+  list unchanged; its tooltip says the list is kept. Master controls → *Reset all settings* → the
+  list is still there. Log onto another character → the same list. Skins: with *Ignore settings
+  panel* off, switch skins → the page's boxes and buttons follow the skin. Fail: the page missing or
+  out of place, a widget left over after a Remove, a note lost, a reset that empties the list, a
+  per-character list, or a Lua error. Result:
+- **BLOCK-5. Realm names (PGFE-3).** Block a leader from your own realm (the listing shows no
+  realm) → the page lists them as `Name-YourRealm` (spaces dropped), and their groups hide. Block one
+  from a realm with a space, hyphen or apostrophe (Azjol-Nerub, Mal'Ganis, Area 52, Twisting Nether)
+  from the menu → their groups hide; `/pgfe unblock` with the realm typed differently (`azjolnerub`,
+  `Area52`) → *Unblocked …*. Fail: a leader not matched because of how the realm is written, or a Lua
+  error. Result:
+- **BLOCK-6. Sign-up, combat and other categories (PGFE-3).** With a leader blocked, sign up to
+  another group by left-click (and with PGF's one-click sign-up if you use it) → the sign-up dialog
+  and the application work as before; no *Interface action failed because of an AddOn* message and no
+  `ADDON_ACTION_BLOCKED` in BugSack. Right-click a group and close the menu without picking → nothing
+  happens. Enter combat (a training dummy), `/pgfe block Name-Realm` → *Blocked …*, no error (the
+  list re-filters at the next search). On Raids or Custom, type `not pgfe_blocked` into PGF's advanced
+  filter → the blocked leader's groups hide there too. Fail: a blocked action, a taint message, or a
+  Lua error. Result:
+- **BLOCK-7. Diagnostics (PGFE-3).** `/pgfe diagnostics` → the dependencies section has
+  `blocklist: entries=N hide=true menu=true tooltip=true` with N your list's size. Untick *Hide
+  blocked leaders* → `hide=false`. Fail: `menu=false` or `tooltip=false` on Retail, or a wrong
+  count. Result:
 
 ## EllesmereUI skin
 
@@ -900,6 +1002,28 @@ EllesmereUI read took a shorter path; nothing should look different.
   → the same. `/reload` while folded → the panel comes back folded with the chevron pointing down.
   Fail: a chevron pointing the wrong way for the panel's state, a chevron that changes size or shifts
   off center when it flips, a blank mark, or a Lua error. Result:
+- **SKIN-60. Under EllesmereUI the panel's checkboxes wear EllesmereUI's border on the box (RV-PGFE,
+  LibKa0s v1.132.0, SkinEUI 5).** With EllesmereUI and its Blizzard Skin installed, `/pgfe skin`, pick
+  EllesmereUI, `/reload`, and open PGF's dialog on Dungeons with the panel showing. Each checkbox on the
+  panel (*Use the extension's filters* and each filter row's box) shows EllesmereUI's border around the box itself,
+  inset from the button's edge. Hovering a box changes nothing: the panel passes EllesmereUI no
+  `hover` wash, as Premade Groups Filter's own skinned dialog does not (PGFE-REV). Fail: the border
+  drawn on the button's outer edge, or a Lua error. Result:
+- **SKIN-61. Beside Premade Groups Filter's EllesmereUI skin the panel's checkboxes match the dialog's
+  (PGFE-28, GitHub #28).** With EllesmereUI, its Blizzard Skin and Premade Groups Filter - EllesmereUI
+  Skin all enabled, `/pgfe skin`, pick EllesmereUI, `/reload`, and open PGF's dialog on Dungeons with
+  the panel showing. Run `/pgfe diagnostics` and confirm the skin section says `EllesmereUI ok=true painted=true`. Then, side by
+  side with a checkbox in PGF's dialog above: each checked box on the panel (*Use the extension's
+  filters* and the filter rows) shows a thin ring in your EllesmereUI accent color around the box and a
+  solid accent-colored square in its middle, the same size and color as the dialog's; an unchecked box
+  shows neither, only EllesmereUI's gray border. Tick and untick a few boxes → the ring and square come
+  and go with the tick. In EllesmereUI's options change the accent color → the panel's rings and
+  squares take the new color at once (or at the next open of the dialog), matching the dialog's. Take
+  a side-by-side screenshot for the issue. Then disable Premade Groups Filter - EllesmereUI Skin,
+  `/reload` → the panel's boxes are EllesmereUI's own (tinted check glyph, no ring). Fail: a ring or
+  square that differs from the dialog's in size, color or position, a ring shown on an unchecked box,
+  the old check glyph still drawn on a checked box beside the skin, a ring with the skin disabled, or
+  a Lua error. Result:
 - **SKIN-56. A new profile wears the client's default skin (AD-DS-PGFE, skinning-§2).** Settings →
   Profiles: create a new profile and switch to it → the first-run skin picker shows with Ka0s Default
   selected, and `/pgfe get skin.skin` prints `ka0s`. Switch back to your own profile → its stored skin
@@ -1009,3 +1133,9 @@ Owed from the collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTIO
 Owed from the test and sim mode re-look (`docs/test-sim/2026-12-09/`, 2026-12-09): TEST-7 (TS-1) and APPLY-31 (TS-2), new; TEST-1 and TEST-5 re-checked as amended for the test strip (TS-1), their 2026-11-04 passes cleared.
 
 Owed from the LibKa0s v1.130.0 re-vendor (`docs/revendor/2026-12-09-v1.130.0/`, 2026-12-09): COMBAT-4, new.
+
+Owed from the LibKa0s v1.132.0 re-vendor (`docs/revendor/2026-12-13-v1.132.0/`, RV-PGFE of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, 2026-12-13): TEST-8, APPLY-32 and SKIN-60, new.
+
+Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`, PGFE-28, GitHub #28): SKIN-61, new. From its PGFE-27 (GitHub #27): APPLY-33, new. From its PGFE-3 (GitHub #3): BLOCK-1 to BLOCK-7, new.
+
+Owed from the LibKa0s v1.133.0 re-vendor (`docs/revendor/2026-12-14-v1.133.0/`, RV133-PGFE of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, 2026-12-14): DIAG-5, new.

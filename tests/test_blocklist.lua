@@ -1,0 +1,292 @@
+-- tests/test_blocklist.lua — the leader blocklist (PGFE-3, issue #3): modules/Blocklist.lua, the
+-- `pgfe_blocked` env value, the managed block's clause, the search entry's menu and tooltip, the
+-- three slash verbs and the Blocked Leaders settings page.
+
+local T = _G.PGFE_TEST
+local test, assertEqual, assertTrue, assertFalse, assertNil =
+    T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
+
+local TAG = "MENU_LFG_FRAME_SEARCH_ENTRY"
+
+local function runHook(m, leader)
+    local env = {}
+    m.pgf.PGF.PutPremadeRegionInfo(env, leader)
+    return env
+end
+
+local function printed(m, s)
+    for _, line in ipairs(m.prints) do
+        if line:find(s, 1, true) then return true end
+    end
+    return false
+end
+
+-- A value that is not concat-safe, standing in for a protected ("secret") string.
+local SECRET = setmetatable({}, { __tostring = function() return "secret" end })
+
+test("blocklist: names normalize like the Regions module, with the player's realm by default", function()
+    local NS = T.enableAddon{ realmName = "Azjol-Nerub" }
+    local B = NS.Blocklist
+    local k1, d1 = B.Key("Bob-Azjol-Nerub")
+    assertEqual(k1, "bob-azjolnerub")
+    assertEqual(d1, "Bob-Azjol-Nerub")
+    assertEqual(B.Key("bob-AzjolNerub"), k1)
+    assertEqual(B.Key("  Bob-Azjol Nerub "), k1)
+    assertEqual(B.Key("BOB-Azjol'Nerub"), k1)
+    -- red under: a bare name left without the player's realm
+    local k2, d2 = B.Key("Bob")
+    assertEqual(k2, k1)
+    assertEqual(d2, "Bob-Azjol-Nerub")
+    for _, bad in ipairs({ "", "   ", "-Frostmourne", "Bob Smith", 42, SECRET }) do
+        assertNil(B.Key(bad), "refused: " .. tostring(bad))
+    end
+end)
+
+test("blocklist: add, refuse a duplicate, remove; the list is account-wide with note and date", function()
+    local NS, _, m = T.enableAddon{}
+    local B = NS.Blocklist
+    assertTrue(B.IsEmpty())
+    local ok, name = B.Add("Bob-Frostmourne", "  left the key ")
+    assertTrue(ok); assertEqual(name, "Bob-Frostmourne")
+    -- red under: the list stored per character or per profile
+    local stored = NS.addon.db.global.blocklist["bob-frostmourne"]
+    assertEqual(stored.name, "Bob-Frostmourne")
+    assertEqual(stored.note, "left the key")
+    assertEqual(type(stored.added), "number")
+    assertEqual(B.DateText(stored.added), m.date("%Y-%m-%d", stored.added))
+    local again, why = B.Add("bob-frostmourne")
+    assertFalse(again); assertEqual(why, "already")
+    assertTrue(B.IsBlocked("Bob-Frostmourne")); assertTrue(B.IsBlocked("BOB-Frostmourne"))
+    assertFalse(B.IsBlocked("Bob-Kazzak"))
+    assertTrue(B.SetNote("bob-frostmourne", "toxic"))
+    assertEqual(B.Entries()[1].note, "toxic")
+    local gone = B.Remove("Bob-Frostmourne")
+    assertTrue(gone)
+    local again2, why2 = B.Remove("Bob-Frostmourne")
+    assertFalse(again2); assertEqual(why2, "notListed")
+    assertTrue(B.IsEmpty())
+end)
+
+test("blocklist: entries sort by name, case-insensitive", function()
+    local NS = T.enableAddon{}
+    local B = NS.Blocklist
+    B.Add("zed-Kazzak"); B.Add("Amy-Kazzak"); B.Add("bob-Kazzak")
+    local names = {}
+    for i, e in ipairs(B.Entries()) do names[i] = e.name end
+    assertEqual(table.concat(names, ","), "Amy-Kazzak,bob-Kazzak,zed-Kazzak")
+end)
+
+test("blocklist: pgfe_blocked is set per result, with no re-apply, and only while hiding is on", function()
+    local NS, _, m = T.enableAddon{}
+    assertFalse(runHook(m, "Bob-Frostmourne").pgfe_blocked, "an empty list blocks nobody")
+    NS.Blocklist.Add("Bob-Frostmourne")
+    -- red under: EnvInject.Apply without the pgfe_blocked line
+    assertTrue(runHook(m, "Bob-Frostmourne").pgfe_blocked)
+    assertTrue(runHook(m, "Bob").pgfe_blocked, "a leader on the player's realm has no suffix")
+    assertFalse(runHook(m, "Amy-Frostmourne").pgfe_blocked)
+    assertFalse(runHook(m, nil).pgfe_blocked, "an unreadable leader")
+    assertFalse(runHook(m, SECRET).pgfe_blocked, "a protected leader name")
+    -- red under: EnvValue ignoring hideBlockedLeaders
+    NS.addon.Settings.Helpers.Set("hideBlockedLeaders", false)
+    assertFalse(runHook(m, "Bob-Frostmourne").pgfe_blocked)
+end)
+
+test("blocklist: the managed block carries `not pgfe_blocked`, last", function()
+    local NS = T.enableAddon{}
+    local c = NS.Expression.BuildClauses{ maxAge = 15, blocked = true }
+    assertEqual(table.concat(c, " and "), "age <= 15 and not pgfe_blocked")
+    -- red under: ToClauseOpts without blocked = true
+    assertTrue(NS.Filters.ToClauseOpts("US").blocked)
+    assertEqual(#NS.Expression.BuildClauses{}, 0, "no clause unless asked")
+end)
+
+test("blocklist: a change asks PGF to filter the shown results again, never in combat", function()
+    local NS, _, m = T.enableAddon{}
+    local calls = m.pgf.calls
+    NS.Blocklist.Add("Bob-Frostmourne")
+    assertEqual(calls.refilter, 1)
+    NS.Blocklist.Remove("Bob-Frostmourne")
+    assertEqual(calls.refilter, 2)
+    m.inCombat = true
+    NS.Blocklist.Add("Bob-Frostmourne")
+    assertEqual(calls.refilter, 2, "skipped in combat")
+end)
+
+test("blocklist: the search entry menu offers Block, then Unblock, for the listing's leader", function()
+    local NS, _, m = T.enableAddon{}
+    m.searchResults[7] = { leaderName = "Bob-Frostmourne" }
+    local root = m.openMenu(TAG, { resultID = 7 })
+    -- red under: no Menu.ModifyMenu on the search entry tag
+    assertEqual(#root.items, 2)
+    assertEqual(root.items[1].kind, "divider")
+    assertEqual(root.items[2].text, "Block leader (PGFE)")
+    m.prints = {}
+    root.items[2].fn()
+    assertTrue(NS.Blocklist.IsBlocked("Bob-Frostmourne"))
+    assertTrue(printed(m, "Blocked Bob-Frostmourne"))
+    root = m.openMenu(TAG, { resultID = 7 })
+    assertEqual(root.items[2].text, "Unblock leader (PGFE)")
+    root.items[2].fn()
+    assertFalse(NS.Blocklist.IsBlocked("Bob-Frostmourne"))
+    assertTrue(printed(m, "Unblocked Bob-Frostmourne"))
+end)
+
+test("blocklist: no menu entry without a readable leader, or while stood down", function()
+    local NS, _, m = T.enableAddon{}
+    m.searchResults[1] = { leaderName = nil }
+    m.searchResults[2] = { leaderName = SECRET }
+    m.searchResults[3] = { leaderName = "Bob-Frostmourne" }
+    assertEqual(#m.openMenu(TAG, { resultID = 1 }).items, 0)
+    assertEqual(#m.openMenu(TAG, { resultID = 2 }).items, 0)
+    assertEqual(#m.openMenu(TAG, {}).items, 0)
+    NS.addon:OnSlashCommand("disable")
+    assertEqual(#m.openMenu(TAG, { resultID = 3 }).items, 0)
+end)
+
+local function tooltip()
+    local tip = { lines = {}, shown = 0 }
+    function tip:AddLine(text) self.lines[#self.lines + 1] = text end
+    function tip:Show() self.shown = self.shown + 1 end
+    return tip
+end
+
+test("blocklist: a blocked leader's tooltip says Blocked by PGFE, whether hiding is on or off", function()
+    local NS, _, m = T.enableAddon{}
+    m.searchResults[4] = { leaderName = "Bob-Frostmourne" }
+    local tip = tooltip()
+    m.LFGListUtil_SetSearchEntryTooltip(tip, 4)
+    assertEqual(#tip.lines, 0, "not blocked yet")
+    NS.Blocklist.Add("Bob-Frostmourne")
+    NS.addon.Settings.Helpers.Set("hideBlockedLeaders", false)
+    tip = tooltip()
+    -- red under: no LFGListUtil_SetSearchEntryTooltip post-hook
+    m.LFGListUtil_SetSearchEntryTooltip(tip, 4)
+    assertEqual(#tip.lines, 1)
+    assertTrue(tip.lines[1]:find("Blocked by PGFE", 1, true) ~= nil, tip.lines[1])
+    assertEqual(tip.shown, 1, "re-shown so it resizes")
+end)
+
+test("blocklist: /pgfe block takes a name and a note; /pgfe unblock takes it off", function()
+    local NS, _, m = T.enableAddon{}
+    m.prints = {}
+    NS.addon:OnSlashCommand("block Bob-Frostmourne left the key at 2 minutes")
+    assertEqual(NS.Blocklist.Entries()[1].note, "left the key at 2 minutes")
+    assertTrue(printed(m, "Blocked Bob-Frostmourne"))
+    m.prints = {}
+    NS.addon:OnSlashCommand("block bob-frostmourne")
+    assertTrue(printed(m, "Bob-Frostmourne is already blocked."))
+    m.prints = {}
+    NS.addon:OnSlashCommand("block")
+    assertEqual(#m.prints, 1, "one usage line")
+    assertTrue(printed(m, "/pgfe block Name-Realm [note]"))
+    NS.addon:OnSlashCommand("unblock Bob-Frostmourne")
+    assertTrue(NS.Blocklist.IsEmpty())
+    m.prints = {}
+    NS.addon:OnSlashCommand("unblock Bob-Frostmourne")
+    assertTrue(printed(m, "is not on your blocklist"))
+end)
+
+test("blocklist: /pgfe blocklist answers in chat when empty, else reports to the console", function()
+    local NS, _, m = T.enableAddon{}
+    m.prints = {}
+    NS.addon:OnSlashCommand("blocklist")
+    assertEqual(#m.prints, 1)
+    assertTrue(printed(m, "No leaders are blocked."))
+    NS.Blocklist.Add("Bob-Frostmourne", "toxic")
+    NS.Blocklist.Add("Amy-Kazzak")
+    m.prints = {}
+    NS.addon:OnSlashCommand("blocklist")
+    -- red under: the list printed line by line to chat (debug-logging-§15)
+    assertEqual(#m.prints, 1, "one pointer line")
+    assertTrue(printed(m, "lines written to the debug console"), m.prints[1])
+end)
+
+-- The settings page, rendered as the client does, on the tab `key`.
+local function openPage(NS, m, key)
+    local H = NS.addon.Settings.Helpers
+    local p = m.__subcategories["Blocked Leaders"]
+    assertTrue(p ~= nil, "the Blocked Leaders page is registered")
+    p:Show(); p:__fire("OnShow")
+    if key then H.SelectTab("blocklist", key) end
+    return H.__panelFor("blocklist")
+end
+
+local function flatten(ctx)
+    local out = {}
+    local function walk(w)
+        out[#out + 1] = w
+        for _, c in ipairs(w.children or {}) do walk(c) end
+    end
+    for _, w in ipairs(ctx.scroll.children) do walk(w) end
+    return out
+end
+
+test("blocklist page: a General tab with the switch, then the Blocked leaders list tab", function()
+    local NS, _, m = T.enableAddon{}
+    local ctx = openPage(NS, m)
+    local labels = {}
+    for i, b in ipairs(ctx.__tabLayout.buttons) do labels[i] = b.__ka0sTabTipLabel end
+    assertEqual(table.concat(labels, " | "), "General | Blocked leaders")
+    local box
+    for _, w in ipairs(flatten(ctx)) do if w.type == "CheckBox" then box = w end end
+    assertEqual(box and box.labelText, "Hide blocked leaders")
+    -- The page's rows are its own: General's strip is unchanged.
+    local row = NS.addon.Settings.Helpers.FindSchema("hideBlockedLeaders")
+    assertEqual(row.page, "blocklist")
+end)
+
+test("blocklist page: the list tab adds, lists and removes leaders", function()
+    local NS, _, m = T.enableAddon{}
+    NS.Blocklist.Add("Bob-Frostmourne", "toxic")
+    local all = flatten(openPage(NS, m, "list"))
+    local nameBox, blockBtn, removeBtn, noteBox
+    for _, w in ipairs(all) do
+        if w.type == "EditBox" and w.labelText == "Name-Realm" then nameBox = w end
+        if w.type == "Button" and w.text == "Block" then blockBtn = w end
+        if w.type == "Button" and w.text == "Remove" then removeBtn = w end
+        if w.type == "EditBox" and w.text == "toxic" then noteBox = w end
+    end
+    assertTrue(nameBox ~= nil and blockBtn ~= nil, "the add line is drawn")
+    assertTrue(removeBtn ~= nil, "the entry has Remove")
+    assertTrue(noteBox ~= nil, "the entry's note is drawn")
+    noteBox:__fire("OnEnterPressed", "left the key")
+    assertEqual(NS.Blocklist.Entries()[1].note, "left the key")
+    nameBox:SetText("Amy-Kazzak")
+    blockBtn:__fire("OnClick")
+    assertTrue(NS.Blocklist.IsBlocked("Amy-Kazzak"))
+    removeBtn:__fire("OnClick")
+    assertFalse(NS.Blocklist.IsBlocked("Bob-Frostmourne"))
+end)
+
+test("blocklist page: Defaults restores the switch and keeps the list", function()
+    local NS, _, m = T.enableAddon{}
+    local H = NS.addon.Settings.Helpers
+    NS.Blocklist.Add("Bob-Frostmourne")
+    H.Set("hideBlockedLeaders", false)
+    local ctx = openPage(NS, m)
+    ctx.panel.defaultsOnClick()
+    assertTrue(H.Get("hideBlockedLeaders"))
+    assertTrue(NS.Blocklist.IsBlocked("Bob-Frostmourne"))
+    -- Reset all settings is a profile reset: the account-wide list survives it too.
+    H.RestoreAllDefaults()
+    assertTrue(NS.Blocklist.IsBlocked("Bob-Frostmourne"))
+end)
+
+test("blocklist: diagnostics reports the list and both hooks", function()
+    local NS = T.enableAddon{}
+    NS.Blocklist.Add("Bob-Frostmourne")
+    local lines = {}
+    local out = {}
+    function out.add(_, _, fmt, ...)
+        local args = { ... }
+        for i = 1, select("#", ...) do args[i] = tostring(args[i]) end
+        lines[#lines + 1] = (fmt:gsub("%%s", function() return table.remove(args, 1) end))
+    end
+    function out.joined() end
+    function out.list() end
+    for _, sec in ipairs(NS.Diagnostics.Sections()) do
+        if sec[1] == "dependencies" then sec[2](out) end
+    end
+    local text = table.concat(lines, "\n")
+    assertTrue(text:find("blocklist: entries=1 hide=true menu=true tooltip=true", 1, true) ~= nil, text)
+end)

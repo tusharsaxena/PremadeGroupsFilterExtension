@@ -33,7 +33,7 @@ test("apply: N=14 ticks AOF/RLP/BV/KR, writes block, triggers, searches", functi
     local s = m.pgf.panel.state
     assertTrue(s.dungeon5 and s.dungeon6 and s.dungeon7 and s.dungeon8)
     assertFalse(s.dungeon1 or s.dungeon2 or s.dungeon3 or s.dungeon4)
-    assertEqual(NS.Expression.Normalize(s.expression), "( not pgfe_on or ( age <= 15 ) )")
+    assertEqual(NS.Expression.Normalize(s.expression), "( not pgfe_on or ( age <= 15 and not pgfe_blocked ) )")
     assertEqual(m.pgf.calls.trigger, 1); assertEqual(m.pgf.calls.refresh, 1)
     assertEqual(NS.Apply.LastRange, "14-14")
 end)
@@ -93,7 +93,7 @@ test("apply: keeps user text; clear restores it", function()
     local f = NS.Filters.Get(); f.keyLevel = 14; f.compositionEnabled = true; f.noSameSpec = true
     NS.Apply.Run{}
     assertEqual(NS.Expression.Normalize(m.pgf.panel.state.expression),
-        "( not pgfe_on or ( pgfe_samespec == 0 ) ) and ( voice or myrealm )")
+        "( not pgfe_on or ( pgfe_samespec == 0 and not pgfe_blocked ) ) and ( voice or myrealm )")
     NS.Apply.Clear()
     assertEqual(m.pgf.panel.state.expression, "voice or myrealm")
 end)
@@ -406,6 +406,16 @@ test("apply: Clear restores the dungeon ticks Apply replaced", function()
     assertTrue(NS.Apply.Clear())
     assertEqual(ticks(s), "10100000")
     assertEqual(NS.addon.db.char.dungeonSnapshot, nil, "the snapshot is spent")
+end)
+
+-- red under: the old L.CLEAR_TOOLTIP, which said the dungeon checkboxes "stay as they are"
+-- (LibKa0s#135, PGFE-RM-1)
+test("apply: the Clear tooltip says the checkboxes go back to how they were before Apply", function()
+    local NS = T.newAddon()
+    local tip = NS.L.CLEAR_TOOLTIP
+    assertFalse(tip:find("stay as they are", 1, true) ~= nil, "no claim that the checkboxes stay")
+    assertTrue(tip:find("before you pressed Apply", 1, true) ~= nil, "it says Clear restores them")
+    assertTrue(tip:find("your own text", 1, true) ~= nil, "and that your own text is kept")
 end)
 
 -- red under: snapshot on every Apply instead of only when none is held

@@ -55,6 +55,10 @@ local function playerRealm()
     return homeRealm
 end
 
+--- The player's realm name as the client gives it (spaces kept), or nil before the client has one.
+--- Read by modules/Blocklist.lua for a typed name with no realm.
+Regions.PlayerRealm = playerRealm
+
 --- The region key for a name whose checks the caller already made: `portal` is GetPortal()'s
 --- non-nil answer and `name` a concat-safe, non-empty string (RegionTags.Tag, PGE-51).
 function Regions.GetRegionUnchecked(portal, name)

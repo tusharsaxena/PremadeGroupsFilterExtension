@@ -40,6 +40,18 @@ wearing `-` or `+`, its tooltip above it by a relative point, and no settings ma
 the library's too). The addon builds no `DragHandle`, so the drag strip's settings mark has nothing to
 turn on.
 
+**No stock minimize mark: the chevron stays (standard v2.132.0, ruling D1, B).** standalone-windows' *The
+minimize mark* puts `W.HeaderButtons`' `spec.minimize` and one `W.Fold` on every titled window, and names this
+panel as the case that keeps its own collapse instead: the chevron mirrors Premade Groups Filter's own dialog,
+which the panel is docked under and matches (the host-matched surface, as its strata is, *Frame layering*
+below). The collapse already folds the panel to its title band and stores the state in the profile
+(`profile.panelCollapsed`), and the panel stores no size or position for a fold to disturb, since it is
+anchored to the dialog (or centered, session-only, in the test mode). So the M6 minimize rollout
+(Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, `MIN-PGFE`) adopts nothing
+here; the ruling is recorded in `ARCHITECTURE.md`'s `## Documented deviations`. The addon has no other titled
+window: the LibKa0s debug console carries the stock mark from the library itself (DebugLogWindow minor 6,
+LibKa0s v1.133.0, smoke DIAG-5), and its copy window is a carved-out companion.
+
 ## Tooltip placement
 
 Every tooltip this addon places itself follows standalone-windows *Tooltip placement* through

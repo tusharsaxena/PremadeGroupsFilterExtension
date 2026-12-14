@@ -39,3 +39,15 @@ Compat.RealmKey = CompatLib and CompatLib.RealmKey or function()
     if type(realm) ~= "string" or realm == "" then return nil end
     return realm
 end
+
+-- Contract: is the addon `name` loaded? C_AddOns.IsAddOnLoaded's second answer (loaded, not merely
+-- loading), the first on a client that answers one; false without C_AddOns or when it raises. Read
+-- by settings/Panel.lua (the Skin tab's advisory) and modules/PanelAccent.lua (PGFE-28).
+Compat.IsAddOnLoaded = function(name)
+    local api = C_AddOns
+    if type(api) ~= "table" or type(api.IsAddOnLoaded) ~= "function" then return false end
+    local ok, first, second = pcall(api.IsAddOnLoaded, name)
+    if not ok then return false end
+    if second ~= nil then return second == true end
+    return first == true
+end

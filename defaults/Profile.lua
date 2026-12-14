@@ -6,7 +6,8 @@ local _, NS = ...
 --   profile  master settings (options-ui-§15), the General page's two feature switches, the
 --            region tag colors (its Region tags tab) and the attached panel's collapsed state;
 --   char     the filter options, PER CHARACTER by the owner's requirement;
---   global   the schema stamp, the named presets (shared by every character) and LibDBIcon's table.
+--   global   the schema stamp, the named presets (shared by every character), the leader blocklist
+--            (modules/Blocklist.lua, keyed by normalized name-realm) and LibDBIcon's table.
 --
 -- The Master controls rows are composed by LibKa0s-Options-1.0, so their values live here too: with
 -- the library absent the schema has no `enabled` row, and a schema-only defaults tree would hand
@@ -41,6 +42,7 @@ NS.C = {
         enabled        = true,    -- master switch (the `disabled` hold reads it)
         filtersActive  = true,    -- Use the extension's filters (General > Filters)
         showRegionTags = true,    -- the region tag on Group Finder rows (General > Region tags)
+        hideBlockedLeaders = true, -- hide groups led by a blocked leader (Blocked Leaders > General)
         panelCollapsed = false,   -- the attached panel folded to its title bar (modules/Panel.lua)
         regionColors   = regionColors(), -- the region tags' colors (General > Region tags)
         -- The skin this addon wears (core/SkinSetup.lua; General > Skin, skinning-§2): the client's
@@ -69,5 +71,5 @@ NS.C = {
     },
 
     -- schemaVersion is 0, never the current version (savedvariables-§1).
-    GLOBAL_DEFAULTS = { schemaVersion = 0, presets = {}, minimap = { hide = false } },
+    GLOBAL_DEFAULTS = { schemaVersion = 0, presets = {}, blocklist = {}, minimap = { hide = false } },
 }

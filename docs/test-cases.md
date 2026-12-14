@@ -180,7 +180,7 @@ Total.
 - filters: ApplySmartLevel sets the level from the season only when Smart is on
 - filters: composition applies only while its box is on
 
-### test_presets.lua (10)
+### test_presets.lua (22)
 
 - presets: save/load round-trip is a deep copy into the same table
 - presets: list sorted, delete, bad names, missing
@@ -192,6 +192,18 @@ Total.
 - presets: Save and Load select; Delete of the selected one clears it
 - presets: a selection whose preset is gone from the shared registry reads as none, and the read writes nothing
 - presets: login drops a selection whose preset another character deleted
+- presets: a preset saves and restores PGF's own Dungeons settings through the bridge
+- presets: only the user's part of the advanced filter is stored, so a load never doubles the block
+- presets: a damaged [pgfe] block leaves the advanced filter out of the preset, with one note
+- presets: dungeon ticks are stored by challenge-mode id and follow a row move; a stale id ticks nothing
+- presets: while an Apply holds the player's picks those are saved, and a load drops the snapshot
+- presets: an older preset with no PGF part leaves PGF untouched and says so once
+- presets: the PGF part never lands in the extension's filter options
+- presets: PGF missing or changed saves and loads the extension's part with one note
+- presets: off the Dungeons category the PGF part is skipped with one note
+- presets: minimized on Dungeons, a load writes PGF's state for its next Init and does not Init now
+- presets: in combat a load skips the PGF part with one note; a save still reads it
+- presets: a PGF part survives a reload
 
 ### test_envinject.lua (14)
 
@@ -209,6 +221,24 @@ Total.
 - envinject: a non-function PutPremadeRegionInfo leaves the hook off without raising
 - envinject: a protected leader name injects no region
 - envinject: a spec refresh logs the keywords once, and again only when they change
+
+### test_blocklist.lua (15)
+
+- blocklist: names normalize like the Regions module, with the player's realm by default
+- blocklist: add, refuse a duplicate, remove; the list is account-wide with note and date
+- blocklist: entries sort by name, case-insensitive
+- blocklist: pgfe_blocked is set per result, with no re-apply, and only while hiding is on
+- blocklist: the managed block carries `not pgfe_blocked`, last
+- blocklist: a change asks PGF to filter the shown results again, never in combat
+- blocklist: the search entry menu offers Block, then Unblock, for the listing's leader
+- blocklist: no menu entry without a readable leader, or while stood down
+- blocklist: a blocked leader's tooltip says Blocked by PGFE, whether hiding is on or off
+- blocklist: /pgfe block takes a name and a note; /pgfe unblock takes it off
+- blocklist: /pgfe blocklist answers in chat when empty, else reports to the console
+- blocklist page: a General tab with the switch, then the Blocked leaders list tab
+- blocklist page: the list tab adds, lists and removes leaders
+- blocklist page: Defaults restores the switch and keeps the list
+- blocklist: diagnostics reports the list and both hooks
 
 ### test_regiontags.lua (16)
 
@@ -250,7 +280,7 @@ Total.
 - bridge: env hook refuses when the seam is missing
 - bridge: HookDialog wires SwitchToPanel and both scripts
 
-### test_apply.lua (39)
+### test_apply.lua (40)
 
 - apply: the module publishes its namespace table
 - apply: N=14 ticks AOF/RLP/BV/KR, writes block, triggers, searches
@@ -289,6 +319,7 @@ Total.
 - apply: a Clear refusal and a Clear success each write one [Clear] line
 - apply: a filtersActive toggle writes one [Apply] toggled line
 - apply: Clear restores the dungeon ticks Apply replaced
+- apply: the Clear tooltip says the checkboxes go back to how they were before Apply
 - apply: a second Apply keeps the first snapshot, so Clear still restores the player's picks
 - apply: a refused Apply takes no snapshot, and a Clear with none leaves the ticks alone
 
@@ -476,7 +507,7 @@ Total.
 - skin: a pick while stood down builds nothing; the stand-up shows the same panel in the new skin
 - skin: modules/Panel.lua and modules/PanelRows.lua type no color: no literal SetTextColor, tooltip color or markup
 
-### test_titlebar.lua (12)
+### test_titlebar.lua (13)
 
 - title bar: every control on the filter panel's title band shows its tooltip, in every skin
 - title bar: the tooltip opens above its control (PlaceAttached), not below
@@ -490,6 +521,7 @@ Total.
 - title bar: the marks are W.HeaderButtons', left to right collapse · settings, and no close
 - title bar: the settings mark hides PGF's dialog, then opens this addon's settings
 - title bar: without the library the collapse toggle still shows its tooltip above it
+- title bar: the panel keeps its chevron and carries no stock minimize mark (ruling D1, B)
 
 ### test_tooltips.lua (10)
 
@@ -529,7 +561,7 @@ Total.
 - skin tools: a host release is chained onto the skin's restore, both run
 - skin tools: the debug console is painted for this owner
 
-### test_skin_eui.lua (17)
+### test_skin_eui.lua (23)
 
 - eui migration: with EllesmereUI, every profile but an explicit false moves to skin.source eui
 - eui migration: without EllesmereUI every profile keeps the Ka0s source
@@ -545,6 +577,12 @@ Total.
 - eui: no addon file reaches the library-internal __DrawsKey
 - eui: the collapsed panel folds to EllesmereUI's 25px shell bar
 - eui: the title-bar marks are the strip's art, never EllesmereUI's box or a worded PageButton
+- eui accent: beside PGF's EllesmereUI skin every box gets the ring and the accent square
+- eui accent: the ring follows the box's state on every refresh
+- eui accent: a live EllesmereUI accent change recolors the square and the ring
+- eui accent: without PGF's EllesmereUI skin loaded the boxes stay EllesmereUI's own
+- eui accent: before EllesmereUI paints, or on another source, there is no ring
+- eui accent: the square snaps to whole pixels with the box's parity
 - eui diagnostics: the skin section names the key the library draws by, in every state
 - eui diagnostics: the skin section reports the choice and the library's EllesmereUI gate
 - friz migration: a stored Ka0s Friz Quadrata TT moves to Ka0s Ubuntu in every profile, Blizzard's Friz kept
@@ -571,7 +609,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_testmode.lua (26)
+### test_testmode.lua (27)
 
 - test mode: /pgfe test shows the panel alone, centered on UIParent, and again puts it away
 - test mode: /pgfe test on and off set it, and repeat calls change nothing
@@ -599,6 +637,7 @@ Total.
 - test mode: /pgfe skin with the panel hidden turns it on, and every close puts it back
 - test mode: with PGF's dialog open, /pgfe skin and its close change nothing
 - test mode: the eye toggles it, and a mode the player turned on stays after the close
+- test mode: nothing the mode draws names the player's real character or realm
 
 ### test_sample_names.lua (2)
 
@@ -794,11 +833,12 @@ Total.
 | test_season.lua | 8 |
 | test_expression.lua | 22 |
 | test_filters.lua | 12 |
-| test_presets.lua | 10 |
+| test_presets.lua | 22 |
 | test_envinject.lua | 14 |
+| test_blocklist.lua | 15 |
 | test_regiontags.lua | 16 |
 | test_bridge.lua | 18 |
-| test_apply.lua | 39 |
+| test_apply.lua | 40 |
 | test_panel.lua | 52 |
 | test_panel_layout.lua | 37 |
 | test_layers.lua | 9 |
@@ -806,14 +846,14 @@ Total.
 | test_skinsetup.lua | 23 |
 | test_launcher_skin_entry.lua | 1 |
 | test_skin.lua | 24 |
-| test_titlebar.lua | 12 |
+| test_titlebar.lua | 13 |
 | test_tooltips.lua | 10 |
 | test_menu_selected.lua | 2 |
 | test_skin_picker.lua | 17 |
-| test_skin_eui.lua | 17 |
+| test_skin_eui.lua | 23 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
-| test_testmode.lua | 26 |
+| test_testmode.lua | 27 |
 | test_sample_names.lua | 2 |
 | test_reset.lua | 10 |
 | test_diagnostics.lua | 6 |
@@ -829,4 +869,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **639** |
+| **Total** | **675** |

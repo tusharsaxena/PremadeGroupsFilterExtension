@@ -115,6 +115,7 @@ NS.SKIN_FALLBACK = {
     ["text.disabled"] = { 0.5, 0.5, 0.5, 1 },
     ["input.text"]    = { 0.9, 0.9, 0.9, 1 },
     ["gtip.line"]     = { 1, 0.82, 0, 1 },
+    ["sem.bad"]       = { 1, 0.33, 0.33, 1 },   -- the "Blocked by PGFE" tooltip line (modules/Blocklist.lua)
     ["pg.tipName"]    = { 1, 1, 1, 1 },
     ["pg.regionUnknown"] = { 157 / 255, 157 / 255, 157 / 255, 1 },
 }
