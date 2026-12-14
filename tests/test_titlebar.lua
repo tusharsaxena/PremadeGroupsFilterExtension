@@ -251,3 +251,30 @@ test("title bar: without the library the collapse toggle still shows its tooltip
     assertEqual(hover(m, b).text, NS.L.PANEL_EXPAND_TIP, "and its words")
     b:__fire("OnLeave")
 end)
+
+-- MIN-PGFE (ruling D1, B of Ka0sAddonsCommonTasks docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md;
+-- standalone-windows *The minimize mark*, standard v2.132.0): the panel keeps its chevron, which
+-- mirrors Premade Groups Filter's own dialog, and takes no stock minimize mark and no W.Fold. Red the
+-- day a re-vendor or an edit hands the panel's strip a `minimize` spec, a second collapse control.
+test("title bar: the panel keeps its chevron and carries no stock minimize mark (ruling D1, B)", function()
+    local NS = setup()
+    local f = NS.Panel.frame
+    local faces = { ["minimi" .. "se"] = true, expand = true }
+    local seen = {}
+    local function walk(frame, depth)
+        for _, c in ipairs(rawget(frame, "__children") or {}) do
+            local art = type(c.GetArt) == "function" and c:GetArt() or nil
+            if art then seen[art] = true end
+            assertTrue(not faces[art], "no mark on the panel draws the stock minimize faces: " .. tostring(art))
+            if depth < 4 then walk(c, depth + 1) end
+        end
+    end
+    walk(f, 0)
+    assertTrue(seen["chevron-up"] and seen.settings, "the walk reaches the strip's marks, so it can see one")
+    assertEqual(rawget(f, "fold"), nil, "no W.Fold on the panel")
+    assertEqual(f.collapseMark:GetArt(), "chevron-up", "the collapse is the chevron")
+    f.collapseMark:__fire("OnClick", "LeftButton")
+    assertTrue(NS.db.profile.panelCollapsed, "the chevron folds the panel and stores it in the profile")
+    walk(f, 0)
+    f.collapseMark:__fire("OnClick", "LeftButton")
+end)

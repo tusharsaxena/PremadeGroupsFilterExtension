@@ -507,7 +507,7 @@ Total.
 - skin: a pick while stood down builds nothing; the stand-up shows the same panel in the new skin
 - skin: modules/Panel.lua and modules/PanelRows.lua type no color: no literal SetTextColor, tooltip color or markup
 
-### test_titlebar.lua (12)
+### test_titlebar.lua (13)
 
 - title bar: every control on the filter panel's title band shows its tooltip, in every skin
 - title bar: the tooltip opens above its control (PlaceAttached), not below
@@ -521,6 +521,7 @@ Total.
 - title bar: the marks are W.HeaderButtons', left to right collapse · settings, and no close
 - title bar: the settings mark hides PGF's dialog, then opens this addon's settings
 - title bar: without the library the collapse toggle still shows its tooltip above it
+- title bar: the panel keeps its chevron and carries no stock minimize mark (ruling D1, B)
 
 ### test_tooltips.lua (10)
 
@@ -845,7 +846,7 @@ Total.
 | test_skinsetup.lua | 23 |
 | test_launcher_skin_entry.lua | 1 |
 | test_skin.lua | 24 |
-| test_titlebar.lua | 12 |
+| test_titlebar.lua | 13 |
 | test_tooltips.lua | 10 |
 | test_menu_selected.lua | 2 |
 | test_skin_picker.lua | 17 |
@@ -868,4 +869,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **674** |
+| **Total** | **675** |
