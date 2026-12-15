@@ -1,0 +1,8 @@
+FF-REV PASS (independent review of master..0fbedba50fa429756f39349d85f5274bcb121d17, 2026-12-15): no defects.
+- Gate: retail only, lua tests/run.lua 691 passed / 0 failed / 1 skipped; ka0s-bounded luacheck 0/0 in 83 files.
+- Routing: the filter panel is the addon's one standalone window; every show/hide goes through NS.FadeSetShown/FadeHide (UpdateVisibility, stand-down); the build-time Hide precedes any fader. Inner rows, strip, tooltips, menus left out per C8.
+- Logical state: Panel.IsShown and OnPanelSeasonData read NS.FadeShown; alone panel docks from OnHide after its fade-out.
+- Mutation check: restoring plain f:SetShown and dropping the OnHide dock turns 6 test_fade cases red.
+- Window tab: General, after Region tags, before Skin; window.fade/fadeIn/fadeOut defaults true/0.2/0.2, profile-scoped (reset with the profile); owner = addonName so library windows (debug console, copy, skin picker) follow it.
+- Folded marker: panel folds by its own chevron (no W.Fold); its own word kept per the v2.133.0 exemption, named in docs; strip hidden while collapsed.
+- libs/LibKa0s and tests/_kit identical to LibKa0s v1.134.0 (apart from the declared icon prune); eol CRLF; largest file 821 lines; smoke FADE-1..9 Results blank; badge 691/691 and inventory match.
