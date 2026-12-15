@@ -180,7 +180,7 @@ Total.
 - filters: ApplySmartLevel sets the level from the season only when Smart is on
 - filters: composition applies only while its box is on
 
-### test_presets.lua (22)
+### test_presets.lua (23)
 
 - presets: save/load round-trip is a deep copy into the same table
 - presets: list sorted, delete, bad names, missing
@@ -204,6 +204,7 @@ Total.
 - presets: minimized on Dungeons, a load writes PGF's state for its next Init and does not Init now
 - presets: in combat a load skips the PGF part with one note; a save still reads it
 - presets: a PGF part survives a reload
+- presets: on the panel alone in test mode, a preset saves and loads PGF's Dungeons part when the closed dialog was last on Dungeons, and says so once when it never was
 
 ### test_envinject.lua (14)
 
@@ -222,7 +223,7 @@ Total.
 - envinject: a protected leader name injects no region
 - envinject: a spec refresh logs the keywords once, and again only when they change
 
-### test_blocklist.lua (15)
+### test_blocklist.lua (19)
 
 - blocklist: names normalize like the Regions module, with the player's realm by default
 - blocklist: add, refuse a duplicate, remove; the list is account-wide with note and date
@@ -232,11 +233,15 @@ Total.
 - blocklist: a change asks PGF to filter the shown results again, never in combat
 - blocklist: the search entry menu offers Block, then Unblock, for the listing's leader
 - blocklist: no menu entry without a readable leader, or while stood down
+- blocklist: a protected leader string (concat-unsafe) is never matched, menued or tooltipped
 - blocklist: a blocked leader's tooltip says Blocked by PGFE, whether hiding is on or off
+- blocklist: a non-ASCII leader blocked from the menu is matched on every listing they lead and listed under their own spelling
 - blocklist: /pgfe block takes a name and a note; /pgfe unblock takes it off
 - blocklist: /pgfe blocklist answers in chat when empty, else reports to the console
 - blocklist page: a General tab with the switch, then the Blocked leaders list tab
+- blocklist page: the General tab previews the tooltip line in the skin's bad color, the hook's own string
 - blocklist page: the list tab adds, lists and removes leaders
+- blocklist page: the list tab says when it is empty, and lists a long list sorted under its count
 - blocklist page: Defaults restores the switch and keeps the list
 - blocklist: diagnostics reports the list and both hooks
 
@@ -561,7 +566,7 @@ Total.
 - skin tools: a host release is chained onto the skin's restore, both run
 - skin tools: the debug console is painted for this owner
 
-### test_skin_eui.lua (23)
+### test_skin_eui.lua (24)
 
 - eui migration: with EllesmereUI, every profile but an explicit false moves to skin.source eui
 - eui migration: without EllesmereUI every profile keeps the Ka0s source
@@ -583,6 +588,7 @@ Total.
 - eui accent: without PGF's EllesmereUI skin loaded the boxes stay EllesmereUI's own
 - eui accent: before EllesmereUI paints, or on another source, there is no ring
 - eui accent: the square snaps to whole pixels with the box's parity
+- eui accent: on the panel alone in test mode the ring and square show on checked boxes, snapped at the alone scale, and docking again keeps them
 - eui diagnostics: the skin section names the key the library draws by, in every state
 - eui diagnostics: the skin section reports the choice and the library's EllesmereUI gate
 - friz migration: a stored Ka0s Friz Quadrata TT moves to Ka0s Ubuntu in every profile, Blizzard's Friz kept
@@ -833,9 +839,9 @@ Total.
 | test_season.lua | 8 |
 | test_expression.lua | 22 |
 | test_filters.lua | 12 |
-| test_presets.lua | 22 |
+| test_presets.lua | 23 |
 | test_envinject.lua | 14 |
-| test_blocklist.lua | 15 |
+| test_blocklist.lua | 19 |
 | test_regiontags.lua | 16 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 40 |
@@ -850,7 +856,7 @@ Total.
 | test_tooltips.lua | 10 |
 | test_menu_selected.lua | 2 |
 | test_skin_picker.lua | 17 |
-| test_skin_eui.lua | 23 |
+| test_skin_eui.lua | 24 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
 | test_testmode.lua | 27 |
@@ -869,4 +875,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **675** |
+| **Total** | **681** |

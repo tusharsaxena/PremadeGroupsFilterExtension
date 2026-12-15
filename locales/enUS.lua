@@ -80,6 +80,9 @@ L.MSG_INACTIVE     = "The extension's filters are off; tick Use the extension's 
 L.MENU_BLOCK_LEADER    = "Block leader (PGFE)"
 L.MENU_UNBLOCK_LEADER  = "Unblock leader (PGFE)"
 L.TOOLTIP_BLOCKED      = "Blocked by PGFE"
+-- The Blocked Leaders page's General tab previews that line under this lead-in (TS-1 of
+-- docs/test-sim/2026-12-14/)
+L.BLOCKED_TOOLTIP_PREVIEW = "A blocked leader's listing ends its tooltip with:"
 L.MSG_BLOCKED          = "Blocked %s. Groups they lead are hidden while Hide blocked leaders is on."
 L.MSG_UNBLOCKED        = "Unblocked %s."
 L.MSG_BLOCK_ALREADY    = "%s is already blocked."

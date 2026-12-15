@@ -344,3 +344,54 @@ test("presets: a PGF part survives a reload", function()
     local NS2 = reboot(_G.PremadeGroupsFilterExtensionDB)
     assertEqual(NS2.addon.db.global.presets.push.pgf.fields.mprating.min, "2400")
 end)
+
+-- TS-5 of docs/test-sim/2026-12-14/: on the panel alone (`/pgfe test`, PGF's dialog closed) Save as
+-- and the Presets menu run Presets.Save and Load as docked, and the PGF part follows the category
+-- the CLOSED dialog was last on (Bridge.IsDungeonCategory reads activeId, not IsShown). Additive: it
+-- pins what the live test mode already draws.
+test("presets: on the panel alone in test mode, a preset saves and loads PGF's Dungeons part when the closed dialog was last on Dungeons, and says so once when it never was", function()
+    -- red under: IsDungeonCategory reading IsShown (the part skipped whenever the dialog is closed),
+    -- or a load that errors on the hidden panel.
+    local NS, _, m = T.enableAddon()
+    NS.addon.Settings.Helpers.HideSkinPicker()
+    local d, presets = m.pgf.dialog, NS.addon.db.global.presets
+    local onId, onPanel = d.activeId, d.activePanel
+    local function saveAs(name)
+        m.StaticPopupDialogs.PGFE_PRESET_SAVE_AS.OnAccept({ EditBox = { GetText = function() return name end } })
+    end
+    local function alone()
+        local f = NS.Panel.frame
+        return f ~= nil and f:IsShown() and f.alone == true
+    end
+    local NOT_DUNGEONS = NS.L.MSG_PRESET_PGF_NOT_DUNGEONS
+    -- Never opened this session: the dialog has no category yet.
+    d.shown, d.activeId, d.activePanel = false, nil, nil
+    NS.Panel.UpdateVisibility()
+    NS.addon:OnSlashCommand("test")
+    assertTrue(alone(), "the panel shows alone")
+    NS.Filters.Set("smartKeyLevel", false)
+    NS.Filters.Set("keyLevel", 17)
+    m.prints = {}
+    saveAs("alone")
+    assertEqual(pgfLine(m, NOT_DUNGEONS), 1, "one note")
+    assertEqual(presets.alone.pgf, nil, "no PGF part")
+    assertEqual(presets.alone.keyLevel, 17, "the extension's options are stored")
+    -- Opened on Dungeons, a row set, then closed: the panel is alone again.
+    d.activeId, d.activePanel = onId, onPanel
+    local st = setPGF(NS, m)
+    NS.Panel.UpdateVisibility()
+    assertTrue(alone(), "still alone with the dialog closed")
+    m.prints = {}
+    saveAs("alone b")
+    assertEqual(pgfLine(m, NOT_DUNGEONS), 0, "no note: the closed dialog is on Dungeons")
+    assertEqual(presets["alone b"].pgf.fields.mprating.min, "2400", "the PGF part is stored")
+    st.mprating.min = "1000"
+    local init = m.pgf.calls.init
+    m.prints = {}
+    local ok, err = pcall(NS.Panel.SelectPreset, "alone b")
+    assertTrue(ok, tostring(err))
+    assertEqual(pgfLine(m, NOT_DUNGEONS), 0, "no note on the load")
+    assertEqual(st.mprating.min, "2400", "the rating is back in PGF's dungeon state")
+    assertEqual(m.pgf.calls.init, init + 1, "Commit Inits the hidden dialog's active panel")
+    assertTrue(alone() and NS.Panel.IsTestMode(), "and the panel stays alone in test mode")
+end)

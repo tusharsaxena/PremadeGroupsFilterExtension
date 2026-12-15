@@ -29,7 +29,8 @@ re-vendored to LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`), then v1.
 v1.131.1 hotfix (commit `RV-1311`, back-filled by `docs/revendor/2026-12-13-v1.131.1-v1.131.1/`), then
 v1.132.0 (`docs/revendor/2026-12-13-v1.132.0/`) and v1.133.0 (`docs/revendor/2026-12-14-v1.133.0/`), and the
 settings-rework and test and sim mode passes ran
-(`docs/settings-rework/2026-12-09/`, `docs/test-sim/2026-12-09/`). The
+(`docs/settings-rework/2026-12-09/`, `docs/test-sim/2026-12-09/`), and the test and sim re-look of
+the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`). The
 newest automated-test record is `docs/automated-tests/20261210-234040/`, the green release run for
 2.0.0.
 
