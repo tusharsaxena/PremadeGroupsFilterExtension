@@ -57,6 +57,15 @@ panel with nobody in it), so the guard keeps it that way. `test_menu_selected` p
 menus mark their selection apart from a plain row under every shipped skin (skinning-§4, *A selected
 entry reads apart*).
 
+`test_fade` (FF-2, LibKa0s#98, kit revision 76) pins the General > Window tab's three rows, their
+place before Skin and the config the library reads (`W.FadeConfig`), and the filter panel's fades
+docked and alone: in, out, a reversal by a double toggle, 0 s and the switch off, an alone panel
+fading out where it stands and docking once hidden, and the stand-down. The kit runs every fade
+instantly, so the other suites' end states need nothing; the ramp cases switch the library to
+`W.FadeMode("live")`, step it with `W.FadeStep` and put the mode back with `W.FadeMode(nil)`. The
+mock's `Hide` runs no `OnHide`, so the alone case fires it itself (`f:__fire("OnHide")`), as the
+client does on the fade-out's real Hide.
+
 `lua tests/run.lua --list` prints the case inventory; it is committed as
 [`test-cases.md`](test-cases.md), and its pass count is the README's `[tests]` badge. Regenerate both
 in the change that moves the count (testing-§5).

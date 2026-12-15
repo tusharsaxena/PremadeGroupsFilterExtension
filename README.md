@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-681%2F681_passing-green)
+![Tests](https://img.shields.io/badge/Tests-691%2F691_passing-green)
 
 ![Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply](https://media.forgecdn.net/attachments/2390/769/premadegroupsfilterextension-showcase-gif.gif)
 
@@ -70,7 +70,8 @@ also keeps that panel's own settings (M+ rating, members and roles, difficulty, 
 and your advanced-filter text) and puts them back when loaded there. **Use the extension's filters**, the panel's first box, switches
 the filtering off without turning the addon off. The region tags in the Group Finder have their own
 tab, Settings → General → **Region tags**: switch them off there, or give each region its own color
-and check it in the preview line above the pickers.
+and check it in the preview line above the pickers. The panel and the debug console fade in and out;
+Settings → General → **Window** turns that off or sets how long each fade takes.
 
 To stop seeing a leader's groups, right-click one of their listings and pick **Block leader
 (PGFE)**, or type `/pgfe block Name-Realm` with an optional note after it. Their groups drop out of

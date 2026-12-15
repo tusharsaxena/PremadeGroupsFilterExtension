@@ -149,6 +149,21 @@ for _, key in ipairs(NS.Regions.ALL_KEYS) do
 end
 NS.SchemaRuntime.AddRows(REGION_ROWS)
 
+-- ── Window (the General page's tab after Region tags; LibKa0s#98) ──────────────────────────────
+--
+-- The library's three fade rows (O.FadeRows, OptionsAppearance minor 9): Fade windows and displays,
+-- Fade-in duration (s), Fade-out duration (s), at `window.*` in the profile (defaults/Profile.lua),
+-- the sliders disabled while the fade is off. Added after the Region tags rows and before the Skin
+-- rows, so the strip reads Master controls, Filters, Region tags, Window, Skin (options-ui, standard
+-- v2.133.0). Read live by the library through NS.RegisterFade (core/PGFE.lua), so no onChange. The
+-- library's rows say their tooltip as `desc`; the host's renderer and `/pgfe list` read `tooltip`.
+local WINDOW_ROWS = Helpers.FadeRows{ base = "window" }
+for _, row in ipairs(WINDOW_ROWS) do
+    row.section = "general"
+    row.tooltip = row.tooltip or row.desc
+end
+NS.SchemaRuntime.AddRows(WINDOW_ROWS)
+
 --- Every tag of one portal in its current color, spaced, then the unknown realm's `?` in the skin's
 --- mark, the row painter's own (RegionTags.UnknownTag): the tab's preview line, so the player sees
 --- every tag a Group Finder row can draw before meeting it live (TS-2 of docs/test-sim/2026-12-09/).

@@ -19,6 +19,16 @@ local _, NS = ...
 -- The rows, their widgets and tooltips are modules/PanelRows.lua's (PGE-43), taken here from
 -- NS.PanelRows.
 --
+-- THE FADE (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER/): every
+-- show and hide of the panel goes through the library's fader (NS.FadeSetShown, core/WidgetsSetup.lua)
+-- with the General > Window settings, docked and alone alike, so it fades in when PGF's dialog
+-- shows it or the test mode puts it up, and out when either lets it go; a show during a fade-out
+-- reverses it. Panel.IsShown is the LOGICAL state (false from the start of a fade-out). An alone
+-- panel stays where it stands while it fades out and docks once hidden (the frame's OnHide), so the
+-- fade-out is seen rather than cut by a re-parent under PGF's hidden dialog. The panel is not a
+-- protected frame and has no opacity setting: its resting alpha is 1. The rows, boxes and the test
+-- strip inside it are parts of the window and never fade on their own.
+--
 -- ── THE SKIN: ONE FRAME, PAINTED ONCE (skinning-§1, §2; the rollout's PG-02, the follow-ups' PG-01) ─
 --
 -- Panel.frame, named FRAME_NAME, is painted once through NS.Skin at build (paint) and every call is
@@ -429,7 +439,12 @@ local function buildFrame(dialog)
     f.expandedHeight = -BODY_TOP - y + BODY_BOTTOM
     f.dropdowns = { f.regionSelect, f.playstyleSelect, f.compositionSelect, f.presetDropdown }
     f.unsupported = label(f, "", 14, BODY_TOP, "GameFontDisable")
-    f:HookScript("OnHide", function() NS.CloseMenu() end)
+    f:HookScript("OnHide", function()
+        NS.CloseMenu()
+        -- An alone panel that faded out docks once hidden, unless the test mode still wants it alone
+        -- (UIParent hidden by Alt-Z hides it too).
+        if f.alone and not Panel.IsTestMode() then dock(f, NS.Bridge.GetDialog()) end
+    end)
     buildMarks(f, dialog)
     centerTitle(f)
     buildHeaderClick(f)
@@ -535,7 +550,7 @@ end
 --- picker's isShown: a panel the dialog shows needs no test mode under the picker.
 function Panel.IsShown()
     if dialogShowsPanel() then return true end
-    return Panel.frame ~= nil and Panel.frame:IsShown() == true
+    return Panel.frame ~= nil and NS.FadeShown(Panel.frame)
 end
 
 --- Turn the test mode on or off. Answers true, or false and the line saying why it is refused
@@ -567,10 +582,17 @@ local function placement()
     return docked, alone and true or false
 end
 
--- Move the frame between docked and alone when the decision changed.
+-- Move the frame between docked and alone when the decision changed. Only for a panel that is
+-- wanted: a panel being let go keeps its place for its fade-out (dockOnceHidden).
 local function transition(f, dialog, alone)
     if alone and not f.alone then standAlone(f, dialog)
     elseif not alone and f.alone then dock(f, dialog) end
+end
+
+-- After a hide: an alone panel the hide already took off screen (no fade, or a frame that was not
+-- shown) docks now; one still fading out docks from its OnHide (buildFrame).
+local function dockOnceHidden(f, dialog)
+    if f.alone and not f:IsShown() then dock(f, dialog) end
 end
 
 -- Docked and shown, the dialog's width is the panel's: kept for the panel alone (standAlone).
@@ -601,10 +623,10 @@ function Panel.UpdateVisibility()
     if not Panel.frame then return end
     local f = Panel.frame
     local dialog = NS.Bridge.GetDialog()
-    transition(f, dialog, alone)
+    if want then transition(f, dialog, alone) end
     if docked then keepDockedWidth(f, dialog) end
-    f:SetShown(want and true or false)
-    if want then relayPixels(f, dialog) end
+    NS.FadeSetShown(f, want)
+    if want then relayPixels(f, dialog) else dockOnceHidden(f, dialog) end
     -- Written on a change only: the dialog hook and PLAYER_ENTERING_WORLD re-run this often.
     NS.DebugChanged("panel.vis", "Panel", visibilityLine(alone, want))
     if want then Panel.Refresh() end
@@ -632,7 +654,7 @@ local addon = NS.addon
 function addon.OnPanelSeasonData()
     if stoodDown() then return end
     local f = Panel.frame
-    local shown = f ~= nil and f:IsShown() == true
+    local shown = f ~= nil and NS.FadeShown(f)
     if not shown and not isSmart() then return end
     local dungeons = NS.Season.GetDungeons() or false
     NS.Filters.ApplySmartLevel(dungeons)
@@ -666,12 +688,13 @@ NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
         end
         if o then GameTooltip:Hide() end
     end
-    -- The test mode ends with the addon (its watch let go of), and the panel docks again.
+    -- The test mode ends with the addon (its watch let go of), and the panel fades out and docks
+    -- again (at once when the hide was instant, else from its OnHide).
     testMode = false
     watchCombat(false)
     if Panel.frame then
-        if Panel.frame.alone then dock(Panel.frame, NS.Bridge.GetDialog()) end
-        Panel.frame:Hide()
+        NS.FadeHide(Panel.frame)
+        dockOnceHidden(Panel.frame, NS.Bridge.GetDialog())
     end
     -- Re-arm the visibility line, so the stand-up's "shown" is written rather than held as a
     -- repeat. DebugForget is on the instance only (core/DebugLogSetup.lua publishes no bare name).

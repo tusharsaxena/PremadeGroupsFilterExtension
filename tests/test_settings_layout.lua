@@ -31,6 +31,11 @@ local PINNED = {
     { "regionColors.spa",     "color", "3399ff" },
     { "regionColors.por",     "color", "8788ee" },
     { "regionColors.rus",     "color", "a330c9" },
+    -- FF-2 (LibKa0s#98, Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER/): the Window
+    -- tab's three fade rows (O.FadeRows), between the Region tags and the Skin rows.
+    { "window.fade",          "bool",  "true" },
+    { "window.fadeIn",        "number", "0.2" },
+    { "window.fadeOut",       "number", "0.2" },
     -- PG-01 (the skinning rollout): the Skin tab's rows, appended last (settings/Panel.lua); the
     -- Font outline (LibKa0s v1.82.0, its default "hud" since v1.83.0) is the eighth.
     { "skin.source",          "string", "ka0s" },
@@ -323,8 +328,8 @@ test("layout: the General strip ends at Skin, and the skin advice follows the li
     local labels = {}
     for i, b in ipairs(ctx.__tabLayout.buttons) do labels[i] = b.__ka0sTabTipLabel end
     assertEqual(table.concat(labels, " | "),
-        table.concat({ H.MASTER_GROUP, "Filters", "Region tags", lib.label }, " | "),
-        "the strip, with the library's Skin label last")
+        table.concat({ H.MASTER_GROUP, "Filters", "Region tags", "Window", lib.label }, " | "),
+        "the strip, with the Window tab (FF-2) before the library's Skin label, last")
     local all, cond, advice = flatten(ctx)
     for i, w in ipairs(all) do
         local text = tostring(w.text or w.labelText or "")

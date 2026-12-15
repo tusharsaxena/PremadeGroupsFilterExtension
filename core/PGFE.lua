@@ -111,6 +111,12 @@ function PGFE:OnInitialize()
     -- Presets.GetSelected stays a pure read (PGE-49).
     if NS.Presets and NS.Presets.PruneSelection then NS.Presets.PruneSelection() end
 
+    -- The fade's config (LibKa0s#98): the General > Window tab's three settings, read by the
+    -- library at every show and hide through a function, so a write or a profile switch needs
+    -- nothing more. The filter panel and the library's own windows (debug console, copy window,
+    -- skin picker) follow it (core/WidgetsSetup.lua).
+    NS.RegisterFade(function() return self.db and self.db.profile and self.db.profile.window end)
+
     -- The skin the active profile names (core/SkinSetup.lua), right after the store and its
     -- migrations exist: the owner registered at file load, before AceDB, and has worn Ka0s Default
     -- since. Before any page or the attached panel is built, so the first paint is the profile's.

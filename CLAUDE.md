@@ -51,6 +51,10 @@ Start here, then read the docs:
 - **`DEPENDENCIES.md`** — the toolchain contract: what to install to build, run, test or release.
 - The M+ v0.1 plan and spec live in `docs/superpowers/`.
 
+The filter panel shows and hides only through the library's fader (`NS.FadeSetShown`,
+`core/WidgetsSetup.lua`; LibKa0s#98): a plain `Show` during a fade-out is invisible to it, and the
+fade-out still ends in a real `Hide`. Its fade settings are the General > Window tab's `window.*`.
+
 Green gate before every commit: `lua tests/run.lua` and
 `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` (0/0; the kit bounds the suite on load, and
 `luacheck` loads no kit, so it runs through the bounded runner, testing-§15). Never edit `libs/` or
