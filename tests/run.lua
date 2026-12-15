@@ -134,6 +134,7 @@ Kit.run{
         "test_skin_outline",
         "test_skin_verb",
         "test_testmode",
+        "test_fade",
         "test_sample_names",
         "test_reset",
         "test_diagnostics",

@@ -81,6 +81,7 @@ local LIBKA0S = {
     "libs/LibKa0s/WidgetsBar.lua",
     "libs/LibKa0s/WidgetsDragPlace.lua",
     "libs/LibKa0s/WidgetsFramePick.lua",
+    "libs/LibKa0s/WidgetsFade.lua",
     "libs/LibKa0s/Export.lua",
     "libs/LibKa0s/ExportWindow.lua",
     "libs/LibKa0s/DebugLog.lua",

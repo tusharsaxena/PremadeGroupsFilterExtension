@@ -4,7 +4,8 @@ local _, NS = ...
 -- Three scopes, each one AceDB defaults table (settings/Schema.lua's Settings.BuildDefaults
 -- assembles them):
 --   profile  master settings (options-ui-§15), the General page's two feature switches, the
---            region tag colors (its Region tags tab) and the attached panel's collapsed state;
+--            region tag colors (its Region tags tab), the window fade (its Window tab) and the
+--            attached panel's collapsed state;
 --   char     the filter options, PER CHARACTER by the owner's requirement;
 --   global   the schema stamp, the named presets (shared by every character), the leader blocklist
 --            (modules/Blocklist.lua, keyed by normalized name-realm) and LibDBIcon's table.
@@ -45,6 +46,10 @@ NS.C = {
         hideBlockedLeaders = true, -- hide groups led by a blocked leader (Blocked Leaders > General)
         panelCollapsed = false,   -- the attached panel folded to its title bar (modules/Panel.lua)
         regionColors   = regionColors(), -- the region tags' colors (General > Region tags)
+        -- The window fade (General > Window, LibKa0s#98): the filter panel and the library's own
+        -- windows fade in on show and out on hide; 0 s is no fade. The library's FADE_DEFAULTS.
+        -- New keys with defaults: AceDB merges them into every existing profile, no migration.
+        window = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
         -- The skin this addon wears (core/SkinSetup.lua; General > Skin, skinning-§2): the client's
         -- default skin, NS.DEFAULT_SKIN (Skin:DefaultSkin, Ka0s Default on Retail, never a literal),
         -- the settings panel left the client's (the owner's call of 2026-10-27, as LootHistory), the

@@ -8,7 +8,7 @@ they live on the panel attached under PGF's dialog (`modules/Panel.lua`, describ
 | Page | Covers |
 |---|---|
 | Ka0s Premade Groups Filter Extension (landing) | Logo, the TOC notes, and the slash command list from `NS.COMMANDS` |
-| General | Master controls: enable, debug console, minimap button, test mode, reset all settings. Filters: Use the extension's filters, and a line saying where the filter options are. Region tags: Show region tags in the Group Finder, then every region tag's color, with a picker each. Skin: the library's Skin tab (source, skin, font and texture, font outline, scope, copy to every Ka0s addon), then, while EllesmereUI is loaded, a line on Premade Groups Filter's own EllesmereUI skin |
+| General | Master controls: enable, debug console, minimap button, test mode, reset all settings. Filters: Use the extension's filters, and a line saying where the filter options are. Region tags: Show region tags in the Group Finder, then every region tag's color, with a picker each. Window: Fade windows and displays, Fade-in duration (s), Fade-out duration (s). Skin: the library's Skin tab (source, skin, font and texture, font outline, scope, copy to every Ka0s addon), then, while EllesmereUI is loaded, a line on Premade Groups Filter's own EllesmereUI skin |
 | Profiles | AceDB profiles: switch, copy, delete, reset |
 
 ## Page → tab → row
@@ -75,6 +75,15 @@ re-render.
   - *Reset region tag colors* (button): the twelve region colors back to their defaults, as one bulk
     act. The page's Defaults button and Reset all settings reset them too, as profile rows.
   - A change shows on the Group Finder's next search or list refresh.
+
+- **Window** (the fourth tab; FF-2, LibKa0s#98, LibKa0s v1.134.0): the library's three fade rows
+  (`O.FadeRows{ base = "window" }`, OptionsAppearance minor 9), drawn by the schema renderer:
+  *Fade windows and displays* → `window.fade`, *Fade-in duration (s)* → `window.fadeIn` and
+  *Fade-out duration (s)* → `window.fadeOut` (profile; sliders 0 to 1 s in 0.05 steps, 0 = no fade;
+  dimmed while the fade is off). The library reads them live through `NS.RegisterFade`
+  (`core/PGFE.lua`), so no row has an `onChange`. The filter panel, docked and alone, and the
+  library's own windows (the debug console, its copy window, the skin picker) follow them. Placed
+  after the addon's schema-drawn tabs and before Skin (options-ui, standard v2.133.0).
 
 - **Skin** (the last tab): the library's `O.AppearanceTab`, drawn over the skip-render `skin.*` rows
   (`core/SkinSetup.lua` is the write seam): the source (Ka0s skins or EllesmereUI, with EllesmereUI's

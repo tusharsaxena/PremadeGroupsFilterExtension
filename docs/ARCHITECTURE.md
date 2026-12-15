@@ -31,7 +31,7 @@ child), its third-party skinning and this addon's Third-Party Addons entry are o
 ([`superpowers/plans/2026-10-09-eui-skin.md`](superpowers/plans/2026-10-09-eui-skin.md)) was
 retired by the skinning rollout (2026-10-29).
 
-Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.133.0 (one setup file per adopted
+Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.134.0 (one setup file per adopted
 major), schema-driven master settings, the launcher, one stand-down latch, headless tests and
 luacheck. Retail only (`## Interface: 120107`). The design is
 [`superpowers/specs/2026-10-09-m-plus-v0.1-design.md`](superpowers/specs/2026-10-09-m-plus-v0.1-design.md)
@@ -107,6 +107,11 @@ Three AceDB scopes on `PremadeGroupsFilterExtensionDB`; full shape and defaults 
   a preview line of every tag in its current color, ending in the unknown realm's `?` (`RegionTags.UnknownTag`, TS-2), and the portal's pickers, then *Reset region tag
   colors* (the twelve colors only). No alpha. `RegionTags.Hex`
   turns the stored color into the tag's hex, cached per stored table (every write stores a new one).
+- **`window.*`** (profile, `fade`, `fadeIn`, `fadeOut`; LibKa0s#98, LibKa0s v1.134.0): the General
+  page's *Window* tab, the library's three `O.FadeRows` rows, written through the seam and read live
+  by the library's fader through `NS.RegisterFade` (`core/PGFE.lua`). The filter panel routes every
+  show and hide through it (`modules/Panel.lua`); its collapse is the host's own, so its folded mode
+  word stays its own (standard v2.133.0: a window that folds by host logic, no `W.Fold`, keeps it).
 - **`skin.*`** (profile, `source`, `skin`, `ignorePanel`, `ignoreFonts`, `font`, `texture`,
   `outline`, `pickerSeen`): the skin this addon wears, skip-render rows the library's Skin tab draws (the
   General page's last tab), written through the same seam (`core/SkinSetup.lua`). The Font and

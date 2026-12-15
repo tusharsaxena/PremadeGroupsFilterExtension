@@ -18,6 +18,7 @@ takes the next free number in its theme and a retired number is never reused.
 | COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
 | DIAG-1..5 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0) |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
+| FADE-1..9 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0) |
 | TEST-1..9 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138), presets with PGF's part on the panel alone (TS-5 of the test-sim re-look, 2026-12-14) |
 | APPLY-1..33 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27) |
 | BLOCK-1..9 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2), an accented leader name (TS-4) |
@@ -279,6 +280,67 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   → it is still folded; `/reload` → it opens expanded (the console's fold is the session's, never
   saved). **Fail:** a blank or green mark, the title bar moving on a fold, a size lost on expand, or a
   Lua error.
+  Result:
+
+## Window fade
+
+The fade (FF-2 of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, LibKa0s#98, LibKa0s
+v1.134.0). Defaults: on, 0.2 s in, 0.2 s out. To see a fade clearly, set both durations to 1 s first
+(`/pgfe set window.fadeIn 1`, `/pgfe set window.fadeOut 1`) and put them back with
+`/pgfe reset window.fadeIn` and `/pgfe reset window.fadeOut` after the theme. The panel's folded mode
+word (TEST-7) is unchanged: the panel collapses behind its own chevron, not the library's fold.
+
+- **FADE-1. The Window tab.** Settings → AddOns → Ka0s Premade Groups Filter Extension → General → the
+  tab strip reads *Master controls*, *Filters*, *Region tags*, *Window*, *Skin*. *Window* holds *Fade
+  windows and displays* (ticked), *Fade-in duration (s)* and *Fade-out duration (s)* (both 0.2, sliders
+  0 to 1 in 0.05 steps), each with a tooltip. Untick the box → both sliders dim; tick it → they come
+  back. `/pgfe list` names `window.fade`, `window.fadeIn` and `window.fadeOut`. **Fail:** a tab out of
+  that order, a missing row or tooltip, sliders that stay live with the box off, or a Lua error.
+  Result:
+- **FADE-2. The docked panel fades in and out.** Durations at 1 s. Open the Group Finder → Premade
+  Groups → Dungeons → the filter panel under PGF's dialog fades in over about a second, rows and title
+  band together. Switch to another category → it fades out and is gone; back to Dungeons → it fades
+  in again. **Fail:** the panel popping in or out, a part of it (a row, the test strip, a mark)
+  fading on its own, or a Lua error.
+  Result:
+- **FADE-3. Reversal by a double switch.** Durations at 1 s, the panel shown on Dungeons. Switch to
+  another category and straight back before the fade-out ends → the panel turns round from where it
+  was and fades back in; it never vanishes and pops back. Close the Group Finder and reopen it at once
+  → the panel comes back without a flicker. **Fail:** the panel hiding and reappearing, staying
+  half-transparent, or a Lua error.
+  Result:
+- **FADE-4. The panel alone fades in and out where it stands.** Durations at 1 s, the Group Finder
+  closed. `/pgfe test` → the panel fades in, alone, in the middle of the screen, with its amber test
+  strip. `/pgfe test` again → it fades out in the middle of the screen; it does not jump under the
+  Group Finder first. Open the Group Finder on Dungeons → the panel shows docked under PGF's dialog as
+  usual. **Fail:** the panel snapping away instead of fading, showing at the wrong place afterwards,
+  or a Lua error.
+  Result:
+- **FADE-5. A double toggle of the test mode.** Durations at 1 s, the Group Finder closed. `/pgfe test`,
+  wait for it, then `/pgfe test` twice in quick succession (or untick and re-tick Master controls →
+  *Test mode*) → the fade-out turns round and the panel stays up alone, at full strength, with its
+  strip. `/pgfe test` to end it. **Fail:** the panel ending hidden, docked under a closed dialog, or
+  stuck half-transparent.
+  Result:
+- **FADE-6. 0 s is instant.** `/pgfe set window.fadeIn 0` and `/pgfe set window.fadeOut 0`. Open and close
+  the Group Finder on Dungeons, and `/pgfe test` on and off → the panel appears and disappears at once
+  each time. Reset both durations. **Fail:** any fade at 0 s.
+  Result:
+- **FADE-7. The switch off.** Untick General → Window → *Fade windows and displays* → the docked panel,
+  the panel alone (`/pgfe test`) and the debug console (`/pgfe debug`) all show and hide at once,
+  whatever the durations say. Tick it again → they fade. **Fail:** a fade with the box off, or none
+  with it on.
+  Result:
+- **FADE-8. The library's windows follow the addon's setting.** Durations at 1 s. `/pgfe debug` → the
+  debug console fades in; Copy → the copy window fades in; close each with its close mark → each fades
+  out. Escape still closes them at once. **Fail:** a library window ignoring this addon's durations or
+  switch, or a Lua error.
+  Result:
+- **FADE-9. The stand-down and profiles.** Durations at 1 s, the Group Finder closed. `/pgfe test`, then
+  `/pgfe disable` → the panel fades out with no Lua error; `/pgfe enable`, open the Group Finder on
+  Dungeons → the panel shows docked, at full strength. Create a new profile → its Window tab reads the
+  defaults (on, 0.2, 0.2); switch back → your 1 s durations are there. **Fail:** a Lua error, the
+  panel left on screen or half-transparent, or a profile showing the other's values.
   Result:
 
 ## Degraded install
@@ -1174,3 +1236,5 @@ Owed from the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISS
 Owed from the LibKa0s v1.133.0 re-vendor (`docs/revendor/2026-12-14-v1.133.0/`, RV133-PGFE of Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, 2026-12-14): DIAG-5, new.
 
 Owed from the test and sim mode re-look of the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`, 2026-12-14): BLOCK-8 (TS-1) and BLOCK-9 (TS-2), new; BLOCK-4 re-checked as amended for the preview (TS-1); BLOCK-5 with its accented-name step (TS-4); TEST-9 (TS-5), new; SKIN-61 with its panel-alone step (TS-6).
+
+Owed from the fade and folded marker run (Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, FF-2, LibKa0s v1.134.0, 2026-12-15): FADE-1 to FADE-9, new. No folded-marker check: the panel keeps its own folded word (FF-3 does not apply).

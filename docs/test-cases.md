@@ -645,6 +645,19 @@ Total.
 - test mode: the eye toggles it, and a mode the player turned on stays after the close
 - test mode: nothing the mode draws names the player's real character or realm
 
+### test_fade.lua (10)
+
+- fade: General > Window carries the library's three rows, defaults on, 0.2 s and 0.2 s (C1, C2)
+- fade: the Window tab sits after Region tags and before Skin (options-ui, standard v2.133.0)
+- fade: the library reads this addon's config from the active profile, live (W.RegisterFade)
+- fade: the docked panel shows through the fader and rests at full alpha
+- fade: the docked panel fades in and out with the profile's durations
+- fade: a show during the panel's fade-out reverses it and never hides the frame (C5)
+- fade: 0 s or the switch off makes the panel's show and hide instant
+- fade: the test mode's panel fades in alone and fades out still alone, docking once hidden
+- fade: turning the test mode off and on again mid-fade keeps the panel up, alone
+- fade: the stand-down fades the panel out and docks it, instant headless
+
 ### test_sample_names.lua (2)
 
 - sample names: the guard sees a name literal and lets an English word through
@@ -860,6 +873,7 @@ Total.
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
 | test_testmode.lua | 27 |
+| test_fade.lua | 10 |
 | test_sample_names.lua | 2 |
 | test_reset.lua | 10 |
 | test_diagnostics.lua | 6 |
@@ -875,4 +889,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **681** |
+| **Total** | **691** |

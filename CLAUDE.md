@@ -27,7 +27,8 @@ bundle `docs/reviews/2026-12-08/`; their findings were fixed in the `PGE-` commi
 re-vendored to LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`), then v1.130.1
 (`docs/revendor/2026-12-10-v1.130.1/`), v1.131.0 (`docs/revendor/2026-12-10-v1.131.0/`) and the
 v1.131.1 hotfix (commit `RV-1311`, back-filled by `docs/revendor/2026-12-13-v1.131.1-v1.131.1/`), then
-v1.132.0 (`docs/revendor/2026-12-13-v1.132.0/`) and v1.133.0 (`docs/revendor/2026-12-14-v1.133.0/`), and the
+v1.132.0 (`docs/revendor/2026-12-13-v1.132.0/`), v1.133.0 (`docs/revendor/2026-12-14-v1.133.0/`) and v1.134.0
+(`docs/revendor/2026-12-15-v1.134.0/`, with the standard refreshed to v2.133.0), and the
 settings-rework and test and sim mode passes ran
 (`docs/settings-rework/2026-12-09/`, `docs/test-sim/2026-12-09/`), and the test and sim re-look of
 the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`). The
@@ -50,11 +51,15 @@ Start here, then read the docs:
 - **`DEPENDENCIES.md`** — the toolchain contract: what to install to build, run, test or release.
 - The M+ v0.1 plan and spec live in `docs/superpowers/`.
 
+The filter panel shows and hides only through the library's fader (`NS.FadeSetShown`,
+`core/WidgetsSetup.lua`; LibKa0s#98): a plain `Show` during a fade-out is invisible to it, and the
+fade-out still ends in a real `Hide`. Its fade settings are the General > Window tab's `window.*`.
+
 Green gate before every commit: `lua tests/run.lua` and
 `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` (0/0; the kit bounds the suite on load, and
 `luacheck` loads no kit, so it runs through the bounded runner, testing-§15). Never edit `libs/` or
 `tests/_kit/` (vendored; re-vendor instead). Never auto-stage/commit/push and never bump the version
 without an explicit instruction.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.133.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.134.0 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, reset, settings, volume-high.

@@ -28,6 +28,13 @@ local addonName, NS = ...
 -- mode's amber strip on the panel alone, through W.TestStrip with this addon's folder as the owner,
 -- so its wash and line follow the skin; the caller passes the docking (`dock = "title"`). DEGRADED,
 -- nil: the panel alone then carries no strip, as it carries no skin.
+--
+-- THE FADE (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER/):
+-- NS.RegisterFade hands the library this addon's General > Window settings (core/PGFE.lua's
+-- OnInitialize), so the filter panel (modules/Panel.lua) and the library's own windows (the debug
+-- console, its copy window, the skin picker) follow them. NS.FadeShow / NS.FadeHide /
+-- NS.FadeSetShown / NS.FadeShown / NS.FadeIsFading are the fader's frame calls with this addon's
+-- folder as the owner. DEGRADED, the plain Show and Hide, IsShown, and never fading.
 
 local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 
@@ -49,6 +56,40 @@ function NS.TestStrip(parent, spec)
     if not (W and W.TestStrip) then return nil end
     spec.owner = addonName
     return W.TestStrip(parent, spec)
+end
+
+--- Register this addon's fade settings with the library: `source` is a table, or a function
+--- answering one, holding `fade`, `fadeIn` and `fadeOut`, read at every show and hide.
+function NS.RegisterFade(source)
+    if W and W.RegisterFade then W.RegisterFade(addonName, source) end
+end
+
+--- Show or hide `frame` through the fader: a fade in or out, or the reversal of one under way.
+--- @param frame table
+--- @param on boolean
+function NS.FadeSetShown(frame, on)
+    on = on and true or false
+    if W and W.FadeSetShown then return W.FadeSetShown(frame, on, addonName) end
+    frame:SetShown(on)
+    return true
+end
+
+--- Show `frame` with a fade-in (or reverse its fade-out).
+function NS.FadeShow(frame) return NS.FadeSetShown(frame, true) end
+
+--- Hide `frame` with a fade-out; the real Hide comes at its end.
+function NS.FadeHide(frame) return NS.FadeSetShown(frame, false) end
+
+--- Is `frame` LOGICALLY shown: shown, and not fading out (a frame with no fader: its IsShown)?
+function NS.FadeShown(frame)
+    if W and W.FadeShown then return W.FadeShown(frame) end
+    return frame ~= nil and frame:IsShown() == true
+end
+
+--- "in" or "out" while `frame` fades, else nil.
+function NS.FadeIsFading(frame)
+    if W and W.FadeIsFading then return W.FadeIsFading(frame) end
+    return nil
 end
 
 --- Close the shared popup menu, if one is open. Safe when none ever opened.
