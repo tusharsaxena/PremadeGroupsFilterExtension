@@ -74,6 +74,9 @@ if not lib then
     H.HideSkinPicker       = function() end
     -- LibKa0s v1.82.0 (OptionsSkinPicker 3): `/pgfe skin`'s act; without the library nothing opens.
     H.SkinVerb             = function() return nil, "absent" end
+    -- LibKa0s v1.134.0 (OptionsAppearance 9): the General > Window tab's fade rows. No library, no
+    -- fader and no tab: an empty list.
+    H.FadeRows             = function() return {} end
     H.SkinNotice = function() return nil, "unavailable" end
     -- LibKa0s v1.129.0 (OptionsSkinPickerQueue 2): the notice's combat retry. No library, nothing
     -- to ask and nothing armed.
