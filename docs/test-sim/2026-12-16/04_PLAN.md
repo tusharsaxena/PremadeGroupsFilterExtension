@@ -66,4 +66,18 @@ Files 01 to 03 are frozen from the approval below; only the ledger at the end of
 | TS-2 | Done (693 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by a picker exit that hides the panel at once, and by an isShown that reads the frame's own shown flag through a fade-out) | the `TS2-2:` commit (this one) |
 | TS-3 | Done (694 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by an OnHide dock that does not ask Panel.IsTestMode(), which no other case catches) | the `TS2-3:` commit (this one) |
 | TS-4 | Done (695 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by a marker that drops the word when the mode goes off mid-fade, and by the strip shown on the collapsed panel) | the `TS2-4:` commit (this one) |
-| TS-5 | Not started | |
+| TS-5 | Done (695 passed, 0 failed, 1 skipped; luacheck 0/0; doc only; docs/ARCHITECTURE.md's Documentation map already names docs/test-sim/<date>/) | the `TS2-5:` commit (this one) |
+
+Gate at the end of the run, Retail (the only client): `lua tests/run.lua` 695 passed, 0 failed, 1
+skipped, also under `--jobs auto` (16 shards); 692 cases before TS-1 landed (691 passed, 1 skipped),
+four cases added, none changed. `luacheck .` 0 warnings / 0 errors in 83 files. `docs/test-cases.md`
+and the README badge regenerated to 695. Smoke owed, Result blank: FADE-10 (new, four steps, TS-1 to
+TS-4). No signed-off row changed.
+
+One observation from TS-1, for the owner: headless, the fader's combat watch is armed by the fade-out
+the test mode's own combat handler starts, and the kit's event mock delivers the same
+`PLAYER_REGEN_DISABLED` to it, which ends that fade-out at once (`WidgetsFade.lua`, `__fadeCombat`).
+Whether the client delivers an event to a frame that registered for it during that event's dispatch
+decides whether the panel fades or goes at once at the pull in game. Both end where they should (alone
+until hidden, docked once hidden); the case pins both routes and FADE-10 step 1 accepts either. Not a
+defect, and not a library issue.

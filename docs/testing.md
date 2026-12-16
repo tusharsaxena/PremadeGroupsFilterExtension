@@ -60,7 +60,9 @@ entry reads apart*).
 `test_fade` (FF-2, LibKa0s#98, kit revision 76) pins the General > Window tab's three rows, their
 place before Skin and the config the library reads (`W.FadeConfig`), and the filter panel's fades
 docked and alone: in, out, a reversal by a double toggle, 0 s and the switch off, an alone panel
-fading out where it stands and docking once hidden, and the stand-down. The kit runs every fade
+fading out where it stands and docking once hidden, and the stand-down; and the test mode's own paths
+with the fades live: combat, the skin picker, PGF's dialog while the mode is on with the Alt-Z guard,
+and the collapsed panel (TS-1 to TS-4 of `docs/test-sim/2026-12-16/`). The kit runs every fade
 instantly, so the other suites' end states need nothing; the ramp cases switch the library to
 `W.FadeMode("live")`, step it with `W.FadeStep` and put the mode back with `W.FadeMode(nil)`. The
 mock's `Hide` runs no `OnHide`, so the alone case fires it itself (`f:__fire("OnHide")`), as the
@@ -113,7 +115,11 @@ accent (PGFE-28) behave as they do docked: the part follows the category the clo
 on, and the ring and square are snapped at the dialog's effective scale (TS-5 and TS-6 of
 `docs/test-sim/2026-12-14/`). Its headless stand-ins are the `test mode:` cases
 (`tests/test_testmode.lua`), and the panel-alone cases in `tests/test_presets.lua` and
-`tests/test_skin_eui.lua`; its in-game checks are TEST-1 to TEST-9.
+`tests/test_skin_eui.lua`; its in-game checks are TEST-1 to TEST-9. The panel alone fades in when
+the mode puts it up and fades out where it stands, docking under PGF's dialog once hidden, through
+combat, the skin picker, the dialog and the collapsed panel alike; the `fade:` cases in
+`tests/test_fade.lua` and FADE-4, FADE-5, FADE-9 and FADE-10 cover it (TS-1 to TS-4 of
+`docs/test-sim/2026-12-16/`).
 
 The addon ships **no simulator** (preview-mode's simulator is a MAY). Each event-driven feature, and why
 no scenario step drives it (preview-mode, *Kept current at every release*, *Coverage*):
@@ -124,8 +130,8 @@ no scenario step drives it (preview-mode, *Kept current at every release*, *Cove
 | A spec change | Its effect is a `pgfe_*` variable in PGF's per-result expression environment, which draws nothing of this addon's |
 | Region tags on Group Finder search and applicant rows | They ride Blizzard's protected Group Finder painters; fabricating search results or applicants would feed `C_LFGList`-owned frames, which taints, and a simulator acts on no real player. The Region tags tab's preview line is the static stand-in: every tag, and the unknown realm's `?` (TS-2) |
 | A loading screen re-asks the season data and re-places the panel | The player sees it on every `/reload` |
-| PGF's dialog docks and undocks the panel | The player drives it directly (TEST-2) |
-| Combat ends the test mode | A combat-only transition, which a simulator refuses; the `test mode:` combat case and TEST-4 cover it |
+| PGF's dialog docks and undocks the panel | The player drives it directly (TEST-2). With the fade on, the `fade:` cases pin the docked fades and the dock and undock while the mode is on (TS-3), and FADE-2, FADE-3 and FADE-10 check them |
+| Combat ends the test mode | A combat-only transition, which a simulator refuses; the `test mode:` combat case and TEST-4 cover it, and the `fade:` combat case and FADE-10 the fade-out it starts (TS-1) |
 | A block takes the leader's groups off the list at once (PGFE-3) | The group list is Blizzard's `C_LFGList` results; a seam over `NS.Compat` cannot fabricate them without tainting Blizzard's frames or handing an invented `resultID` to the client. The `blocklist:` refilter case and BLOCK-1 cover it |
 | Hovering a blocked leader's listing adds *Blocked by PGFE* (PGFE-3) | The tooltip is Blizzard's, filled by `LFGListUtil_SetSearchEntryTooltip` over a real `resultID`. The Blocked Leaders page's General tab previews the line through the hook's own `Blocklist.TooltipLine()` (TS-1 of `docs/test-sim/2026-12-14/`, BLOCK-8) |
 | The right-click menu offers Block or Unblock (PGFE-3) | Blizzard's `Menu` over a real search entry. The `blocklist:` menu cases (a protected and a non-ASCII leader among them, TS-3 and TS-4) and BLOCK-1 cover it |
