@@ -44,6 +44,7 @@ such rather than listed as a requirement.
 | `lizard` | any recent | the `complexity` suite of `tests/_kit/run-automated-tests.sh`, which runs it over a sanitized shadow because `lizard` alone is blind in Lua (automated-tests-§3). "Any recent" holds only while the source keeps lizard's shape rule: function-literal tables are named locals, never a function literal inside a `for … in` header (the shape that crashed the runner, C-02). Since kit revision 41 a crash is reported as a complexity `fail` naming the file (`crashedFiles`), never a silent pass | `lizard --version` |
 | `git` | any recent | vendoring, the vendor gate's comparison against the LibKa0s checkout, the line-ending, layout-cap, display-glyph, sample-name, client-globals and TOC-path gates, and the runner's manifest (sha/branch/dirty) | `tests/_kit/vendor_sync.lua`, `tests/_kit/test_eol.lua`, `tests/_kit/test_layout_cap.lua`, `tests/_kit/glyphs.lua`, `tests/_kit/client_globals.lua`, `tests/_kit/toc_paths.lua`, `tests/_kit/run-automated-tests.sh`, `tests/test_sample_names.lua` (`git ls-files`) |
 | `bash` | **4+** (associative arrays) | the automated-test runner and the commands in this file | `tests/_kit/run-automated-tests.sh` (`declare -A`) |
+| POSIX `sh`, `nproc` | Ubuntu's base install | `lua tests/run.lua --jobs N` starts its shards through the shell (`os.execute`); `--jobs auto` reads `nproc` and `/proc/meminfo` to pick N | `tests/_kit/framework.lua` |
 
 **Lua 5.1 is a requirement, not a preference.** The harness sandboxes each source file with
 `setfenv`, which was removed in 5.2 — "5.2 will probably work" is false and costs an hour to
@@ -114,6 +115,7 @@ rule in its row: keep function-literal tables as named locals.
 
 ```sh
 lua tests/run.lua                                     # the suite — must be green
+lua tests/run.lua --jobs auto                         # the same, sharded — must be green
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .     # must be 0 warnings / 0 errors
 bash tests/_kit/run-automated-tests.sh --suite complexity   # the sighted complexity report (release-time);
                                                       # never raw `lizard`, which is blind in Lua (automated-tests-§3)

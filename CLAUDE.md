@@ -57,7 +57,8 @@ The filter panel shows and hides only through the library's fader (`NS.FadeSetSh
 `core/WidgetsSetup.lua`; LibKa0s#98): a plain `Show` during a fade-out is invisible to it, and the
 fade-out still ends in a real `Hide`. Its fade settings are the General > Window tab's `window.*`.
 
-Green gate before every commit: `lua tests/run.lua` and
+Green gate before every commit: `lua tests/run.lua`, the same with `--jobs auto` (every suite
+stands on its own; `docs/testing.md`, *Suite order and `--jobs`*) and
 `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` (0/0; the kit bounds the suite on load, and
 `luacheck` loads no kit, so it runs through the bounded runner, testing-§15). Never edit `libs/` or
 `tests/_kit/` (vendored; re-vendor instead). Never auto-stage/commit/push and never bump the version

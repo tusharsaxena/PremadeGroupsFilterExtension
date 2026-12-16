@@ -2,7 +2,7 @@
 
 ## The green commit gate
 
-Both MUST pass before every commit (testing-§4):
+All three MUST pass before every commit (testing-§4):
 
 ```sh
 lua tests/run.lua      # the headless suite, Lua 5.1
