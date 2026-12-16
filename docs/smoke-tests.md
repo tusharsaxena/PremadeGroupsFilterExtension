@@ -205,7 +205,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   tooltips of Apply, Clear and the title-bar marks. Collapse and expand it once. Nowhere does your
   character's name or your realm's name appear. `/pgfe test` again to end it. Fail: your character's
   name or realm anywhere on the panel, its strip or a tooltip while test mode is on, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **TEST-9. Presets on the panel alone (TS-5 of `docs/test-sim/2026-12-14/`, PGFE-27, Retail).**
   `/reload` and do not open the Group Finder. `/pgfe test`, then *Save as* `t9` → *Saved preset
   "t9".* and one line saying Premade Groups Filter is not on the Dungeons category; the preset is in
@@ -214,7 +214,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   mode, open PGF on Dungeons, change the rating, close it, `/pgfe test`, and pick `t9b` from the
   Presets menu → no line, no error. End test mode and open PGF on Dungeons → the rating is back to
   what `t9b` saved. Delete `t9` and `t9b`. Fail: a Lua error, two lines for one save, a line on
-  `t9b`, or the rating not restored. Result:
+  `t9b`, or the rating not restored. Result: pass (owner-marked 2026-12-16)
 
 ## Profiles
 
@@ -280,7 +280,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   → it is still folded; `/reload` → it opens expanded (the console's fold is the session's, never
   saved). **Fail:** a blank or green mark, the title bar moving on a fold, a size lost on expand, or a
   Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## Window fade
 
@@ -296,52 +296,52 @@ word (TEST-7) is unchanged: the panel collapses behind its own chevron, not the 
   0 to 1 in 0.05 steps), each with a tooltip. Untick the box → both sliders dim; tick it → they come
   back. `/pgfe list` names `window.fade`, `window.fadeIn` and `window.fadeOut`. **Fail:** a tab out of
   that order, a missing row or tooltip, sliders that stay live with the box off, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-2. The docked panel fades in and out.** Durations at 1 s. Open the Group Finder → Premade
   Groups → Dungeons → the filter panel under PGF's dialog fades in over about a second, rows and title
   band together. Switch to another category → it fades out and is gone; back to Dungeons → it fades
   in again. **Fail:** the panel popping in or out, a part of it (a row, the test strip, a mark)
   fading on its own, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-3. Reversal by a double switch.** Durations at 1 s, the panel shown on Dungeons. Switch to
   another category and straight back before the fade-out ends → the panel turns round from where it
   was and fades back in; it never vanishes and pops back. Close the Group Finder and reopen it at once
   → the panel comes back without a flicker. **Fail:** the panel hiding and reappearing, staying
   half-transparent, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-4. The panel alone fades in and out where it stands.** Durations at 1 s, the Group Finder
   closed. `/pgfe test` → the panel fades in, alone, in the middle of the screen, with its amber test
   strip. `/pgfe test` again → it fades out in the middle of the screen; it does not jump under the
   Group Finder first. Open the Group Finder on Dungeons → the panel shows docked under PGF's dialog as
   usual. **Fail:** the panel snapping away instead of fading, showing at the wrong place afterwards,
   or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-5. A double toggle of the test mode.** Durations at 1 s, the Group Finder closed. `/pgfe test`,
   wait for it, then `/pgfe test` twice in quick succession (or untick and re-tick Master controls →
   *Test mode*) → the fade-out turns round and the panel stays up alone, at full strength, with its
   strip. `/pgfe test` to end it. **Fail:** the panel ending hidden, docked under a closed dialog, or
   stuck half-transparent.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-6. 0 s is instant.** `/pgfe set window.fadeIn 0` and `/pgfe set window.fadeOut 0`. Open and close
   the Group Finder on Dungeons, and `/pgfe test` on and off → the panel appears and disappears at once
   each time. Reset both durations. **Fail:** any fade at 0 s.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-7. The switch off.** Untick General → Window → *Fade windows and displays* → the docked panel,
   the panel alone (`/pgfe test`) and the debug console (`/pgfe debug`) all show and hide at once,
   whatever the durations say. Tick it again → they fade. **Fail:** a fade with the box off, or none
   with it on.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-8. The library's windows follow the addon's setting.** Durations at 1 s. `/pgfe debug` → the
   debug console fades in; Copy → the copy window fades in; close each with its close mark → each fades
   out. Escape still closes them at once. **Fail:** a library window ignoring this addon's durations or
   switch, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **FADE-9. The stand-down and profiles.** Durations at 1 s, the Group Finder closed. `/pgfe test`, then
   `/pgfe disable` → the panel fades out with no Lua error; `/pgfe enable`, open the Group Finder on
   Dungeons → the panel shows docked, at full strength. Create a new profile → its Window tab reads the
   defaults (on, 0.2, 0.2); switch back → your 1 s durations are there. **Fail:** a Lua error, the
   panel left on screen or half-transparent, or a profile showing the other's values.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## Degraded install
 
@@ -548,7 +548,7 @@ substitute its numbers.
   checkboxes back the way they were before you pressed Apply.* Tick two dungeons yourself, press Apply,
   then Clear → the two ticks you made are back, as the tooltip says (APPLY-29). Fail: the old sentence
   saying the checkboxes stay as they are, a tooltip that does not match what Clear did, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 - **APPLY-33. A preset keeps Premade Groups Filter's own Dungeons settings (PGFE-27, GitHub #27).**
   Open PGF's dialog on Dungeons with the panel showing. In PGF set an M+ Rating minimum, a Members
   range, a Tanks or Heals row, a difficulty, tick *Party fit*, tick two dungeons and type `voice` in the
@@ -563,7 +563,7 @@ substitute its numbers.
   before this change → one line says it was saved without Premade Groups Filter's settings, and PGF's
   rows stay as they were. `/reload` and pick `p27` → still restored. Fail: a PGF row not restored, a
   doubled `[pgfe]` block, Apply's ticks saved instead of yours, more than one chat line, Raids' rows
-  changed, or a Lua error. Result:
+  changed, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## Leader blocklist
 
@@ -580,12 +580,12 @@ note their `Name-Realm`.
   Blocked Leaders → General: untick *Hide blocked leaders* → the group is back at once; right-click it
   → the entry now reads *Unblock leader (PGFE)*; pick it → *Unblocked Name-Realm.* Tick the switch
   again. Fail: no entry, the entry above Blizzard's, the group still listed after the block, a second
-  chat line, or a Lua error. Result:
+  chat line, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **BLOCK-2. The tooltip line (PGFE-3).** Block a leader, untick *Hide blocked leaders*, hover their
   listing → after Premade Groups Filter's own lines the tooltip ends with *Blocked by PGFE* in the
   skin's red, and the tooltip is sized to fit it. Hover an unblocked group → no such line. Switch PGF
   to Raids, block a raid leader from its menu, hover the listing → the line shows there too. Fail: the
-  line missing, cut off, on an unblocked leader, or a Lua error. Result:
+  line missing, cut off, on an unblocked leader, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **BLOCK-3. The slash verbs (PGFE-3).** `/pgfe block Name-Realm left the key` → *Blocked …*.
   `/pgfe block name-realm` (other case) → *Name-Realm is already blocked.* `/pgfe block` → one usage
   line naming `/pgfe block Name-Realm [note]`. `/pgfe blocklist` → one chat line saying how many lines
@@ -593,7 +593,7 @@ note their `Name-Realm`.
   added and *left the key*. `/pgfe unblock Name-Realm` → *Unblocked …*; again → *… is not on your
   blocklist.* With every leader removed, `/pgfe blocklist` → *No leaders are blocked.* in chat and no
   console. `/pgfe disable`, then `/pgfe block X` → the disabled line, nothing added; `/pgfe enable`.
-  Fail: a list printed into chat, a wrong count, or a Lua error. Result:
+  Fail: a list printed into chat, a wrong count, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **BLOCK-4. The Blocked Leaders page (PGFE-3).** Settings → AddOns → this addon → *Blocked Leaders*
   sits between General and Profiles. Its strip reads *General | Blocked leaders*. General: the *Hide
   blocked leaders* box, the tooltip line's preview (BLOCK-8) and a note on how the list works. Blocked leaders: a *Block a leader* heading
@@ -606,7 +606,7 @@ note their `Name-Realm`.
   list is still there. Log onto another character → the same list. Skins: with *Ignore settings
   panel* off, switch skins → the page's boxes and buttons follow the skin. Fail: the page missing or
   out of place, a widget left over after a Remove, a note lost, a reset that empties the list, a
-  per-character list, or a Lua error. Result:
+  per-character list, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **BLOCK-5. Realm names (PGFE-3).** Block a leader from your own realm (the listing shows no
   realm) → the page lists them as `Name-YourRealm` (spaces dropped), and their groups hide. Block one
   from a realm with a space, hyphen or apostrophe (Azjol-Nerub, Mal'Ganis, Area 52, Twisting Nether)
@@ -615,7 +615,7 @@ note their `Name-Realm`.
   has an accented letter (É, Ö, Ñ and the like) from the menu → their groups hide, their tooltip
   shows *Blocked by PGFE*, and the page lists the name with its accent. Fail: a leader not matched
   because of how the realm or the name is written, an accent dropped from the listed name, or a Lua
-  error. Result:
+  error. Result: pass (owner-marked 2026-12-16)
 - **BLOCK-6. Sign-up, combat and other categories (PGFE-3).** With a leader blocked, sign up to
   another group by left-click (and with PGF's one-click sign-up if you use it) → the sign-up dialog
   and the application work as before; no *Interface action failed because of an AddOn* message and no
@@ -623,11 +623,11 @@ note their `Name-Realm`.
   happens. Enter combat (a training dummy), `/pgfe block Name-Realm` → *Blocked …*, no error (the
   list re-filters at the next search). On Raids or Custom, type `not pgfe_blocked` into PGF's advanced
   filter → the blocked leader's groups hide there too. Fail: a blocked action, a taint message, or a
-  Lua error. Result:
+  Lua error. Result: pass (owner-marked 2026-12-16)
 - **BLOCK-7. Diagnostics (PGFE-3).** `/pgfe diagnostics` → the dependencies section has
   `blocklist: entries=N hide=true menu=true tooltip=true` with N your list's size. Untick *Hide
   blocked leaders* → `hide=false`. Fail: `menu=false` or `tooltip=false` on Retail, or a wrong
-  count. Result:
+  count. Result: pass (owner-marked 2026-12-16)
 - **BLOCK-8. The General tab previews the tooltip line (TS-1 of `docs/test-sim/2026-12-14/`,
   Retail).** Settings → AddOns → this addon → *Blocked Leaders* → General → under the *Hide blocked
   leaders* box and above the note, a line *A blocked leader's listing ends its tooltip with:* over
@@ -635,7 +635,7 @@ note their `Name-Realm`.
   on the Skin tab and come back → the line is still there, in that skin's red. Block a leader and
   hover their listing (BLOCK-2) → the tooltip's last line looks the same as the preview. Fail: no
   preview, a preview in another color or wording than the live line, the preview below the note, or
-  a Lua error. Result:
+  a Lua error. Result: pass (owner-marked 2026-12-16)
 - **BLOCK-9. The Blocked leaders tab, empty and long (TS-2 of `docs/test-sim/2026-12-14/`, Retail).**
   With your list empty (remove every entry, or `/pgfe blocklist` says *No leaders are blocked.*),
   Settings → *Blocked Leaders* → *Blocked leaders* → under the add line, a heading *0 blocked
@@ -646,7 +646,7 @@ note their `Name-Realm`.
   its date, note box and *Remove*, and the tab scrolls to the last one at the default panel size.
   Remove them all → the empty line is back. Made-up names hide no real player's group. Fail: no empty
   line, a wrong count, an unsorted or cut-short list, a tab that does not scroll, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-16)
 
 ## EllesmereUI skin
 
@@ -1101,7 +1101,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   panel (*Use the extension's filters* and each filter row's box) shows EllesmereUI's border around the box itself,
   inset from the button's edge. Hovering a box changes nothing: the panel passes EllesmereUI no
   `hover` wash, as Premade Groups Filter's own skinned dialog does not (PGFE-REV). Fail: the border
-  drawn on the button's outer edge, or a Lua error. Result:
+  drawn on the button's outer edge, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **SKIN-61. Beside Premade Groups Filter's EllesmereUI skin the panel's checkboxes match the dialog's
   (PGFE-28, GitHub #28).** With EllesmereUI, its Blizzard Skin and Premade Groups Filter - EllesmereUI
   Skin all enabled, `/pgfe skin`, pick EllesmereUI, `/reload`, and open PGF's dialog on Dungeons with
@@ -1118,7 +1118,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   `/reload` → the panel's boxes are EllesmereUI's own (tinted check glyph, no ring). Fail: a ring or
   square that differs from the dialog's in size, color or position, a ring shown on an unchecked box,
   the old check glyph still drawn on a checked box beside the skin, a ring with the skin disabled, or
-  a Lua error. Result:
+  a Lua error. Result: pass (owner-marked 2026-12-16)
 - **SKIN-56. A new profile wears the client's default skin (AD-DS-PGFE, skinning-§2).** Settings →
   Profiles: create a new profile and switch to it → the first-run skin picker shows with Ka0s Default
   selected, and `/pgfe get skin.skin` prints `ka0s`. Switch back to your own profile → its stored skin
