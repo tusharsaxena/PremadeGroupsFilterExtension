@@ -6,6 +6,7 @@ Both MUST pass before every commit (testing-§4):
 
 ```sh
 lua tests/run.lua      # the headless suite, Lua 5.1
+lua tests/run.lua --jobs auto   # sharded: every suite stands on its own
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # 0 warnings / 0 errors
 ```
 
@@ -71,6 +72,24 @@ client does on the fade-out's real Hide.
 `lua tests/run.lua --list` prints the case inventory; it is committed as
 [`test-cases.md`](test-cases.md), and its pass count is the README's `[tests]` badge. Regenerate both
 in the change that moves the count (testing-§5).
+
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs, each with
+`--shard I/N`. Every shard loads every suite file but runs only its own contiguous slice of the
+suite list in `tests/run.lua`, and `auto` picks N from the machine, so the slice boundaries move
+from one machine to the next. **Every suite has to stand on its own**: it may not lean on state an
+earlier suite left behind, and it must not leave state a later one would trip on. The kit's only
+hook is `afterSuite`; there is no before-suite hook.
+
+This suite needs no helper for it. Each case builds its own instance through `T.newAddon`,
+`T.bootAddon` or `T.enableAddon` (a fresh mock and a fresh load per call), so no case reads an
+addon an earlier suite stood up. A suite that moves process-wide library state (the fade mode, for
+one) puts it back in the same case. Keep new suites that way.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
+number of entries in the suite list (46 today) and I the suite's place in it. A sweep of every I is
+the full isolation check; the gate's `--jobs auto` line is what catches a new order dependency.
 
 ## Contracts later tasks build on
 
