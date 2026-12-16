@@ -3,6 +3,8 @@
 -- rows (window.fade, window.fadeIn, window.fadeOut), the config this addon registers with
 -- LibKa0s-Widgets-1.0's fader, and the filter panel, the one window the addon builds, shown and
 -- hidden through it, docked under Premade Groups Filter's dialog and alone in the test mode.
+-- The test mode's own paths with the fades live (combat, the skin picker, PGF's dialog while the
+-- mode is on, the collapsed panel) are pinned by TS-1 to TS-4 of docs/test-sim/2026-12-16/.
 --
 -- The kit runs every fade instantly (LIBKA0S_FADE_MODE = "instant", kit revision 76), so the end
 -- states need nothing; the ramp cases switch the library to "live" and step it (W.FadeStep), and
@@ -226,4 +228,82 @@ test("fade: the stand-down fades the panel out and docks it, instant headless", 
     NS.addon.Settings.Helpers.Set("enabled", false)
     assertFalse(f:IsShown(), "hidden")
     assertFalse(f.alone, "docked")
+end)
+
+-- ── the panel alone, fades live, the test-mode paths (TS-1 to TS-4 of docs/test-sim/2026-12-16/) ──
+
+--- Docked, then the dialog closed: the panel has nowhere to show but alone.
+local function closedDialog()
+    local NS, m, W = docked()
+    m.pgf.dialog.shown = false; NS.Panel.UpdateVisibility()
+    return NS, m, W
+end
+
+local function printsSince(m, mark, fragment)
+    local n = 0
+    for i = mark + 1, #m.prints do
+        if tostring(m.prints[i]):find(fragment, 1, true) then n = n + 1 end
+    end
+    return n
+end
+
+--- `/pgfe test` with the dialog closed, stepped to full alpha.
+local function aloneAtRest(NS, W)
+    NS.addon:OnSlashCommand("test")
+    local f = NS.Panel.frame
+    assertTrue(NS.Panel.IsTestMode() and f.alone, "on, alone")
+    W.FadeStep(0.25)
+    assertEqual(W.FaderOf(f):Alpha(), 1, "at full alpha before the pull")
+    return f
+end
+
+--- Hidden: the client's OnHide (the mock's Hide runs none) docks it under PGF's dialog.
+local function assertDocksOnceHidden(m, W, f)
+    assertFalse(f:IsShown(), "hidden")
+    f:__fire("OnHide")
+    assertFalse(f.alone, "docked once hidden")
+    assertTrue(f:GetParent() == m.PremadeGroupsFilterDialog, "under PGF's dialog")
+    assertEqual(W.FaderOf(f):Alpha(), 1, "its resting alpha put back")
+end
+
+test("fade: combat start ends the test mode; the panel fades out alone in combat and docks once hidden", function()
+    -- TS-1. red under: an endOnCombat (or UpdateVisibility) that docks before the hide (the panel
+    -- would vanish under PGF's hidden dialog instead of fading where it stood), or an OnHide that
+    -- does not dock (left on UIParent).
+    local NS, m, W = closedDialog()
+    live(W, function()
+        -- The handler alone: the fade-out it starts runs its length in combat (an unprotected frame).
+        local f = aloneAtRest(NS, W)
+        local mark = #m.prints
+        m.inCombat = true
+        NS.addon.OnTestModeCombat()
+        assertFalse(NS.Panel.IsTestMode(), "combat start ended the mode")
+        assertEqual(printsSince(m, mark, NS.L.TEST_MODE_COMBAT_END), 1, "the one line says why")
+        assertEqual(W.FadeIsFading(f), "out", "fading out in combat")
+        assertTrue(f:IsShown() and f.alone, "still drawn, still alone")
+        assertTrue(f:GetParent() == m.UIParent, "where it stood: no dock mid-fade")
+        assertFalse(NS.Panel.IsShown(), "logically hidden from the first step")
+        W.FadeStep(0.1)
+        assertTrue(f.alone and f:GetParent() == m.UIParent, "still where it stood half way out")
+        W.FadeStep(0.15)
+        assertDocksOnceHidden(m, W, f)
+        -- In combat: refused, nothing shown, no fade started.
+        mark = #m.prints
+        NS.addon:OnSlashCommand("test")
+        assertFalse(NS.Panel.IsTestMode(), "no start in combat")
+        assertEqual(printsSince(m, mark, NS.L.TEST_MODE_COMBAT), 1, "the refusal says why")
+        assertFalse(f:IsShown(), "nothing shown")
+        assertEqual(W.FadeIsFading(f), nil, "and no fade started")
+        m.inCombat = false
+        -- The event route: the fader's combat watch, armed by the fade-out the handler starts, hears
+        -- the same pull in the kit and ends that fade-out at once. Still alone until hidden, then docked.
+        f = aloneAtRest(NS, W)
+        m.inCombat = true
+        m.__fire("PLAYER_REGEN_DISABLED")
+        assertFalse(NS.Panel.IsTestMode(), "the pull ended the mode")
+        assertEqual(W.FadeIsFading(f), nil, "no fade left running")
+        assertTrue(f.alone, "it went where it stood")
+        assertDocksOnceHidden(m, W, f)
+        m.inCombat = false
+    end)
 end)

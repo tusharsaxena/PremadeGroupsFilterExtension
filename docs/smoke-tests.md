@@ -18,7 +18,7 @@ takes the next free number in its theme and a retired number is never reused.
 | COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
 | DIAG-1..5 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0) |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
-| FADE-1..9 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0) |
+| FADE-1..10 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0); the test mode's own paths with the fade (`docs/test-sim/2026-12-16/`) |
 | TEST-1..9 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138), presets with PGF's part on the panel alone (TS-5 of the test-sim re-look, 2026-12-14) |
 | APPLY-1..33 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27) |
 | BLOCK-1..9 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2), an accented leader name (TS-4) |
@@ -342,6 +342,16 @@ word (TEST-7) is unchanged: the panel collapses behind its own chevron, not the 
   defaults (on, 0.2, 0.2); switch back → your 1 s durations are there. **Fail:** a Lua error, the
   panel left on screen or half-transparent, or a profile showing the other's values.
   Result: pass (owner-marked 2026-12-16)
+- **FADE-10. The test mode's own paths with the fade (`docs/test-sim/2026-12-16/`, Retail).** Durations
+  at 1 s, the Group Finder closed. Run each step in turn.
+  1. *Combat (TS-1).* `/pgfe test`, wait for the panel, then pull a target dummy → chat reads *Test
+     mode ended: combat started.* and the panel leaves where it stands, fading out or gone at once (the
+     fader may end a fade-out at the pull); it never jumps under the Group Finder first. In combat,
+     `/pgfe test` → *Test mode is not available in combat.* and nothing shows. After combat, open the
+     Group Finder on Dungeons → the panel is docked under PGF's dialog at full strength.
+  **Fail:** the panel staying up into combat, jumping before it goes, half-transparent afterwards, or a
+  Lua error.
+  Result:
 
 ## Degraded install
 
@@ -1238,3 +1248,5 @@ Owed from the LibKa0s v1.133.0 re-vendor (`docs/revendor/2026-12-14-v1.133.0/`, 
 Owed from the test and sim mode re-look of the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`, 2026-12-14): BLOCK-8 (TS-1) and BLOCK-9 (TS-2), new; BLOCK-4 re-checked as amended for the preview (TS-1); BLOCK-5 with its accented-name step (TS-4); TEST-9 (TS-5), new; SKIN-61 with its panel-alone step (TS-6).
 
 Owed from the fade and folded marker run (Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, FF-2, LibKa0s v1.134.0, 2026-12-15): FADE-1 to FADE-9, new. No folded-marker check: the panel keeps its own folded word (FF-3 does not apply).
+
+Owed from the test and sim mode re-look of the fade (`docs/test-sim/2026-12-16/`, 2026-12-16): FADE-10 (TS-1 to TS-4), new.
