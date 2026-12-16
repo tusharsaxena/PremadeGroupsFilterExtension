@@ -353,8 +353,13 @@ word (TEST-7) is unchanged: the panel collapses behind its own chevron, not the 
      strip. Close the picker → the panel fades out where it stands. `/pgfe skin` again and close it,
      then reopen it with `/pgfe skin` before the fade-out ends → the panel turns round and stays up
      at full strength. Close the picker → it fades out where it stands.
+  3. *PGF's dialog while the mode is on (TS-3).* `/pgfe test`, wait for the panel, then open the Group
+     Finder → Premade Groups → Dungeons → the panel is docked under PGF's dialog at full strength,
+     with no strip. Close the Group Finder → the panel is alone in the middle of the screen at full
+     strength, with its strip (it appears at once: a move, not a show). Press Alt-Z twice → the panel
+     hides and comes back with the UI, still alone. `/pgfe test` → it fades out where it stands.
   **Fail:** the panel staying up into combat, jumping before it goes, popping in or out under the
-  picker, left half-transparent, or a Lua error.
+  picker, left half-transparent, docked under a closed Group Finder after Alt-Z, or a Lua error.
   Result:
 
 ## Degraded install

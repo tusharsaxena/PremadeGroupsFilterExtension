@@ -340,3 +340,34 @@ test("fade: the skin picker's preview fades the panel in alone, and its close fa
         assertDocksOnceHidden(m, W, f)
     end)
 end)
+
+test("fade: with the test mode on, PGF's dialog docks the panel and lets it go alone at full alpha; an OnHide keeps it alone", function()
+    -- TS-3. red under: an OnHide hook that docks without asking Panel.IsTestMode() (Alt-Z would
+    -- re-parent a panel the mode still wants under PGF's hidden dialog), or a transition that leaves
+    -- the alpha below 1 or a fade running. The panel goes alone at once when the dialog closes: a
+    -- re-parent of a shown frame, not a show, so the fader has nothing to fade (03_FIX_LIST.md, TS-3).
+    local NS, m, W = closedDialog()
+    local f = NS.Panel.frame
+    live(W, function()
+        aloneAtRest(NS, W)
+        m.pgf.dialog.shown = true; NS.Panel.UpdateVisibility()
+        assertTrue(NS.Panel.IsTestMode(), "the mode stays on")
+        assertFalse(f.alone, "docked")
+        assertTrue(f:GetParent() == m.PremadeGroupsFilterDialog, "under PGF's dialog")
+        assertTrue(f:IsShown(), "shown")
+        assertEqual(W.FadeIsFading(f), nil, "no fade under way")
+        assertEqual(W.FaderOf(f):Alpha(), 1, "at full alpha")
+        m.pgf.dialog.shown = false; NS.Panel.UpdateVisibility()
+        assertTrue(f.alone and f:GetParent() == m.UIParent, "alone again")
+        assertTrue(f:IsShown(), "shown")
+        assertEqual(W.FadeIsFading(f), nil, "no fade under way")
+        assertEqual(W.FaderOf(f):Alpha(), 1, "at full alpha")
+        f:__fire("OnHide")   -- UIParent hidden by Alt-Z hides the panel with the mode still on
+        assertTrue(f.alone and f:GetParent() == m.UIParent, "the guard keeps it alone")
+        NS.SchemaRuntime.Set("state.testMode", false)
+        assertEqual(W.FadeIsFading(f), "out", "the mode off fades it out")
+        assertTrue(f.alone, "where it stood")
+        W.FadeStep(0.25)
+        assertDocksOnceHidden(m, W, f)
+    end)
+end)
