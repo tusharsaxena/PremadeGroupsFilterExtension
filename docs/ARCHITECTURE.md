@@ -9,7 +9,7 @@ A companion addon to **Premade Groups Filter** (PGF) that adds Mythic+ convenien
 have: target every dungeon the player has not timed at a chosen key level (or let Smart pick the
 level), filter by the leader's server region and the listing's playstyle, exclude groups that already
 hold the player's spec or class-and-role, ask for an experienced leader,
-cap the listing age, and keep named presets; a *Use the extension's filters* switch takes it all out
+cap the listing age, hide groups led by a blocked leader, and keep named presets; a *Use the extension's filters* switch takes it all out
 of PGF again. It also replaces PremadeRegions: the leader's server region is tagged on every Group
 Finder row and applicant. It does **not** filter on its own: it writes PGF's dungeon checkboxes and
 PGF's Advanced Filter Expression, and injects its `pgfe_*` variables (and, without PremadeRegions,
@@ -43,7 +43,10 @@ realm map and region lookup, season data and targeting, the expression compiler,
 filter options and presets, the PGF bridge and env hook, Apply/Clear with the `apply` and `clear`
 verbs, the attached panel, and the region tags on Group Finder rows (`modules/RegionTags.lua`). What
 the suite cannot see (real frames, PGF's real dialog, the
-Group Finder) is the in-game list in [`smoke-tests.md`](smoke-tests.md).
+Group Finder) is the in-game list in [`smoke-tests.md`](smoke-tests.md). Built since 2.0.0 and not yet
+released: the leader blocklist (`modules/Blocklist.lua`, `settings/Blocklist.lua`, PGFE-3), presets that
+also keep PGF's own Dungeons settings (PGFE-27), the checkbox accent beside PGF's EllesmereUI skin
+(`modules/PanelAccent.lua`, PGFE-28) and the window fade (General > Window, LibKa0s#98).
 
 ## Contracts later tasks build on
 
@@ -99,7 +102,8 @@ Three AceDB scopes on `PremadeGroupsFilterExtensionDB`; full shape and defaults 
   `global.minimap.shown`, `state.testMode`, composed by `LibKa0s-Options-1.0`; the two `state.*`
   rows are session-only) and the General page's two feature
   switches (`filtersActive` on the Filters tab, `FILTER_ROWS`; `showRegionTags` leading the Region
-  tags tab, `TAG_SWITCH_ROWS`), both in `settings/Panel.lua` and written only
+  tags tab, `TAG_SWITCH_ROWS`), both in `settings/Panel.lua`, and the Blocked Leaders page's
+  `hideBlockedLeaders` (`settings/Blocklist.lua`, PGFE-3), all written only
   through `NS.SchemaRuntime.Set` (panel, CLI, resets and launcher alike).
 - **`regionColors.<key>`** (profile, one `type = "color"` row per region bucket, `REGION_ROWS` in
   `settings/Panel.lua`; defaults from `REGION_HEX` in `defaults/Profile.lua`): the General page's
@@ -127,6 +131,8 @@ Three AceDB scopes on `PremadeGroupsFilterExtensionDB`; full shape and defaults 
     drops a name gone from `global.presets`; `GetSelected` is pure.
   - `global.minimap` — LibDBIcon's own table (`hide`, position), handed to the launcher.
   - `char.dungeonSnapshot` — the dungeon ticks Apply replaced; one writer, `modules/Apply.lua` (PGE-50).
+  - `global.blocklist` — the account's blocked leaders, keyed by normalized `name-realm`; one writer,
+    `modules/Blocklist.lua` (`Add`, `Remove`, `RemoveKey`, `SetNote`; PGFE-3). No profile reset clears it.
 - **The attached panel's own state** (`char.filters`, the per-character filter options, and
   `profile.panelCollapsed`) is written by the panel's controls outside the seam: a ratified
   architecture-§5 deviation, with every writer named, in
@@ -137,7 +143,7 @@ Three AceDB scopes on `PremadeGroupsFilterExtensionDB`; full shape and defaults 
 None, by a ratified deviation from architecture-§4
 ([Documented deviations](#documented-deviations)). The two-feature-module threshold is crossed:
 `modules/Apply.lua`, `Panel.lua`, `Filters.lua`, `Presets.lua`, `RegionTags.lua`,
-`Targeting.lua` and `EnvInject.lua`. The addon still defines no AceEvent messages, and modules call
+`Targeting.lua`, `EnvInject.lua` and `Blocklist.lua`. The addon still defines no AceEvent messages, and modules call
 each other directly through `NS`, because each cross-module reaction has one sender and a required
 order that CallbackHandler's fan-out does not promise. There are three reaction sites:
 
@@ -179,8 +185,11 @@ order that CallbackHandler's fan-out does not promise. There are three reaction 
 | `diagnostics` | Writes the diagnostics report to the console |
 | `apply` | `NS.Apply.Run{ search = true }` (a typed command is a hardware event, so it may search) |
 | `clear` | `NS.Apply.Clear()` |
+| `block` | `block Name-Realm [note]`: adds the leader to the account's blocklist (`NS.Blocklist.Block`, PGFE-3) |
+| `unblock` | `unblock Name-Realm`: takes the leader off (`NS.Blocklist.Unblock`) |
+| `blocklist` | Writes the blocked leaders to the debug console (a report, debug-logging-§15) |
 
-`skin`, `test`, `apply` and `clear` are refused with the library's disabled line while the addon is stood down.
+`skin`, `test`, `apply`, `clear`, `block`, `unblock` and `blocklist` are refused with the library's disabled line while the addon is stood down.
 `perf` is reserved and unregistered (performance-§12 exemption): the library answers it with the
 unknown-command line and the index.
 
@@ -235,7 +244,7 @@ the dialog hook (`SwitchToPanel`, plus `OnShow`/`OnHide` script hooks), which ca
 frame inside it owns it (the tooltip handlers' own `OnLeave` gates on the stand-down). Whether each
 hook went in is kept on the module that installed it (`EnvInject.hooked`, `Panel.dialogHooked`,
 `RegionTags.hooked[<painter>]`, `Blocklist.hooked.menu` / `.tooltip`); `/pgfe diagnostics` prints them all, and `core/PGFE.lua`
-`logInstalls` writes them with the seam check as an `Init` line at enable.
+`logInstalls` writes all but the blocklist's two with the seam check as an `Init` line at enable.
 
 ## Taint Notes
 
@@ -368,15 +377,15 @@ documentation-§3 from v2.129.0; the kit's prose gate skips both from revision 7
 | Doc | Status | Trigger |
 |---|---|---|
 | `perf-analysis/README.md` | Not applicable | The performance-§12 exemption is held; no harness is wired |
-| `slash-dispatch.md` | Present | `NS.COMMANDS` (as measured on 2026-12-08: `help`, `config`, `skin`, `test`, `enable`, `disable`, `version`, `list`, `get`, `set`, `reset`, `resetall`, `profile`, `debug`, `diagnostics`, `apply`, `clear`) |
+| `slash-dispatch.md` | Present | `NS.COMMANDS` (as measured on 2026-12-16: `help`, `config`, `skin`, `test`, `enable`, `disable`, `version`, `list`, `get`, `set`, `reset`, `resetall`, `profile`, `debug`, `diagnostics`, `apply`, `clear`, `block`, `unblock`, `blocklist`) |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
 | `debug.md` | Present | The diagnostics dump ships in every addon (debug-logging-§14) |
 | `midnight-quirks.md` | Present | Clients value `Retail` (client-quirks-§1): the vendored client-quirks catalog; the addon's own section is empty |
 | `forever-quirks.md` | Not applicable | Clients value `Retail`: forever-quirks-§1 binds only an addon that ships on WoW Forever |
-| `compat-layer.md` | Not applicable | `core/Compat.lua` publishes its shims (as measured on 2026-12-08: `GetSpecialization`, `GetSpecializationInfo`, `RegionalNames`, `UnitCharacterName`, `CharacterKey`, `RealmKey`), all supplied by `LibKa0s-Compat-1.0` (none addon-specific) |
+| `compat-layer.md` | Not applicable | `core/Compat.lua` publishes its shims (as measured on 2026-12-16: `GetSpecialization`, `GetSpecializationInfo`, `RegionalNames`, `UnitCharacterName`, `CharacterKey`, `RealmKey`, supplied by `LibKa0s-Compat-1.0`, and `IsAddOnLoaded`, the one addon-specific shim, PGFE-28), under the trigger's three addon-specific shims |
 | `message-bus.md` | Not applicable | No AceEvent messages are defined |
 | `known-limitations.md` | Not applicable | [Known Limitations](#known-limitations) is about 33 lines, under the ~60-line spill trigger |
-| `taint.md` | Not applicable | [Taint Notes](#taint-notes) is about 34 lines, under the ~60-line spill trigger |
+| `taint.md` | Not applicable | [Taint Notes](#taint-notes) is about 44 lines, under the ~60-line spill trigger |
 | `forever-probes.md` | Not applicable | Clients value `Retail`: the addon does not ship on WoW Forever and has never carried a Forever probe |
 
 ### Verification and record (documentation-§3)

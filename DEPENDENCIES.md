@@ -27,7 +27,8 @@ such rather than listed as a requirement.
   paints the attached panel in the EllesmereUI theme once EllesmereUI's third-party skinning and this
   addon's Third-Party Addons entry are on. The addon carries no EllesmereUI code of its own.
   Premade Groups Filter - EllesmereUI Skin skins PGF's own window to match; the Skin tab points
-  at it while EllesmereUI is loaded. Without them nothing changes.
+  at it while EllesmereUI is loaded, and with it loaded and EllesmereUI painting the panel, the
+  panel's checkboxes take its accent ring and square (`modules/PanelAccent.lua`, PGFE-28). Without them nothing changes.
 - **Nothing else.** Every library is vendored under `libs/` and committed (library-stack), so the
   player installs no separate library addon. The rest of `## OptionalDeps:` names the vendored libs
   for load ordering, not as things to download.

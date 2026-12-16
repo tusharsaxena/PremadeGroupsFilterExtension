@@ -43,7 +43,7 @@ library half and a `pcall` per section. The addon's sections (`modules/Diagnosti
 | `identity` | Stored and code schema version, profile, `enabled`, stood down, the latch's holds |
 | `settings` | Every schema row that differs from its default (`enabled` always) |
 | `filters` | The character's filter options: the scalars as one sorted `key=value` list, then each set (`regions`, `playstyles`) as its sorted keys, an empty set reading `Any` |
-| `dependencies` | Whether PGF's namespace, dialog and dungeon panel exist; the PGF seams `Bridge.Check` reads (`ok`, and the first one `missing`); which hooks went in (`env`, `dialog`, `searchRow`, `applicantRow`); whether PremadeRegions is loaded |
+| `dependencies` | Whether PGF's namespace, dialog and dungeon panel exist; the PGF seams `Bridge.Check` reads (`ok`, and the first one `missing`); which hooks went in (`env`, `dialog`, `searchRow`, `applicantRow`); the blocklist line (`entries`, `hide`, and whether its `menu` and `tooltip` hooks went in); whether PremadeRegions is loaded |
 | `skin` | The skin applied (`source:skin`) and stored, whether the owner draws Ka0s Default, a pending reload, and EllesmereUI as LibKa0s's provider sees it: its four conditions (`eui`, `master`, `own`, `facade`), `ok`, `painted` and the reason it was refused |
 | `registration` | The feature events this build declares (`feature events (declared)`, printed even while stood down), whether they are registered right now (`registered=false` while stood down), and any the client rejected |
 | `launcher` | Whether the launcher is registered and the minimap button shown |

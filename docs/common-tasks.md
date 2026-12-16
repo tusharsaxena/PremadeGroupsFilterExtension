@@ -8,7 +8,8 @@
    mandated rows, options-ui-§15), `label`, `tooltip` and any `onChange`. Run
    `Settings.StampClosureRows` on it when it is a session or global row, then add it with
    `NS.SchemaRuntime.AddRows`. Add an `enUS` key for every label and tooltip. `settings/Schema.lua`
-   declares no rows.
+   declares no rows. A row on the Blocked Leaders page goes in `settings/Blocklist.lua` instead, with
+   `page = "blocklist"`.
 3. Add it to `docs/schema.md` and `docs/settings-panel.md`.
 4. Cover it in a suite; `lua tests/run.lua`, `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .`.
 
@@ -59,7 +60,7 @@ nil-guards the PGF member, calls `hooksecurefunc` (or `HookScript`) and returns 
 Call it at the consuming module's file load, store the result on the module (as `EnvInject.hooked` /
 `Panel.dialogHooked` / `RegionTags.hooked` do) and add it to the `hooks` line in
 `modules/Diagnostics.lua`. The body returns at once when `NS.IsStoodDown()`. Record the seam (PGF
-file:line) in `docs/ARCHITECTURE.md`.
+file:line) in `docs/pgf-seams.md`.
 
 ## Add a locale string
 
