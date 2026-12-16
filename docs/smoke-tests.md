@@ -358,8 +358,13 @@ word (TEST-7) is unchanged: the panel collapses behind its own chevron, not the 
      with no strip. Close the Group Finder → the panel is alone in the middle of the screen at full
      strength, with its strip (it appears at once: a move, not a show). Press Alt-Z twice → the panel
      hides and comes back with the UI, still alone. `/pgfe test` → it fades out where it stands.
+  4. *The collapsed panel (TS-4).* `/pgfe test`, collapse the panel with its chevron, then `/pgfe test`
+     twice (off, on) → the collapsed panel fades out and back in as one piece, its title reading
+     *Test mode: Ka0s Premade Groups Filter Extension* the whole time and no strip under it. Expand
+     it, and `/pgfe test` to end the mode.
   **Fail:** the panel staying up into combat, jumping before it goes, popping in or out under the
-  picker, left half-transparent, docked under a closed Group Finder after Alt-Z, or a Lua error.
+  picker, left half-transparent, docked under a closed Group Finder after Alt-Z, the collapsed title
+  losing its *Test mode:* word at any point of a fade, a strip on the collapsed panel, or a Lua error.
   Result:
 
 ## Degraded install

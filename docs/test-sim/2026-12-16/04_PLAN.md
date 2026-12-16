@@ -65,5 +65,5 @@ Files 01 to 03 are frozen from the approval below; only the ledger at the end of
 | TS-1 | Done (692 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by docking before the hide in UpdateVisibility and by an OnHide with no dock). The kit delivers the pull to the fader's combat watch armed by the handler's own fade-out, which ends that fade-out at once; the case pins both routes, and FADE-10 step 1 accepts either in game | the `TS2-1:` commit (this one) |
 | TS-2 | Done (693 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by a picker exit that hides the panel at once, and by an isShown that reads the frame's own shown flag through a fade-out) | the `TS2-2:` commit (this one) |
 | TS-3 | Done (694 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by an OnHide dock that does not ask Panel.IsTestMode(), which no other case catches) | the `TS2-3:` commit (this one) |
-| TS-4 | Not started | |
+| TS-4 | Done (695 passed, 0 failed, 1 skipped; luacheck 0/0; additive, falsified by a marker that drops the word when the mode goes off mid-fade, and by the strip shown on the collapsed panel) | the `TS2-4:` commit (this one) |
 | TS-5 | Not started | |

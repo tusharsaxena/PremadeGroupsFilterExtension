@@ -645,7 +645,7 @@ Total.
 - test mode: the eye toggles it, and a mode the player turned on stays after the close
 - test mode: nothing the mode draws names the player's real character or realm
 
-### test_fade.lua (13)
+### test_fade.lua (14)
 
 - fade: General > Window carries the library's three rows, defaults on, 0.2 s and 0.2 s (C1, C2)
 - fade: the Window tab sits after Region tags and before Skin (options-ui, standard v2.133.0)
@@ -660,6 +660,7 @@ Total.
 - fade: combat start ends the test mode; the panel fades out alone in combat and docks once hidden
 - fade: the skin picker's preview fades the panel in alone, and its close fades it out and docks it
 - fade: with the test mode on, PGF's dialog docks the panel and lets it go alone at full alpha; an OnHide keeps it alone
+- fade: the collapsed panel alone fades in and out as one unit, its title carrying the test-mode word
 
 ### test_sample_names.lua (2)
 
@@ -876,7 +877,7 @@ Total.
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
 | test_testmode.lua | 27 |
-| test_fade.lua | 13 |
+| test_fade.lua | 14 |
 | test_sample_names.lua | 2 |
 | test_reset.lua | 10 |
 | test_diagnostics.lua | 6 |
@@ -892,4 +893,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **694** |
+| **Total** | **695** |
