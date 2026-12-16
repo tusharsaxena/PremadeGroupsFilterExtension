@@ -343,14 +343,18 @@ word (TEST-7) is unchanged: the panel collapses behind its own chevron, not the 
   panel left on screen or half-transparent, or a profile showing the other's values.
   Result: pass (owner-marked 2026-12-16)
 - **FADE-10. The test mode's own paths with the fade (`docs/test-sim/2026-12-16/`, Retail).** Durations
-  at 1 s, the Group Finder closed. Run each step in turn.
+  at 1 s. Run each step in turn, starting with the Group Finder closed.
   1. *Combat (TS-1).* `/pgfe test`, wait for the panel, then pull a target dummy → chat reads *Test
      mode ended: combat started.* and the panel leaves where it stands, fading out or gone at once (the
      fader may end a fade-out at the pull); it never jumps under the Group Finder first. In combat,
      `/pgfe test` → *Test mode is not available in combat.* and nothing shows. After combat, open the
      Group Finder on Dungeons → the panel is docked under PGF's dialog at full strength.
-  **Fail:** the panel staying up into combat, jumping before it goes, half-transparent afterwards, or a
-  Lua error.
+  2. *The skin picker (TS-2).* `/pgfe skin` → the panel fades in alone under the picker, with its
+     strip. Close the picker → the panel fades out where it stands. `/pgfe skin` again and close it,
+     then reopen it with `/pgfe skin` before the fade-out ends → the panel turns round and stays up
+     at full strength. Close the picker → it fades out where it stands.
+  **Fail:** the panel staying up into combat, jumping before it goes, popping in or out under the
+  picker, left half-transparent, or a Lua error.
   Result:
 
 ## Degraded install

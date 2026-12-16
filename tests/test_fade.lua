@@ -307,3 +307,36 @@ test("fade: combat start ends the test mode; the panel fades out alone in combat
         m.inCombat = false
     end)
 end)
+
+test("fade: the skin picker's preview fades the panel in alone, and its close fades it out and docks it", function()
+    -- TS-2. red under: a picker close that docks the panel at once (it would vanish under PGF's
+    -- hidden dialog instead of fading where it stood), or a reopen mid fade-out that leaves the
+    -- panel docked under a hidden dialog.
+    local NS, m, W = closedDialog()
+    local H = NS.addon.Settings.Helpers
+    local f = NS.Panel.frame
+    live(W, function()
+        local picker = NS.RunSkinVerb()
+        assertTrue(picker ~= nil and picker:IsShown(), "the picker is up")
+        assertTrue(NS.Panel.IsTestMode(), "the preview turned the mode on")
+        assertEqual(W.FadeIsFading(f), "in", "the panel fades in")
+        assertTrue(f:IsShown() and f.alone and f:GetParent() == m.UIParent, "alone")
+        W.FadeStep(0.25)
+        assertEqual(W.FaderOf(f):Alpha(), 1, "at full alpha")
+        H.HideSkinPicker()
+        assertFalse(NS.Panel.IsTestMode(), "the close turned it off")
+        assertEqual(W.FadeIsFading(f), "out", "fading out")
+        assertTrue(f.alone and f:GetParent() == m.UIParent, "where it stood")
+        W.FadeStep(0.05)
+        NS.RunSkinVerb()
+        assertTrue(NS.Panel.IsTestMode(), "the reopen turned it on again")
+        assertEqual(W.FadeIsFading(f), "in", "the fade-out turned round")
+        W.FadeStep(0.5)
+        assertTrue(f:IsShown() and f.alone and f:GetParent() == m.UIParent, "still up, alone")
+        assertEqual(W.FaderOf(f):Alpha(), 1, "back at full alpha")
+        H.HideSkinPicker()
+        assertEqual(W.FadeIsFading(f), "out", "the close fades it out")
+        W.FadeStep(0.25)
+        assertDocksOnceHidden(m, W, f)
+    end)
+end)
