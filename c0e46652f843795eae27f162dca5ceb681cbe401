@@ -1,0 +1,7 @@
+TS2 review (independent, 2026-12-16): PASS, no defects.
+- Retail only (roster_clients: retail): lua tests/run.lua 695 passed/0 failed/1 skipped; --jobs auto same (16 shards); luacheck 0/0 in 83 files.
+- TS2-1..4 are additive cases in tests/test_fade.lua driving the live render path (Panel frame, fader, OnHide), not bus or SavedVariables; no new data, ids or sample names.
+- Falsified TS-3 in a scratch copy: dropping the Panel.IsTestMode() guard in the OnHide dock turns its case red.
+- Marker on folded layout pinned (TS-4: collapsed title keeps the test-mode word through fades, no strip).
+- FADE-10 Result blank; pending sign-off line added; test-cases.md equals --list output; badge 695.
+- No edits under libs/ or tests/_kit/; eol test green; test_fade.lua 412 lines, under cap.
