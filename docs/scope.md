@@ -35,7 +35,10 @@ Mythic+ conveniences on top of Premade Groups Filter (PGF), applied through PGF'
 - **Skins** — the panel and the settings follow the Ka0s skin chosen on the Skin tab (LibKa0s);
   WoW Default is the client's look. With EllesmereUI installed, EllesmereUI is a skin source
   (LibKa0s's provider paints the panel in its theme once its conditions hold), and the Skin tab
-  points at PGF's own EllesmereUI skin, which matches PGF's window.
+  points at PGF's own EllesmereUI skin, which matches PGF's window. With that skin loaded and
+  EllesmereUI painting the panel, the panel's checkboxes take its accent ring and square (PGFE-28).
+- **Fade** — the panel and the library's windows fade in and out; General → Window turns it off or
+  sets each duration (LibKa0s#98).
 - **Test mode** — `/pgfe test` (or the Master controls box, the launcher entry, or the skin
   picker's preview) shows the panel on its own with the live filters, marked by an amber test strip,
   so it can be seen and skinned without the Group Finder; session-only, refused and ended in combat.
@@ -54,7 +57,7 @@ Mythic+ conveniences on top of Premade Groups Filter (PGF), applied through PGF'
 - **Write the game's own advanced filter.** PGF rewrites it from its dungeon checkboxes; writing it
   here would be overwritten.
 - **Work without PGF.** PGF is a hard dependency (`docs/ARCHITECTURE.md` -> Documented deviations).
-- **Raids, PvP, leader blocklists.** Tracked as GitHub issues, not in v0.1.
+- **Raids, PvP.** Tracked as GitHub issues, not in v0.1.
 - **KR, TW and CN regions.** No realm data; the regions row shows a one-line note there instead of the region dropdown.
 - **Raider.IO data.** Targeting uses the client's own season-best data only.
 - **Skin PGF's own dialog.** That is `PremadeGroupsFilter_EllesmereUI`'s job; this addon skins only

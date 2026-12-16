@@ -32,7 +32,8 @@ v1.132.0 (`docs/revendor/2026-12-13-v1.132.0/`), v1.133.0 (`docs/revendor/2026-1
 (`docs/revendor/2026-12-16-v1.135.0/`, with the standard refreshed to v2.134.0), and the
 settings-rework and test and sim mode passes ran
 (`docs/settings-rework/2026-12-09/`, `docs/test-sim/2026-12-09/`), and the test and sim re-look of
-the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`). The
+the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`) and the pre-release re-look with the fade live
+(`docs/test-sim/2026-12-16/`). The
 newest automated-test record is `docs/automated-tests/20261210-234040/`, the green release run for
 2.0.0.
 

@@ -3,6 +3,8 @@
 -- rows (window.fade, window.fadeIn, window.fadeOut), the config this addon registers with
 -- LibKa0s-Widgets-1.0's fader, and the filter panel, the one window the addon builds, shown and
 -- hidden through it, docked under Premade Groups Filter's dialog and alone in the test mode.
+-- The test mode's own paths with the fades live (combat, the skin picker, PGF's dialog while the
+-- mode is on, the collapsed panel) are pinned by TS-1 to TS-4 of docs/test-sim/2026-12-16/.
 --
 -- The kit runs every fade instantly (LIBKA0S_FADE_MODE = "instant", kit revision 76), so the end
 -- states need nothing; the ramp cases switch the library to "live" and step it (W.FadeStep), and
@@ -226,4 +228,185 @@ test("fade: the stand-down fades the panel out and docks it, instant headless", 
     NS.addon.Settings.Helpers.Set("enabled", false)
     assertFalse(f:IsShown(), "hidden")
     assertFalse(f.alone, "docked")
+end)
+
+-- ── the panel alone, fades live, the test-mode paths (TS-1 to TS-4 of docs/test-sim/2026-12-16/) ──
+
+--- Docked, then the dialog closed: the panel has nowhere to show but alone.
+local function closedDialog()
+    local NS, m, W = docked()
+    m.pgf.dialog.shown = false; NS.Panel.UpdateVisibility()
+    return NS, m, W
+end
+
+local function printsSince(m, mark, fragment)
+    local n = 0
+    for i = mark + 1, #m.prints do
+        if tostring(m.prints[i]):find(fragment, 1, true) then n = n + 1 end
+    end
+    return n
+end
+
+--- `/pgfe test` with the dialog closed, stepped to full alpha.
+local function aloneAtRest(NS, W)
+    NS.addon:OnSlashCommand("test")
+    local f = NS.Panel.frame
+    assertTrue(NS.Panel.IsTestMode() and f.alone, "on, alone")
+    W.FadeStep(0.25)
+    assertEqual(W.FaderOf(f):Alpha(), 1, "at full alpha before the pull")
+    return f
+end
+
+--- Hidden: the client's OnHide (the mock's Hide runs none) docks it under PGF's dialog.
+local function assertDocksOnceHidden(m, W, f)
+    assertFalse(f:IsShown(), "hidden")
+    f:__fire("OnHide")
+    assertFalse(f.alone, "docked once hidden")
+    assertTrue(f:GetParent() == m.PremadeGroupsFilterDialog, "under PGF's dialog")
+    assertEqual(W.FaderOf(f):Alpha(), 1, "its resting alpha put back")
+end
+
+test("fade: combat start ends the test mode; the panel fades out alone in combat and docks once hidden", function()
+    -- TS-1. red under: an endOnCombat (or UpdateVisibility) that docks before the hide (the panel
+    -- would vanish under PGF's hidden dialog instead of fading where it stood), or an OnHide that
+    -- does not dock (left on UIParent).
+    local NS, m, W = closedDialog()
+    live(W, function()
+        -- The handler alone: the fade-out it starts runs its length in combat (an unprotected frame).
+        local f = aloneAtRest(NS, W)
+        local mark = #m.prints
+        m.inCombat = true
+        NS.addon.OnTestModeCombat()
+        assertFalse(NS.Panel.IsTestMode(), "combat start ended the mode")
+        assertEqual(printsSince(m, mark, NS.L.TEST_MODE_COMBAT_END), 1, "the one line says why")
+        assertEqual(W.FadeIsFading(f), "out", "fading out in combat")
+        assertTrue(f:IsShown() and f.alone, "still drawn, still alone")
+        assertTrue(f:GetParent() == m.UIParent, "where it stood: no dock mid-fade")
+        assertFalse(NS.Panel.IsShown(), "logically hidden from the first step")
+        W.FadeStep(0.1)
+        assertTrue(f.alone and f:GetParent() == m.UIParent, "still where it stood half way out")
+        W.FadeStep(0.15)
+        assertDocksOnceHidden(m, W, f)
+        -- In combat: refused, nothing shown, no fade started.
+        mark = #m.prints
+        NS.addon:OnSlashCommand("test")
+        assertFalse(NS.Panel.IsTestMode(), "no start in combat")
+        assertEqual(printsSince(m, mark, NS.L.TEST_MODE_COMBAT), 1, "the refusal says why")
+        assertFalse(f:IsShown(), "nothing shown")
+        assertEqual(W.FadeIsFading(f), nil, "and no fade started")
+        m.inCombat = false
+        -- The event route: the fader's combat watch, armed by the fade-out the handler starts, hears
+        -- the same pull in the kit and ends that fade-out at once. Still alone until hidden, then docked.
+        f = aloneAtRest(NS, W)
+        m.inCombat = true
+        m.__fire("PLAYER_REGEN_DISABLED")
+        assertFalse(NS.Panel.IsTestMode(), "the pull ended the mode")
+        assertEqual(W.FadeIsFading(f), nil, "no fade left running")
+        assertTrue(f.alone, "it went where it stood")
+        assertDocksOnceHidden(m, W, f)
+        m.inCombat = false
+    end)
+end)
+
+test("fade: the skin picker's preview fades the panel in alone, and its close fades it out and docks it", function()
+    -- TS-2. red under: a picker close that docks the panel at once (it would vanish under PGF's
+    -- hidden dialog instead of fading where it stood), or a reopen mid fade-out that leaves the
+    -- panel docked under a hidden dialog.
+    local NS, m, W = closedDialog()
+    local H = NS.addon.Settings.Helpers
+    local f = NS.Panel.frame
+    live(W, function()
+        local picker = NS.RunSkinVerb()
+        assertTrue(picker ~= nil and picker:IsShown(), "the picker is up")
+        assertTrue(NS.Panel.IsTestMode(), "the preview turned the mode on")
+        assertEqual(W.FadeIsFading(f), "in", "the panel fades in")
+        assertTrue(f:IsShown() and f.alone and f:GetParent() == m.UIParent, "alone")
+        W.FadeStep(0.25)
+        assertEqual(W.FaderOf(f):Alpha(), 1, "at full alpha")
+        H.HideSkinPicker()
+        assertFalse(NS.Panel.IsTestMode(), "the close turned it off")
+        assertEqual(W.FadeIsFading(f), "out", "fading out")
+        assertTrue(f.alone and f:GetParent() == m.UIParent, "where it stood")
+        W.FadeStep(0.05)
+        NS.RunSkinVerb()
+        assertTrue(NS.Panel.IsTestMode(), "the reopen turned it on again")
+        assertEqual(W.FadeIsFading(f), "in", "the fade-out turned round")
+        W.FadeStep(0.5)
+        assertTrue(f:IsShown() and f.alone and f:GetParent() == m.UIParent, "still up, alone")
+        assertEqual(W.FaderOf(f):Alpha(), 1, "back at full alpha")
+        H.HideSkinPicker()
+        assertEqual(W.FadeIsFading(f), "out", "the close fades it out")
+        W.FadeStep(0.25)
+        assertDocksOnceHidden(m, W, f)
+    end)
+end)
+
+test("fade: with the test mode on, PGF's dialog docks the panel and lets it go alone at full alpha; an OnHide keeps it alone", function()
+    -- TS-3. red under: an OnHide hook that docks without asking Panel.IsTestMode() (Alt-Z would
+    -- re-parent a panel the mode still wants under PGF's hidden dialog), or a transition that leaves
+    -- the alpha below 1 or a fade running. The panel goes alone at once when the dialog closes: a
+    -- re-parent of a shown frame, not a show, so the fader has nothing to fade (03_FIX_LIST.md, TS-3).
+    local NS, m, W = closedDialog()
+    local f = NS.Panel.frame
+    live(W, function()
+        aloneAtRest(NS, W)
+        m.pgf.dialog.shown = true; NS.Panel.UpdateVisibility()
+        assertTrue(NS.Panel.IsTestMode(), "the mode stays on")
+        assertFalse(f.alone, "docked")
+        assertTrue(f:GetParent() == m.PremadeGroupsFilterDialog, "under PGF's dialog")
+        assertTrue(f:IsShown(), "shown")
+        assertEqual(W.FadeIsFading(f), nil, "no fade under way")
+        assertEqual(W.FaderOf(f):Alpha(), 1, "at full alpha")
+        m.pgf.dialog.shown = false; NS.Panel.UpdateVisibility()
+        assertTrue(f.alone and f:GetParent() == m.UIParent, "alone again")
+        assertTrue(f:IsShown(), "shown")
+        assertEqual(W.FadeIsFading(f), nil, "no fade under way")
+        assertEqual(W.FaderOf(f):Alpha(), 1, "at full alpha")
+        f:__fire("OnHide")   -- UIParent hidden by Alt-Z hides the panel with the mode still on
+        assertTrue(f.alone and f:GetParent() == m.UIParent, "the guard keeps it alone")
+        NS.SchemaRuntime.Set("state.testMode", false)
+        assertEqual(W.FadeIsFading(f), "out", "the mode off fades it out")
+        assertTrue(f.alone, "where it stood")
+        W.FadeStep(0.25)
+        assertDocksOnceHidden(m, W, f)
+    end)
+end)
+
+test("fade: the collapsed panel alone fades in and out as one unit, its title carrying the test-mode word", function()
+    -- TS-4. red under: a marker sync that drops the word at the start of a fade-out (the collapsed
+    -- panel would fade out unmarked), or the strip shown on the collapsed panel.
+    local NS, m, W = closedDialog()
+    local f, L = NS.Panel.frame, NS.L
+    local marked = L.PANEL_TITLE_TEST:format(L.PANEL_TITLE)
+    NS.addon.db.profile.panelCollapsed = true
+    local function stripShown() return f.testStrip ~= nil and f.testStrip ~= false and f.testStrip:IsShown() end
+    live(W, function()
+        NS.SchemaRuntime.Set("state.testMode", true)
+        assertTrue(f:IsShown() and f.alone, "alone")
+        assertEqual(W.FadeIsFading(f), "in", "fading in")
+        assertEqual(f.titleText, marked, "the title carries the word from the first step")
+        assertTrue(f.testStrip, "the strip is built alone")
+        assertFalse(stripShown(), "but hidden on the collapsed panel")
+        W.FadeStep(0.1)
+        assertEqual(f.titleText, marked, "half way in")
+        W.FadeStep(0.15)
+        assertEqual(W.FaderOf(f):Alpha(), 1)
+        NS.SchemaRuntime.Set("state.testMode", false)
+        assertEqual(W.FadeIsFading(f), "out", "fading out")
+        assertEqual(f.titleText, marked, "the word stays while the frame fades")
+        assertFalse(stripShown(), "no strip mid-fade")
+        W.FadeStep(0.1)
+        assertEqual(f.titleText, marked, "half way out")
+        NS.SchemaRuntime.Set("state.testMode", true)
+        assertEqual(W.FadeIsFading(f), "in", "a toggle back turns it round")
+        assertEqual(f.titleText, marked)
+        W.FadeStep(0.5)
+        NS.SchemaRuntime.Set("state.testMode", false)
+        W.FadeStep(0.25)
+        assertDocksOnceHidden(m, W, f)
+        m.pgf.dialog.shown = true; NS.Panel.UpdateVisibility()
+        assertTrue(f:IsShown() and not f.alone, "shown docked")
+        assertEqual(f.titleText, L.PANEL_TITLE, "the title is plain docked")
+        assertFalse(stripShown(), "and no strip")
+    end)
 end)

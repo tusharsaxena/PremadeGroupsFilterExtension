@@ -1,7 +1,7 @@
 # Profiles — Ka0s Premade Groups Filter Extension
 
 AceDB profiles hold only the **profile** scope: the master switch (`enabled`), *Use the extension's
-filters* (`filtersActive`), *Show region tags in the Group Finder* (`showRegionTags`), *Hide blocked leaders* (`hideBlockedLeaders`), the region tag colors (`regionColors`), the skin
+filters* (`filtersActive`), *Show region tags in the Group Finder* (`showRegionTags`), *Hide blocked leaders* (`hideBlockedLeaders`), the region tag colors (`regionColors`), the window fade (`window.*`), the skin
 this addon wears (`skin.*`, the Skin tab) and the attached panel's collapsed state (`panelCollapsed`). The filter options are per **character** (`char.filters`) and presets and the leader blocklist are
 **global**, so switching profiles never changes a character's filters.
 

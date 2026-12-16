@@ -21,7 +21,9 @@ stays reserved and unregistered) and no suspend contract. `libs/LibKa0s/` stays 
 ## Where the addon spends time
 
 - **Per search result** (the hottest path): PGF calls `PutPremadeRegionInfo(env, leaderName)` once
-  per result while it filters. The post-hook sets `pgfe_on` and two numbers from cached keywords.
+  per result while it filters. The post-hook sets `pgfe_on` and two numbers from cached keywords,
+  and `pgfe_blocked` (PGFE-3): `false` after one `next()` on an empty blocklist, else one name
+  normalization and one table lookup.
   Only without PremadeRegions does it do one realm lookup, behind the C-32 concat probe.
 - **Per Group Finder row paint:** the two `modules/RegionTags.lua` post-hooks make one `C_LFGList`
   read, the same lookup (through `Regions.GetRegionUnchecked`, after the hook's own portal read and
@@ -57,6 +59,8 @@ event frame, events-frames-taint-§1, PGE-32), and every hook runs on a player U
 | `core/PGFBridge.lua`, `Bridge.InstallEnvHook` | `hooksecurefunc(PGF, "PutPremadeRegionInfo")` | `EnvInject.Apply`, above: 1 call and 80 bytes per result (1.2 before PGE-51 read the player's realm once), 0 while stood down | Only while PGF filters a search the player started |
 | `core/PGFBridge.lua`, `Bridge.HookDialog` | `SwitchToPanel`, dialog `OnShow` / `OnHide` | `Panel.UpdateVisibility` | Player action |
 | `modules/RegionTags.lua`, `PAINTER_HOOKS` | `LFGListSearchEntry_Update`, `LFGListApplicationViewer_UpdateApplicantMember` | One row tag: 4 calls, 81 bytes (5.2 and 160 before PGE-51: one portal read and one concat probe per paint, the player's realm read once) | Only while the Group Finder repaints |
+| `modules/Blocklist.lua`, at file load | `hooksecurefunc("LFGListUtil_SetSearchEntryTooltip")` and `Menu.ModifyMenu("MENU_LFG_FRAME_SEARCH_ENTRY")` (PGFE-3) | One tooltip line for a blocked leader; one menu entry, whose click edits the list and calls `Bridge.Refilter` (skipped in combat). Both return at once while stood down | Player action (hover, right-click) |
+| `modules/Panel.lua`, the fader (`NS.FadeSetShown`, `core/WidgetsSetup.lua`) | LibKa0s-Widgets-1.0's fade driver (LibKa0s#98): one library frame whose `OnUpdate` is set only while a fade runs, and a `PLAYER_REGEN_DISABLED` registration held only while one runs | Steps the panel's alpha for the 0.2 s default fade on a show or hide; combat starting completes a running fade-out at once. Not addon code, so the sweep above does not reach it | Only during a fade, which a player action or the dialog starts |
 | `modules/PanelRows.lua`, `tooltip` | Tooltip `OnEnter` / `OnLeave` | Fill and show `GameTooltip`; hide it | Player action |
 | `modules/Panel.lua`, `settings/Panel.lua` | `SetScript` / `HookScript` on the addon's own widgets (click, edit box, focus, settings `OnShow`) | One handler per player action | Player action |
 | `modules/Panel.lua`, `watchCombat` | `PLAYER_REGEN_DISABLED` on `NS.addon` (`OnTestModeCombat`), the test mode's combat watch (R7-PG) | Registered only while the session-only test mode is on; its one act ends the mode through `state.testMode` (the panel docks or hides). Unregistered whenever the mode ends, so it fires at most once per test mode | Once, as combat starts, and only with test mode on |
@@ -65,5 +69,6 @@ event frame, events-frames-taint-§1, PGE-32), and every hook runs on a player U
 
 `PLAYER_REGEN_DISABLED` and every other combat event are unregistered (the one-shot
 `PLAYER_REGEN_ENABLED` exists only while a held start or notice waits, and the test mode's
-`PLAYER_REGEN_DISABLED` watch only while that session-only mode is on). `combatEvents` fires them
+`PLAYER_REGEN_DISABLED` watch only while that session-only mode is on, and the library fader's only
+while a fade runs). `combatEvents` fires them
 with `InCombatLockdown` true and finds no handler and no call.
