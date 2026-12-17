@@ -365,7 +365,7 @@ word (TEST-7) is unchanged: the panel collapses behind its own chevron, not the 
   **Fail:** the panel staying up into combat, jumping before it goes, popping in or out under the
   picker, left half-transparent, docked under a closed Group Finder after Alt-Z, the collapsed title
   losing its *Test mode:* word at any point of a fade, a strip on the collapsed panel, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-17)
 
 ## Degraded install
 
