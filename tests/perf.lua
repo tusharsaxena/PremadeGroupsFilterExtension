@@ -315,6 +315,13 @@ local function measureEvent(event)
     perEvent[event] = { api = counts.api, handlers = handlers }
 end
 for _, event in ipairs(COMBAT_EVENTS) do measureEvent(event) end
+-- The panel the warm-up built goes through the library's fader on every show and hide (FF-2,
+-- 2889f4c), and the fader's secure check reads the frame's IsProtected twice. The base mock frame
+-- defines no IsProtected, so its metatable answered each read with a fresh closure: 96 bytes per
+-- PLAYER_ENTERING_WORLD that were the mock's, not the addon's (18097.1 -> 18193.1). The client's
+-- IsProtected answers false for this plain frame and allocates nothing; so does this.
+assert(NS.Panel and NS.Panel.frame, "the warm-up built no panel")
+rawset(NS.Panel.frame, "IsProtected", function() return false end)
 for _, event in ipairs(COMBAT_EVENTS) do
     local want = EVENT_API[event]
     check(want ~= nil, event .. " has no pinned call count in EVENT_API")

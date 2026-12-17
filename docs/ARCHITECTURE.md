@@ -38,13 +38,13 @@ luacheck. Retail only (`## Interface: 120107`). The design is
 and the build plan
 [`superpowers/plans/2026-10-09-m-plus-v0.1.md`](superpowers/plans/2026-10-09-m-plus-v0.1.md).
 
-**State at v2.0.0.** Every module the plan names is built and covered by the headless suite: the
+**State at v2.1.0.** Every module the plan names is built and covered by the headless suite: the
 realm map and region lookup, season data and targeting, the expression compiler, the per-character
 filter options and presets, the PGF bridge and env hook, Apply/Clear with the `apply` and `clear`
 verbs, the attached panel, and the region tags on Group Finder rows (`modules/RegionTags.lua`). What
 the suite cannot see (real frames, PGF's real dialog, the
-Group Finder) is the in-game list in [`smoke-tests.md`](smoke-tests.md). Built since 2.0.0 and not yet
-released: the leader blocklist (`modules/Blocklist.lua`, `settings/Blocklist.lua`, PGFE-3), presets that
+Group Finder) is the in-game list in [`smoke-tests.md`](smoke-tests.md). Added in 2.1.0: the leader
+blocklist (`modules/Blocklist.lua`, `settings/Blocklist.lua`, PGFE-3), presets that
 also keep PGF's own Dungeons settings (PGFE-27), the checkbox accent beside PGF's EllesmereUI skin
 (`modules/PanelAccent.lua`, PGFE-28) and the window fade (General > Window, LibKa0s#98).
 
