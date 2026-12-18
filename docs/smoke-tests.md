@@ -285,7 +285,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   on Dungeons → the attached panel's title reads *Premade Groups Filter Extension*. `/pgfe debug` → the
   console's title bar reads *Premade Groups Filter Extension — Debug*. Neither says "Ka0s"; Settings →
   AddOns and the minimap button's tooltip still read *Ka0s Premade Groups Filter Extension*. **Fail:**
-  "Ka0s" on either title, or the brand gone from the settings list. Result:
+  "Ka0s" on either title, or the brand gone from the settings list. Result: pass (owner-marked 2026-12-19)
 
 ## Window fade
 
