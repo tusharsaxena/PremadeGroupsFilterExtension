@@ -121,6 +121,7 @@ Kit.run{
         "test_apply",
         "test_panel",
         "test_panel_layout",
+        "test_window_titles",
         "test_layers",
         "test_settings_layout",
         "test_skinsetup",

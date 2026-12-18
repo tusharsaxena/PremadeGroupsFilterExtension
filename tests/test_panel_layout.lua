@@ -646,12 +646,12 @@ test("panel: the panel's frame level is above PGF's dialog and its border", func
     assertEqual(level, 25)
 end)
 
--- Owner requests: the full addon name as the title, and the N-N centered in the copy box.
+-- Owner requests: the full addon name as the title (without Ka0s since WT-PGFE, 2026-12-18), and the N-N centered in the copy box.
 test("panel: the title is the full addon name, and the copy box centers its range", function()
     local NS = T.enableAddon{}
     local f = NS.Panel.Create(); NS.Panel.Refresh()
     -- red under: the old "Ka0s PGF Extension" title
-    assertEqual(f.__title, "Ka0s Premade Groups Filter Extension")
+    assertEqual(f.__title, "Premade Groups Filter Extension")
     -- red under: drop SetJustifyH("CENTER") from Panel's buildCopyBox
     assertEqual(f.rangeBox.__justifyH, "CENTER")
 end)
