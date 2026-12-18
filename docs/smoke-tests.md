@@ -16,7 +16,7 @@ takes the next free number in its theme and a retired number is never reused.
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
 | COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
-| DIAG-1..5 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0) |
+| DIAG-1..6 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0), the bare-name titles (WT-PGFE) |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | FADE-1..10 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0); the test mode's own paths with the fade (`docs/test-sim/2026-12-16/`) |
 | TEST-1..9 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138), presets with PGF's part on the panel alone (TS-5 of the test-sim re-look, 2026-12-14) |
@@ -191,7 +191,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   directly under the panel's title band, full width inside its edge, an amber strip reading *Test
   mode: the panel on its own, with your current filters*; the first row starts below it, none covered.
   Repeat under WoW Default and EllesmereUI (if installed) → the strip sits under each skin's band. Click
-  the collapse chevron → the strip goes with the body and the title reads *Test mode: Ka0s Premade
+  the collapse chevron → the strip goes with the body and the title reads *Test mode: Premade
   Groups Filter Extension*, the words *Test mode* readable even where the brand is cut short; expand →
   the strip is back and the title plain. Right-click the strip → a menu with *End test mode*; pick it →
   the panel is gone, and Settings → General → *Master controls* shows the **Test mode** box unticked.
@@ -281,6 +281,11 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   saved). **Fail:** a blank or green mark, the title bar moving on a fold, a size lost on expand, or a
   Lua error.
   Result: pass (owner-marked 2026-12-16)
+- **DIAG-6. Window titles read the bare name (WT-PGFE, owner ruling 2026-12-18).** Open the Group Finder
+  on Dungeons → the attached panel's title reads *Premade Groups Filter Extension*. `/pgfe debug` → the
+  console's title bar reads *Premade Groups Filter Extension — Debug*. Neither says "Ka0s"; Settings →
+  AddOns and the minimap button's tooltip still read *Ka0s Premade Groups Filter Extension*. **Fail:**
+  "Ka0s" on either title, or the brand gone from the settings list. Result: pass (owner-marked 2026-12-19)
 
 ## Window fade
 
@@ -487,7 +492,7 @@ substitute its numbers.
   included), is the same distance from the next as the Server regions and Playstyle rows are; only
   the gaps under the toggle row, around the Presets row and above Apply are wider, and the dungeon
   readout sits a little closer under the key-level row. Result: pass (owner-marked 2026-10-10)
-- **APPLY-22. Title, flush.** The title reads *Ka0s Premade Groups Filter Extension*, centered. The
+- **APPLY-22. Title, flush.** The title reads *Premade Groups Filter Extension* (without Ka0s since WT-PGFE, 2026-12-18), centered. The
   panel sits flush under PGF's dialog: its edge meets PGF's bottom border with no gap and no overlap
   of the panel's body, and PGF's border never draws over the panel's title strip, expanded or
   collapsed. The panel's title is centered on the whole header strip, expanded
@@ -1264,3 +1269,5 @@ Owed from the test and sim mode re-look of the 2026-12-13 batch features (`docs/
 Owed from the fade and folded marker run (Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`, FF-2, LibKa0s v1.134.0, 2026-12-15): FADE-1 to FADE-9, new. No folded-marker check: the panel keeps its own folded word (FF-3 does not apply).
 
 Owed from the test and sim mode re-look of the fade (`docs/test-sim/2026-12-16/`, 2026-12-16): FADE-10 (TS-1 to TS-4), new.
+
+Owed from the window titles ruling (Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`, WT-PGFE, 2026-12-18): DIAG-6, new; APPLY-22 and TEST-7 re-read for the bare-name title.

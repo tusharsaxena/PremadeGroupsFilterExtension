@@ -282,5 +282,5 @@ test("setup: the brand literal appears exactly once in the shipped Lua, as NS.BR
     assertEqual(table.concat(hits, ", "), "locales/enUS.lua")
     local NS = T.newAddon()
     assertEqual(NS.BRAND, BRAND_LITERAL)
-    assertEqual(NS.L.PANEL_TITLE, NS.BRAND)
+    assertEqual(NS.L.PANEL_TITLE, NS.BRAND_SHORT)   -- the title bar reads the bare name (WT-PGFE)
 end)

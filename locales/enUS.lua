@@ -9,6 +9,10 @@ local _, NS = ...
 -- The brand, typed once (PGE-52): this is the TOC's first authored file, so every later file reads
 -- NS.BRAND at load. A proper name, never translated.
 NS.BRAND = "Ka0s Premade Groups Filter Extension"
+-- The name a window's title bar reads, without the brand word (standalone-windows, *Title text*;
+-- WT-PGFE, owner ruling 2026-12-18): the attached panel and the debug console. NS.BRAND keeps Ka0s
+-- for the settings category, the launcher, the skin owner label and the diagnostics markers.
+NS.BRAND_SHORT = "Premade Groups Filter Extension"
 
 local L = setmetatable({}, {
     __index = function(_, k) return k end,
@@ -123,7 +127,7 @@ L["Write the blocked leaders to the debug console"] = "Write the blocked leaders
 L["|cffFFFF00%s|r takes a character name: |cffFFFF00%s|r."] = "|cffFFFF00%s|r takes a character name: |cffFFFF00%s|r."
 
 -- The attached panel (modules/Panel.lua; the key is a widget id, the value its text)
-L.PANEL_TITLE           = NS.BRAND
+L.PANEL_TITLE           = NS.BRAND_SHORT
 L.PANEL_COLLAPSE_TIP    = "Collapse"
 L.PANEL_EXPAND_TIP      = "Expand"
 L.PANEL_SETTINGS_TIP    = "Open settings"

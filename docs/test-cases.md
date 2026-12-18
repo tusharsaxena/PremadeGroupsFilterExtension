@@ -423,6 +423,12 @@ Total.
 - panel: the title is the full addon name, and the copy box centers its range
 - panel: a click on the header strip collapses and expands, like the arrow
 
+### test_window_titles.lua (3)
+
+- window titles: the short name is the brand without Ka0s
+- window titles: the attached panel reads the bare name
+- window titles: the debug console reads the bare name
+
 ### test_layers.lua (9)
 
 - layers: one table names the strata and every level offset
@@ -864,6 +870,7 @@ Total.
 | test_apply.lua | 40 |
 | test_panel.lua | 52 |
 | test_panel_layout.lua | 37 |
+| test_window_titles.lua | 3 |
 | test_layers.lua | 9 |
 | test_settings_layout.lua | 17 |
 | test_skinsetup.lua | 23 |
@@ -893,4 +900,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **695** |
+| **Total** | **698** |

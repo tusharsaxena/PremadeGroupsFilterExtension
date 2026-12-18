@@ -98,7 +98,7 @@ end
 NS.DebugLog = lib:New({
     name      = addonName,          -- seeds the frame globals
     addonName = addonName,          -- the folder the shared marks' texture paths are built from
-    title     = BRAND,
+    title     = NS.BRAND_SHORT,   -- the bare name on the title bar (WT-PGFE)
     font      = type(NS.FONT_MONO) == "string" and NS.FONT_MONO or "Fonts\\ARIALN.TTF",
     slash     = "/pgfe",
 

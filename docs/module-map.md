@@ -44,7 +44,7 @@ Profiles page. The constraints that fix the order:
 | File | Responsibility |
 |---|---|
 | `PremadeGroupsFilterExtension.toc` | Metadata and the load order |
-| `locales/enUS.lua` | `NS.L` with the key-is-English metatable fallback; `NS.BRAND`, the only place the brand literal is typed (PGE-52) |
+| `locales/enUS.lua` | `NS.L` with the key-is-English metatable fallback; `NS.BRAND`, the only place the brand literal is typed (PGE-52); `NS.BRAND_SHORT`, the bare name the panel and the debug console title bars read (WT-PGFE) |
 | `core/CoreSetup.lua` | `LibKa0s-Core-1.0`: the `[PGFE]` printer, `SafeRegister*`, skin, close-button wrapper, the pixel stop (`NS.PixelStop`, `NS.RefreshPixels`) and `NS.PixelSize` |
 | `core/SkinSetup.lua` | `LibKa0s-Skin-1.0`: the skin owner (the folder) registered at file load, `NS.Skin` (the facade, or a degraded one answering Ka0s Default), the `skin.*` read and write seams and apply functions, `NS.SkinColor` / `NS.SkinEscape`, EllesmereUI's status as the `eui` provider sees it, the owner-bound AceGUI painters, and the first-run skin picker |
 | `core/Constants.lua` | `NS.Constants.LAYERS`: the one layers table, every strata and level offset the addon sets, with the whole stack in its header comment (frame-layering-§5) |
