@@ -375,10 +375,10 @@ local _ = combat
 -- verbs that walk SavedVariables: `/pgfe list`, `/pgfe diagnostics` and `/pgfe blocklist` at 200
 -- invented leaders, past REPORT_SYNC_LINES. Nothing is stepped.
 --
--- NOT HERE YET: the Blocked Leaders list tab at size (50 and 200 leaders) and its per-edit redraw,
--- the one row the audit marks over budget (conditional, a large blocklist). The runner has no
--- expected-OVER mark, so those land with their fix (PL-R-PremadeGroupsFilterExtension, step 3).
--- The tab is measured here at 0 leaders.
+-- The Blocked Leaders list tab at size (50 and 200 leaders) and its per-edit redraw, the one row
+-- the 2026-12-19 audit marked over budget, landed with its fix (PL-R-PremadeGroupsFilterExtension,
+-- VIRT): the entries draw through the library's VirtualList, so `widgets` and `binds` are held to
+-- one window (ten lines) whatever the length.
 --
 -- THE CEILINGS: measured 2026-12-20 (default kit profile; the addon is Retail only), the largest of
 -- eight runs plus about 2%, rounded up. A byte figure under 2 KB takes the file's 24 bytes instead
@@ -409,7 +409,16 @@ local CEIL = {
     tabMasterControls   = { bytes = 150000, api = 3, frames = 0, widgets = 14 },
     blocklistFirstOpen  = { bytes = 144000, api = 10, frames = 4, widgets = 11 },
     tabBlockedLeaders   = { bytes = 104000, api = 3, frames = 0, widgets = 11 },
-    tabBlocklistGeneral = { bytes = 88400, api = 5, frames = 0, widgets = 9 },
+    -- 86615 -> 90999 bytes with the 2026-12-20 VIRT change to this file alone (the old
+    -- settings/Blocklist.lua measures the same under it): no widget, call or frame more, so a
+    -- layout artifact of the interpreter's heap, re-measured over eight runs.
+    tabBlocklistGeneral = { bytes = 92900, api = 5, frames = 0, widgets = 9 },
+    -- The list at size (VIRT): the page's own widgets and one window of binds, whatever the length.
+    -- Before the virtual list: 209 widgets at 50 leaders, 805-809 at 200, 2.1 MB and 7.3 MB a draw.
+    blocklistList50     = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
+    blocklistList200    = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
+    blocklistRemove200  = { bytes = 155200, api = 33, frames = 0, widgets = 10, binds = 10 },
+    blocklistAdd200     = { bytes = 156000, api = 34, frames = 0, widgets = 10, binds = 10 },
     reportList          = { bytes = 26800, api = 34, frames = 0, lines = 34, widgets = 0 },
     reportDiagnostics   = { bytes = 249000, api = 110, frames = 18, lines = 43, widgets = 0 },
     reportBlocklist     = { bytes = 174000, api = 412, frames = 0, lines = 207, widgets = 0 },
@@ -549,6 +558,52 @@ pageChecks("Blocked Leaders", "blocklist", "blocklistFirstOpen", {
     { "tabBlockedLeaders", "list", "General" },
     { "tabBlocklistGeneral", "General", "list" },
 })
+
+-- The Blocked leaders list at size: the tab drawn from General at 50 and at 200 invented leaders,
+-- then, at 200 with the tab on screen, one Remove click and one Block (each redraws the page). The
+-- edits are undone untimed in `setup`. `binds` is the virtual list's binds that iteration.
+do
+    local p = bMock.__subcategories["Blocked Leaders"]
+    local BL, Set = bNS.Blocklist, bNS.addon.Settings
+    local function addLeaders(from, to)
+        for i = from, to do BL.Add(("Listlead%03d-Realm%d"):format(i, i % 7), i % 3 == 0 and ("note " .. i) or nil) end
+    end
+    local function binds()
+        local vl = Set.BlocklistList and Set.BlocklistList()
+        return vl and vl:Stats().binds or 0
+    end
+    p:Show(); p:__fire("OnShow")
+    addLeaders(1, 50)
+    -- The list is made on the first draw with an entry. The mock answers no geometry unarmed, so its
+    -- frame is armed (untimed) with the ten-line window the page gives it, as the client lays it out.
+    SH.SelectTab("blocklist", "list")
+    local vl = Set.BlocklistList and Set.BlocklistList()
+    if vl then vl.frame:__setGeom(600, 10 * 32 + 9 * 4); vl:Resize() end
+    B:transition("blocklistList50", function() SH.SelectTab("blocklist", "list") end, {
+        iters = 10, setup = function() SH.SelectTab("blocklist", "General") end,
+        counters = { binds = binds }, ceilings = CEIL.blocklistList50,
+    })
+    addLeaders(51, 200)
+    B:transition("blocklistList200", function() SH.SelectTab("blocklist", "list") end, {
+        iters = 10, setup = function() SH.SelectTab("blocklist", "General") end,
+        counters = { binds = binds }, ceilings = CEIL.blocklistList200,
+    })
+    SH.SelectTab("blocklist", "list")
+    local victim = "Listlead100-Realm2"
+    local vkey = BL.Key(victim)
+    B:transition("blocklistRemove200", function() BL.RemoveKey(vkey) end, {
+        iters = 10, setup = function() if not BL.IsBlocked(victim) then BL.Add(victim) end end,
+        counters = { binds = binds }, ceilings = CEIL.blocklistRemove200,
+    })
+    local extra = "Listextra-Realm1"
+    B:transition("blocklistAdd200", function() BL.Add(extra) end, {
+        iters = 10, setup = function() BL.Remove(extra) end,
+        counters = { binds = binds }, ceilings = CEIL.blocklistAdd200,
+    })
+    BL.Remove(extra)
+    p:Hide()
+    bNS.addon.db.global.blocklist = {}
+end
 
 -- The report verbs that walk SavedVariables. `/pgfe list` prints every schema row's value to chat
 -- (`lines` = prints added); `/pgfe diagnostics` and `/pgfe blocklist` write into an emptied debug
