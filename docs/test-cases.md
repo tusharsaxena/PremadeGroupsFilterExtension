@@ -223,7 +223,7 @@ Total.
 - envinject: a protected leader name injects no region
 - envinject: a spec refresh logs the keywords once, and again only when they change
 
-### test_blocklist.lua (23)
+### test_blocklist.lua (24)
 
 - blocklist: names normalize like the Regions module, with the player's realm by default
 - blocklist: add, refuse a duplicate, remove; the list is account-wide with note and date
@@ -245,6 +245,7 @@ Total.
 - blocklist page: the General tab previews the tooltip line in the skin's bad color, the hook's own string
 - blocklist page: the list tab adds, lists and removes leaders
 - blocklist page: the list costs its window, not its length, and leaves a released group empty
+- blocklist page: a kept note stays on its row after a scroll away and back
 - blocklist page: the list tab says when it is empty, and lists a long list sorted under its count
 - blocklist page: Defaults restores the switch and keeps the list
 - blocklist: diagnostics reports the list and both hooks
@@ -875,7 +876,7 @@ Total.
 | test_filters.lua | 12 |
 | test_presets.lua | 23 |
 | test_envinject.lua | 14 |
-| test_blocklist.lua | 23 |
+| test_blocklist.lua | 24 |
 | test_regiontags.lua | 16 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 40 |
@@ -912,4 +913,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **706** |
+| **Total** | **707** |

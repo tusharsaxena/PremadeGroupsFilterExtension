@@ -510,6 +510,26 @@ test("blocklist page: the list costs its window, not its length, and leaves a re
     assertTrue(vl.parent:IsShown(), "the redraw lent the list to the new group")
 end)
 
+-- PL-R-PremadeGroupsFilterExtension (review fix): a note kept with Enter survives the row being
+-- bound again (a scroll away and back, or a resize), as BLOCK-10 of docs/smoke-tests.md checks.
+test("blocklist page: a kept note stays on its row after a scroll away and back", function()
+    -- red under: bindRow reading the sorted copy of the last draw, which still holds the old note.
+    local NS, _, m = T.enableAddon{}
+    for i = 1, 25 do NS.Blocklist.Add("Samplelead" .. string.char(96 + i) .. "-Samplerealm", "old") end
+    openPage(NS, m, "list")
+    local rows, vl = listRows(NS)
+    assertEqual(rows[1].index, 1)
+    rows[1].note:__fire("OnEnterPressed", "griefer")
+    assertEqual(NS.Blocklist.Entries()[1].note, "griefer", "the store holds the new note")
+    vl:SetOffset(10)
+    vl:SetOffset(0)
+    rows = listRows(NS)
+    assertEqual(rows[1].index, 1)
+    assertEqual(rows[1].note.text, "griefer", "the row is bound again with the kept note")
+    vl:Resize()
+    assertEqual((listRows(NS))[1].note.text, "griefer", "and after a resize")
+end)
+
 -- TS-2 of docs/test-sim/2026-12-14/: the list tab's empty state and a list long enough to scroll,
 -- neither drawn by any case before (B10, B12). Additive: it pins what the tab already draws.
 test("blocklist page: the list tab says when it is empty, and lists a long list sorted under its count", function()

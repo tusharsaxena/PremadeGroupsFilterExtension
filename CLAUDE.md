@@ -30,7 +30,7 @@ v1.131.1 hotfix (commit `RV-1311`, back-filled by `docs/revendor/2026-12-13-v1.1
 v1.132.0 (`docs/revendor/2026-12-13-v1.132.0/`), v1.133.0 (`docs/revendor/2026-12-14-v1.133.0/`), v1.134.0
 (`docs/revendor/2026-12-15-v1.134.0/`, with the standard refreshed to v2.133.0) and v1.135.0
 (`docs/revendor/2026-12-16-v1.135.0/`, with the standard refreshed to v2.134.0) and v1.137.0
-(`docs/revendor/2026-12-20-v1.137.0/`), and the
+(`docs/revendor/2026-12-20-v1.137.0/`, with the standard refreshed to v2.136.0), and the
 settings-rework and test and sim mode passes ran
 (`docs/settings-rework/2026-12-09/`, `docs/test-sim/2026-12-09/`), and the test and sim re-look of
 the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`) and the pre-release re-look with the fade live

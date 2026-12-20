@@ -163,7 +163,11 @@ local function dressRow(row)
     local name = AceGUI:Create("Label")
     local note = editBox(AceGUI, nil, "", W_NOTE, L["Note"], L["Your note for this leader. Press Enter to keep it."])
     note:SetCallback("OnEnterPressed", function(_, _, text)
-        if row.entryKey then NS.Blocklist.SetNote(row.entryKey, text) end
+        -- SetNote redraws nothing (a note filters nothing), so the list re-reads the entries: a row
+        -- bound again later (a scroll, a resize) shows the kept note, not the last draw's copy.
+        if row.entryKey and NS.Blocklist.SetNote(row.entryKey, text) then
+            list.entries = NS.Blocklist.Entries()
+        end
     end)
     local remove = button(AceGUI, L["Remove"], W_BUTTON,
         L["Take this leader off the blocklist. Their groups show again."],
