@@ -390,24 +390,27 @@ local _ = combat
 local PB = dofile("tests/_kit/perf_budget.lua")
 
 local CEIL = {
+    -- MEASURE (2026-12-20) re-measured the checks the open timer reaches: each timed open or
+    -- transition reads the clock (debugprofilestop, counted as api) and keeps its counts (bytes);
+    -- diagnostics gains the timing section (lines) and, with logging on, the long-frame watch's frame.
     regionsLookupCold   = { bytes = 13100, api = 2, frames = 0, widgets = 0 },
     panelFirstOpen      = { bytes = 3470000, api = 280, frames = 49, widgets = 0 },
     panelRepaint        = { bytes = 8710, api = 45, frames = 0, widgets = 0 },
-    panelReshow         = { bytes = 8710, api = 45, frames = 0, widgets = 0 },
-    panelCollapse       = { bytes = 307, api = 0, frames = 0, widgets = 0 },
+    panelReshow         = { bytes = 10550, api = 48, frames = 0, widgets = 0 },
+    panelCollapse       = { bytes = 2110, api = 4, frames = 0, widgets = 0 },
     filterCheckEdit     = { bytes = 8760, api = 45, frames = 0, widgets = 0 },
     ageBoxCommit        = { bytes = 99, api = 0, frames = 0, widgets = 0 },
     regionPick          = { bytes = 688, api = 0, frames = 0, widgets = 0 },
     presetSelect        = { bytes = 13100, api = 46, frames = 0, widgets = 0 },
     seasonDataFrame     = { bytes = 3970, api = 22, frames = 0, widgets = 0 },
-    testModeStart       = { bytes = 50400, api = 55, frames = 2, widgets = 0 },
+    testModeStart       = { bytes = 52200, api = 58, frames = 2, widgets = 0 },
     generalFirstOpen    = { bytes = 238000, api = 11, frames = 8, widgets = 16 },
     tabFilters          = { bytes = 89400, api = 3, frames = 0, widgets = 7 },
     tabRegionTags       = { bytes = 337000, api = 7, frames = 0, widgets = 30 },
     tabWindow           = { bytes = 95300, api = 3, frames = 0, widgets = 8 },
     tabSkin             = { bytes = 554000, api = 3, frames = 0, widgets = 49 },
     tabMasterControls   = { bytes = 150000, api = 3, frames = 0, widgets = 14 },
-    blocklistFirstOpen  = { bytes = 144000, api = 10, frames = 4, widgets = 11 },
+    blocklistFirstOpen  = { bytes = 145200, api = 13, frames = 4, widgets = 11 },
     tabBlockedLeaders   = { bytes = 104000, api = 3, frames = 0, widgets = 11 },
     -- 86615 -> 90999 bytes with the 2026-12-20 VIRT change to this file alone (the old
     -- settings/Blocklist.lua measures the same under it): no widget, call or frame more, so a
@@ -417,10 +420,10 @@ local CEIL = {
     -- Before the virtual list: 209 widgets at 50 leaders, 805-809 at 200, 2.1 MB and 7.3 MB a draw.
     blocklistList50     = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
     blocklistList200    = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
-    blocklistRemove200  = { bytes = 155200, api = 33, frames = 0, widgets = 10, binds = 10 },
-    blocklistAdd200     = { bytes = 156000, api = 34, frames = 0, widgets = 10, binds = 10 },
+    blocklistRemove200  = { bytes = 156600, api = 36, frames = 0, widgets = 10, binds = 10 },
+    blocklistAdd200     = { bytes = 157400, api = 37, frames = 0, widgets = 10, binds = 10 },
     reportList          = { bytes = 26800, api = 34, frames = 0, lines = 34, widgets = 0 },
-    reportDiagnostics   = { bytes = 249000, api = 110, frames = 18, lines = 43, widgets = 0 },
+    reportDiagnostics   = { bytes = 265000, api = 117, frames = 19, lines = 49, widgets = 0 },
     reportBlocklist     = { bytes = 174000, api = 412, frames = 0, lines = 207, widgets = 0 },
 }
 

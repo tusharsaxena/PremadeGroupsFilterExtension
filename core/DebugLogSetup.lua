@@ -142,6 +142,16 @@ NS.DebugLog = lib:New({
     },
 })
 
+-- The long-frame watch (DebugLogTiming 1): a frame over 100 ms writes one line naming the last timed
+-- work. Its OnUpdate is set only while logging is on, so it costs nothing at rest; and it is let go
+-- of while the addon stands down (a disabled addon runs nothing per frame, tests/test_disabled.lua,
+-- even after /pgfe diagnostics turned logging on) and taken back at the stand-up.
+NS.DebugLog:WatchLongFrames(true)
+NS.STAND_DOWN = NS.STAND_DOWN or {}
+NS.STAND_UP   = NS.STAND_UP or {}
+NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function() NS.DebugLog:WatchLongFrames(false) end
+NS.STAND_UP[#NS.STAND_UP + 1]     = function() NS.DebugLog:WatchLongFrames(true) end
+
 -- The gated sink and the console's gates, published bare (DebugLog minor 18).
 NS.Debug         = NS.DebugLog.Debug
 NS.DebugOnce     = NS.DebugLog.DebugOnce

@@ -308,14 +308,25 @@ local function build(parentCategory)
         Helpers.ClearScroll(c)
         Helpers.RenderTabbedSchema(c, PAGE_KEY, nil, nil, PAGE_OPTS)
     end)
-    ctx.panel:HookScript("OnShow", function() Helpers.RefreshPanel(ctx, false) end)
+    -- Each show is timed (MEASURE): the first against the open budget, a later one as a transition.
+    local shown = false
+    ctx.panel:HookScript("OnShow", function()
+        local t = NS.DebugLog:OpenTimer("blocklist page", shown and "transition" or "open")
+        shown = true
+        Helpers.RefreshPanel(ctx, false)
+        t:Done()
+    end)
     page = ctx
     return _G.Settings.RegisterCanvasLayoutSubcategory(parentCategory, ctx.panel, L["Blocked Leaders"])
 end
 
 --- Redraw the page after the list changed (a hidden page repaints on its next show).
 function Settings.RefreshBlocklistPage()
-    if page and Helpers.RefreshPanel then Helpers.RefreshPanel(page, true) end
+    if not (page and Helpers.RefreshPanel) then return end
+    local onScreen = page.panel and page.panel:IsShown()
+    local t = onScreen and NS.DebugLog:OpenTimer("blocklist redraw", "transition")
+    Helpers.RefreshPanel(page, true)
+    if t then t:Done() end
 end
 
 --- The page's ctx, for the tests; nil until the settings category is built.
