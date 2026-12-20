@@ -72,3 +72,62 @@ event frame, events-frames-taint-§1, PGE-32), and every hook runs on a player U
 `PLAYER_REGEN_DISABLED` watch only while that session-only mode is on, and the library fader's only
 while a fade runs). `combatEvents` fires them
 with `InCombatLockdown` true and finds no handler and no call.
+
+## Frame budgets (performance-§13)
+
+Since 2026-12-20 `tests/perf.lua` also holds the owner's frame budgets through the kit's
+`tests/_kit/perf_budget.lua` (LibKa0s#149): a window's first open 50 ms, a transition or repaint
+16 ms, any other frame 16 ms. Wall clock is judged against the budget times the kit's machine factor
+(2). The deterministic figures are held strictly to literal ceilings, the largest of eight runs plus
+about 2%: bytes, client API calls, frames created, AceGUI widgets acquired and report lines. A count
+measured at 0 is pinned at 0. Each check prints one `budget:` line, and any breach fails the run.
+They run on a **fresh** instance, because the scenarios above build the panel in their warm-up and
+so never measured its one-off build.
+
+**Measured 2026-12-20, at v2.1.0** (default kit profile; the addon is Retail only). `ms` is the
+largest iteration on the mock, the range over eight runs, for orientation. The frame and widget
+counts carry the client cost.
+
+| Check | Kind | ms | bytes | api | frames | widgets | lines |
+|---|---|---|---|---|---|---|---|
+| `regionsLookupCold` | frame | 0.1-0.2 | 12777 | 1 | 0 | 0 | |
+| `panelFirstOpen` | open | 3.5-5.9 | 3401029 | 274 | 48 | 0 | |
+| `panelRepaint` | repaint | 0.1-0.4 | 8539 | 44 | 0 | 0 | |
+| `panelReshow` | transition | 0.2-0.3 | 8539 | 44 | 0 | 0 | |
+| `panelCollapse` | transition | 0.1 | 283 | 0 | 0 | 0 | |
+| `filterCheckEdit` | repaint | 0.1-0.4 | 8587 | 44 | 0 | 0 | |
+| `ageBoxCommit` | repaint | 0.01-0.05 | 75 | 0 | 0 | 0 | |
+| `regionPick` | repaint | 0.02-0.08 | 664 | 0 | 0 | 0 | |
+| `presetSelect` | transition | 0.2-0.4 | 12755 | 45 | 0 | 0 | |
+| `seasonDataFrame` | frame | 0.1-0.2 | 3883 | 21 | 0 | 0 | |
+| `testModeStart` | transition | 0.2-0.5 | 49375 | 53 | 1 | 0 | |
+| `generalFirstOpen` | open | 0.4-0.7 | 232846 | 10 | 7 | 15 | |
+| `tabFilters` | transition | 0.3-0.5 | 87551 | 2 | 0 | 6 | |
+| `tabRegionTags` | transition | 0.5-1.0 | 329763 | 6 | 0 | 29 | |
+| `tabWindow` | transition | 0.3-0.5 | 93334 | 2 | 0 | 7 | |
+| `tabSkin` | transition | 1.0-1.5 | 542742 | 2 | 0 | 48 | |
+| `tabMasterControls` | transition | 0.5-0.9 | 146510 | 2 | 0 | 13 | |
+| `blocklistFirstOpen` | open | 0.4-0.6 | 140379 | 9 | 3 | 10 | |
+| `tabBlockedLeaders` | transition | 0.4-0.9 | 101643 | 2 | 0 | 10 | |
+| `tabBlocklistGeneral` | transition | 0.4-0.9 | 86615 | 4 | 0 | 8 | |
+| `reportList` | frame | 0.3-0.6 | 26255 | 33 | 0 | 0 | 33 |
+| `reportDiagnostics` | frame | 1.5-3.3 | 243751 | 107 | 17 | 0 | 42 |
+| `reportBlocklist` | frame | 3.3-6.1 | 170377 | 403 | 0 | 0 | 202 |
+
+- **What is covered.** The filter panel, the addon's one window. That means its first open (the
+  docked build and the first Refresh), a full repaint, a re-show from the dialog, the collapse fold
+  and the test-mode start (the addon has no sim mode). It also means the filter edits (a check, the
+  max-age commit, a region pick), a preset select and a season-data frame while the panel shows.
+  The cold region index (`Regions.Lookup`, once a session) is covered too. Two settings pages carry
+  controls of this addon's building, General (the Region tags render, the Skin tab's PGF skin advice
+  and link box) and Blocked Leaders (both tabs). Each first draw and every tab switch is measured.
+  Then come the report verbs that walk SavedVariables: `/pgfe list`, `/pgfe diagnostics` and
+  `/pgfe blocklist` at 200 invented leaders, past `REPORT_SYNC_LINES`. Nothing is stepped.
+- **The level box** is locked under Smart, the default, so its commit only re-syncs; the max-age box
+  stands in for a number-box commit.
+- **Not yet covered: the Blocked Leaders list at size.** The list tab at 50 and 200 leaders and its
+  per-edit redraw are the one row the 2026-12-19 audit marks over budget (only with a large
+  blocklist). The runner has no expected-OVER mark, so those checks land with their fix. The tab is
+  measured here at 0 leaders.
+- **One-off frames are not leaks.** The test strip and the debug console are built on the first
+  start or report only, and `frames` is the largest single iteration.
