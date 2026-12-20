@@ -1,0 +1,5 @@
+PL-R-PremadeGroupsFilterExtension review (lenses: correctness, regression vs old Flow path, docs provenance).
+F1 settings/Blocklist.lua:186 stale note on rebind after SetNote - CONFIRMED (test reproduced: got 'old' after SetOffset 10 -> 0). Fix: on successful SetNote, list.entries = Blocklist.Entries(); test 'a kept note stays on its row after a scroll away and back'.
+F2 same defect as F1 (BLOCK-10 smoke step) - CONFIRMED, same fix and test.
+F3 CLAUDE.md:32 provenance omits standard v2.136.0 refresh (50152e4 restamped quirks block) - CONFIRMED, low. Fix: entry now says 'with the standard refreshed to v2.136.0'.
+Gate: tests 707 passed/0 failed/1 skipped (708); luacheck 0/0 in 84 files; tests/perf.lua exit 0; files under 1500 lines.
