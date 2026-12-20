@@ -301,6 +301,37 @@ test("blocklist: /pgfe blocklist answers in chat when empty, else reports to the
     assertTrue(printed(m, "lines written to the debug console"), m.prints[1])
 end)
 
+-- PL-R-PremadeGroupsFilterExtension (STEP, performance-§13 report verbs; LibKa0s X-9): a long
+-- /pgfe blocklist report fills the console a step at a time instead of in the verb's frame.
+test("blocklist: a long /pgfe blocklist report fills the console in steps, every line in the end", function()
+    -- red under: no `stepReports` on the console, so all 151 lines land in the slash's frame.
+    local NS, _, m = T.enableAddon{}
+    for i = 1, 150 do NS.Blocklist.Add(("Samplelead%03d-Samplerealm"):format(i)) end
+    local D = NS.DebugLog
+    D:Clear()
+    m.prints = {}
+    NS.addon:OnSlashCommand("blocklist")
+    local inFrame = D:BufferSize()
+    assertTrue(inFrame < 151, "the verb's frame writes the header, not the list: " .. inFrame)
+    assertTrue(printed(m, "still to write"), "the pointer line says what is still to come")
+    for _ = 1, 20 do if m.__fireTimers() == 0 then break end end
+    assertTrue(D:FindLine("Samplelead150-Samplerealm") ~= nil, "the last leader is written")
+    assertTrue(D:BufferSize() >= 151, "every line in the end: " .. D:BufferSize())
+end)
+
+test("blocklist: the stand-down stops a report still filling", function()
+    -- red under: no CancelReport in the stand-down, so a disabled addon keeps writing.
+    local NS, _, m = T.enableAddon{}
+    for i = 1, 150 do NS.Blocklist.Add(("Samplelead%03d-Samplerealm"):format(i)) end
+    local D = NS.DebugLog
+    D:Clear()
+    NS.addon:OnSlashCommand("blocklist")
+    NS.addon:OnSlashCommand("disable")
+    assertTrue(D:FindLine("not written: stopped") ~= nil, "the cancel is said once")
+    for _ = 1, 20 do if m.__fireTimers() == 0 then break end end
+    assertTrue(D:FindLine("Samplelead150-Samplerealm") == nil, "nothing written after the stand-down")
+end)
+
 -- The settings page, rendered as the client does, on the tab `key`.
 local function openPage(NS, m, key)
     local H = NS.addon.Settings.Helpers

@@ -424,7 +424,10 @@ local CEIL = {
     blocklistAdd200     = { bytes = 157400, api = 37, frames = 0, widgets = 10, binds = 10 },
     reportList          = { bytes = 26800, api = 34, frames = 0, lines = 34, widgets = 0 },
     reportDiagnostics   = { bytes = 265000, api = 117, frames = 19, lines = 49, widgets = 0 },
-    reportBlocklist     = { bytes = 174000, api = 412, frames = 0, lines = 207, widgets = 0 },
+    -- STEP (stepReports): the verb's frame writes the header (before: all 202 lines, 170 KB, 403
+    -- api); the fill writes the rest in 5 steps of at most 50 lines (the 6th finds nothing left).
+    reportBlocklistFill = { bytes = 88200, api = 439, steps = 6, written = 201 },
+    reportBlocklist     = { bytes = 102200, api = 208, frames = 0, lines = 207, widgets = 0, written = 1 },
 }
 
 local bNS, _, bMock = loadAddon{ mock = seedMock }
@@ -639,10 +642,23 @@ do
             if D.__flushReport then D.__flushReport() end
             D:Clear()
         end,
-        counters = { lines = function() return reported end },
+        -- `written` is the console lines the verb's own frame wrote: the header and the pointer since
+        -- the console fills a long report in steps (stepReports, STEP of PL-R-...); 202 before.
+        counters = { lines = function() return reported end, written = function() return D:BufferSize() end },
         ceilings = CEIL.reportBlocklist,
     })
     D.Report = report
+    -- The fill itself: each queued step (a timer the mock runs one pass at a time) writes at most
+    -- REPORT_STEP_LINES (50) lines within the 5 ms step budget; `written` the lines over the run.
+    B:stepped("reportBlocklistFill", function() return bMock.__fireTimers() == 0 end, {
+        start = function()
+            if D.__flushReport then D.__flushReport() end
+            D:Clear()
+            bNS.addon:OnSlashCommand("blocklist")
+        end,
+        counters = { written = function() return D:BufferSize() end },
+        ceilings = CEIL.reportBlocklistFill,
+    })
 end
 
 bApi.restore()

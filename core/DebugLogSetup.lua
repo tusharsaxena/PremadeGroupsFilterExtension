@@ -113,6 +113,10 @@ NS.DebugLog = lib:New({
     title     = NS.BRAND_SHORT,   -- the bare name on the title bar (WT-PGFE)
     font      = type(NS.FONT_MONO) == "string" and NS.FONT_MONO or "Fonts\\ARIALN.TTF",
     slash     = "/pgfe",
+    -- A report longer than REPORT_SYNC_LINES (100) fills the console a step at a time (DebugLog
+    -- minor 26, X-9; performance-§13: a report verb is a frame in scope). Only /pgfe blocklist runs
+    -- that long, past 99 blocked leaders. The stand-down cancels a fill under way (below).
+    stepReports = true,
 
     -- The flag stays the ADDON's, session-only and never in SavedVariables (debug-logging-§5).
     isEnabled  = function() return (NS.State and NS.State.debug) and true or false end,
@@ -149,7 +153,10 @@ NS.DebugLog = lib:New({
 NS.DebugLog:WatchLongFrames(true)
 NS.STAND_DOWN = NS.STAND_DOWN or {}
 NS.STAND_UP   = NS.STAND_UP or {}
-NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function() NS.DebugLog:WatchLongFrames(false) end
+NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
+    NS.DebugLog:WatchLongFrames(false)
+    NS.DebugLog:CancelReport()
+end
 NS.STAND_UP[#NS.STAND_UP + 1]     = function() NS.DebugLog:WatchLongFrames(true) end
 
 -- The gated sink and the console's gates, published bare (DebugLog minor 18).
