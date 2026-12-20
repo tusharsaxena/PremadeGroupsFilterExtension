@@ -84,6 +84,18 @@ if not lib then
             end
             return n
         end,
+        -- LibKa0s v1.137.0 (DebugLog minor 26): with no console no report is ever queued, so
+        -- nothing is left to cancel.
+        CancelReport    = function() return 0 end,
+        -- LibKa0s v1.137.0 (DebugLogTiming 1): the open timer and long-frame watch. No console,
+        -- nothing timed or kept: a timer whose marks and Done do nothing, and an empty list.
+        OpenTimer       = function()
+            return { Mark = function() end, Done = function() return nil end }
+        end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
         Serialize       = function(_, v)
             return { NS.SafeToString(type(v) == "table" and "<table>" or v) }, false
         end,
