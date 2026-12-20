@@ -34,6 +34,13 @@ such rather than listed as a requirement.
   for load ordering, not as things to download.
   Ace3: WoWUIDev/Ace3@ac3d1225 (untagged master; LibKa0s#76).
 
+**Large data: none** (performance-§14, documentation-§7). The addon loads no LoadOnDemand data addon: no
+`*LoadAddOn` call outside `libs/` and `tests/`, and no ForeverDB read (Retail only), which the kit's
+`test_foreverdb_loads` suite checks on every run. Its only embedded data is the realm-to-region map,
+`defaults/Realms.lua` (about 15 KB of Lua, a static table the TOC loads with the addon), indexed per portal on
+the first region lookup (1.2 ms offline, once a session); the 2026-12-19 perf audit counts it as no large
+dependency.
+
 ## Development — the contributor toolchain
 
 | Tool | Version | Needed for | Evidence |
