@@ -223,11 +223,12 @@ Total.
 - envinject: a protected leader name injects no region
 - envinject: a spec refresh logs the keywords once, and again only when they change
 
-### test_blocklist.lua (19)
+### test_blocklist.lua (23)
 
 - blocklist: names normalize like the Regions module, with the player's realm by default
 - blocklist: add, refuse a duplicate, remove; the list is account-wide with note and date
 - blocklist: entries sort by name, case-insensitive
+- blocklist: Entries() is kept sorted until the list changes, then built again
 - blocklist: pgfe_blocked is set per result, with no re-apply, and only while hiding is on
 - blocklist: the managed block carries `not pgfe_blocked`, last
 - blocklist: a change asks PGF to filter the shown results again, never in combat
@@ -238,9 +239,12 @@ Total.
 - blocklist: a non-ASCII leader blocked from the menu is matched on every listing they lead and listed under their own spelling
 - blocklist: /pgfe block takes a name and a note; /pgfe unblock takes it off
 - blocklist: /pgfe blocklist answers in chat when empty, else reports to the console
+- blocklist: a long /pgfe blocklist report fills the console in steps, every line in the end
+- blocklist: the stand-down stops a report still filling
 - blocklist page: a General tab with the switch, then the Blocked leaders list tab
 - blocklist page: the General tab previews the tooltip line in the skin's bad color, the hook's own string
 - blocklist page: the list tab adds, lists and removes leaders
+- blocklist page: the list costs its window, not its length, and leaves a released group empty
 - blocklist page: the list tab says when it is empty, and lists a long list sorted under its count
 - blocklist page: Defaults restores the switch and keeps the list
 - blocklist: diagnostics reports the list and both hooks
@@ -686,7 +690,7 @@ Total.
 - reset: the popup's accept, opened from the settings, is refused in combat
 - reset: /pgfe resetall's popup keeps the slash rule and resets in combat
 
-### test_diagnostics.lua (6)
+### test_diagnostics.lua (7)
 
 - diagnostics: dependencies reports the PGF seams as present
 - diagnostics: dependencies reports every hook as installed
@@ -694,6 +698,7 @@ Total.
 - diagnostics: the filters section prints a set's keys, not a table
 - diagnostics: an empty filter set reads Any
 - diagnostics: stood down, the feature events are declared but not registered
+- timing: the panel's opens and transitions and the Blocked Leaders page are timed, and diagnostics lists them
 
 ### test_glyphs.lua (3)
 
@@ -848,6 +853,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -864,7 +875,7 @@ Total.
 | test_filters.lua | 12 |
 | test_presets.lua | 23 |
 | test_envinject.lua | 14 |
-| test_blocklist.lua | 19 |
+| test_blocklist.lua | 23 |
 | test_regiontags.lua | 16 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 40 |
@@ -887,7 +898,7 @@ Total.
 | test_fade.lua | 14 |
 | test_sample_names.lua | 2 |
 | test_reset.lua | 10 |
-| test_diagnostics.lua | 6 |
+| test_diagnostics.lua | 7 |
 | test_glyphs.lua | 3 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
@@ -899,5 +910,6 @@ Total.
 | test_skin_switch.lua | 58 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **698** |
+| **Total** | **706** |

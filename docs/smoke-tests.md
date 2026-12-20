@@ -16,12 +16,12 @@ takes the next free number in its theme and a retired number is never reused.
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
 | COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
-| DIAG-1..6 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0), the bare-name titles (WT-PGFE) |
+| DIAG-1..7 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0), the bare-name titles (WT-PGFE), the TIMING lines and the timing section (PL-R, 2026-12-20) |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | FADE-1..10 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0); the test mode's own paths with the fade (`docs/test-sim/2026-12-16/`) |
 | TEST-1..9 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138), presets with PGF's part on the panel alone (TS-5 of the test-sim re-look, 2026-12-14) |
 | APPLY-1..33 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27) |
-| BLOCK-1..9 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2), an accented leader name (TS-4) |
+| BLOCK-1..11 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2), an accented leader name (TS-4); the list in its scrolling ten-line window and a long `/pgfe blocklist` filling in steps (PL-R, 2026-12-20) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -286,6 +286,19 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   console's title bar reads *Premade Groups Filter Extension — Debug*. Neither says "Ka0s"; Settings →
   AddOns and the minimap button's tooltip still read *Ka0s Premade Groups Filter Extension*. **Fail:**
   "Ka0s" on either title, or the brand gone from the settings list. Result: pass (owner-marked 2026-12-19)
+- **DIAG-7. TIMING lines and the timing section (PL-R-PremadeGroupsFilterExtension, MEASURE,
+  2026-12-20, Retail).** `/reload`, then `/pgfe debug on` before opening anything. Open the Group
+  Finder on Dungeons → the console has `[TIMING] panel open (first): N ms (…) heap +X MB`; **record N**
+  (the owner's budget is 50 ms; an "over the 50 ms budget" mark is a finding). Close and reopen the
+  dialog → `panel show: N ms`, under 16 ms. Click the collapse chevron twice → two `panel fold` lines.
+  Close the dialog, `/pgfe test` → `panel test mode: N ms`; `/pgfe test` again to end it. Settings →
+  *Blocked Leaders* → `blocklist page (first): N ms`; close and reopen it → `blocklist page: N ms`,
+  under 16 ms. Block and remove a made-up leader on the page → a `blocklist redraw` line each.
+  `/pgfe diagnostics` → after the launcher line, a timing section listing each label with its count,
+  first, last and largest ms. `/pgfe debug off`, open and close the dialog, `/pgfe diagnostics` → the
+  counts went up although no TIMING line was written. Record every N in the Result. Fail: a missing
+  line or label, a budget mark, a long-frame line naming this addon's work, or a Lua error.
+  Result:
 
 ## Window fade
 
@@ -676,6 +689,37 @@ note their `Name-Realm`.
   Remove them all → the empty line is back. Made-up names hide no real player's group. Fail: no empty
   line, a wrong count, an unsorted or cut-short list, a tab that does not scroll, or a Lua error.
   Result: pass (owner-marked 2026-12-16)
+- **BLOCK-10. The list scrolls in its own ten-line window (PL-R-PremadeGroupsFilterExtension, VIRT,
+  2026-12-20, Retail).** Block 25 made-up leaders as in BLOCK-9 (`Zzfakea-Nowhererealm` to
+  `Zzfakey-Nowhererealm`) and give `Zzfakeq-Nowhererealm` a note. Settings → *Blocked Leaders* →
+  *Blocked leaders* → under the count heading, a box ten lines tall holds the first ten names, each
+  line the name over its date (gray), its note box and *Remove*, with a scroll bar at its right edge in
+  the skin's colors. Wheel over the lines and drag the bar → the window moves a few lines at a time
+  through all 25, in order, the last fully in view at the bottom; the page itself scrolls when the
+  pointer is outside the box. Scroll to *Zzfakeq* → its note is the one you typed; edit it and press
+  Enter, scroll away and back, close and reopen the page → the new note stayed on *Zzfakeq* and on no
+  other line. Scroll down and press *Remove* on *Zzfakep* → *Zzfakep* goes, the count reads 24 and
+  every other name is still listed. Remove leaders until five remain → the box shrinks to five lines
+  with the bar disabled; add one back from the add line → it joins in order. Switch skins on the Skin
+  tab (with *Ignore settings panel* off) and come back → the lines' boxes and buttons wear the new
+  skin; turn *Ignore settings panel* on → the lines go back to the stock look (the bar may keep the
+  skin's colors: a known limit). Switch to another addon's settings page and back → no line of this
+  list appears anywhere else. With `/pgfe debug on`, a *Remove* on this page writes a
+  `blocklist redraw` TIMING line under 16 ms. Remove the made-up names when done. Fail: a note or a
+  Remove reaching the wrong leader, a name missing or out of order while scrolling, rows left blank
+  after a scroll, a line of this list on another page, the old skin on the rows, or a Lua error.
+  Result:
+- **BLOCK-11. A long `/pgfe blocklist` fills the console in steps (PL-R-PremadeGroupsFilterExtension,
+  STEP, 2026-12-20, Retail).** With more than 99 leaders blocked (a macro of `/pgfe block
+  Zzfake<n>-Nowhererealm` lines, made-up names on a realm that does not exist), `/pgfe blocklist` →
+  one chat line reading *blocklist: N lines going to the debug console, K still to write. Use Copy to
+  share it.*, the console opens, and the list fills in over a few frames with no hitch; every leader
+  is there at the end, in order, and Copy carries the whole list. Run it again and type `/pgfe
+  disable` at once → one line *… report line(s) not written: stopped* and nothing more is written;
+  `/pgfe enable`. With fewer than 100 leaders the report lands at once as before (*N lines written to
+  the debug console*). Remove the made-up names when done. Fail: a hitch on the verb, a line missing or
+  out of order, lines still arriving after the disable, or a Lua error.
+  Result:
 
 ## EllesmereUI skin
 
@@ -1271,3 +1315,5 @@ Owed from the fade and folded marker run (Ka0sAddonsCommonTasks `docs/2026-12-15
 Owed from the test and sim mode re-look of the fade (`docs/test-sim/2026-12-16/`, 2026-12-16): FADE-10 (TS-1 to TS-4), new.
 
 Owed from the window titles ruling (Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`, WT-PGFE, 2026-12-18): DIAG-6, new; APPLY-22 and TEST-7 re-read for the bare-name title.
+
+Owed from the perf, loads and windows rollout (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-R-PremadeGroupsFilterExtension, 2026-12-20): BLOCK-10, BLOCK-11 and DIAG-7, new; BLOCK-4 and BLOCK-9 re-checked for the list's ten-line window (it now scrolls inside its own box rather than with the page); BLOCK-3 and DIAG-2 re-read (a short report and the diagnostics report land as before).

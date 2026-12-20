@@ -117,7 +117,7 @@ Moved from `docs/ARCHITECTURE.md` (PGE-36). Recorded here because the plan names
 |---|---|---|---|
 | `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | **gates** | gates |
 | `tests` | `lua tests/run.lua` | **gates** | gates |
-| `perf` | `lua tests/perf.lua` (six offline scenarios, plus 23 frame-budget checks through `tests/_kit/perf_budget.lua` (performance-§13); the addon holds the performance-§12 exemption and ships them anyway, see [`performance.md`](performance.md)) | recorded, never fails a run or blocks a commit | gates |
+| `perf` | `lua tests/perf.lua` (six offline scenarios, plus 28 frame-budget checks (the Blocked Leaders list at size and the stepped report fill among them) through `tests/_kit/perf_budget.lua` (performance-§13); the addon holds the performance-§12 exemption and ships them anyway, see [`performance.md`](performance.md)) | recorded, never fails a run or blocks a commit | gates |
 | `complexity` | `bash tests/_kit/run-automated-tests.sh --suite complexity` (the sighted shadow) | recorded, never fails a run or blocks a commit | gates, with zero functions above CCN 15 and `blindFiles` 0; from kit 41 a `lizard` crash or bound is complexity `fail` with every figure zeroed and the crashed file named (`crashedFiles`) |
 
 The release gate is evaluated by `/dev-copilot:bump-version` from the run's `manifest.json`
