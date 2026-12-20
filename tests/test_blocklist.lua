@@ -81,6 +81,35 @@ test("blocklist: entries sort by name, case-insensitive", function()
     assertEqual(table.concat(names, ","), "Mockamy-Mockrealm,samplebob-Mockrealm,Samplezed-Mockrealm")
 end)
 
+-- PL-R-PremadeGroupsFilterExtension (CACHE, 01_AUDIT.md section 5 item 1): every page redraw used to
+-- copy and sort the whole list again. The sorted list is kept until the store changes.
+test("blocklist: Entries() is kept sorted until the list changes, then built again", function()
+    -- red under: a fresh copy and sort on every call (a second call answering a new table).
+    local NS = T.enableAddon{}
+    local B = NS.Blocklist
+    B.Add("Samplezed-Mockrealm", "first"); B.Add("Mockamy-Mockrealm")
+    local a = B.Entries()
+    assertTrue(B.Entries() == a, "no change: the same sorted list")
+    local function names(list)
+        local out = {}
+        for i, e in ipairs(list) do out[i] = e.name .. ":" .. e.note end
+        return table.concat(out, ",")
+    end
+    B.Add("Samplebob-Mockrealm")
+    local b = B.Entries()
+    assertTrue(b ~= a, "an add builds it again")
+    assertEqual(names(b), "Mockamy-Mockrealm:,Samplebob-Mockrealm:,Samplezed-Mockrealm:first")
+    B.SetNote(b[3].key, "second")
+    assertEqual(names(B.Entries()), "Mockamy-Mockrealm:,Samplebob-Mockrealm:,Samplezed-Mockrealm:second", "a note edit")
+    B.RemoveKey(b[1].key)
+    assertEqual(names(B.Entries()), "Samplebob-Mockrealm:,Samplezed-Mockrealm:second", "a remove by key")
+    B.Remove("Samplebob-Mockrealm")
+    assertEqual(names(B.Entries()), "Samplezed-Mockrealm:second", "a remove by name")
+    -- A store replaced underneath (a reset of the global scope) is seen, not the kept list.
+    NS.addon.db.global.blocklist = {}
+    assertEqual(#B.Entries(), 0, "a new store table")
+end)
+
 test("blocklist: pgfe_blocked is set per result, with no re-apply, and only while hiding is on", function()
     local NS, _, m = T.enableAddon{ realmName = "Samplerealm" }
     assertFalse(runHook(m, "Samplebob-Samplerealm").pgfe_blocked, "an empty list blocks nobody")

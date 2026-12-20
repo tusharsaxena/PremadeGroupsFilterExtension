@@ -91,8 +91,16 @@ function Blocklist.EnvValue(leaderName)
     return Blocklist.HidesBlocked() and Blocklist.IsBlocked(leaderName)
 end
 
+-- The sorted list Entries() answers, kept until the list changes (PL-R-PremadeGroupsFilterExtension,
+-- CACHE): every page redraw read a fresh copy and sort of the whole list. `kept.store` is the store
+-- table it was built from, so a store replaced underneath (a reset of the global scope) is seen.
+local kept = { store = nil, list = nil }
+local function forget() kept.store, kept.list = nil, nil end
+Blocklist.ForgetEntries = forget
+
 -- After a change: PGF filters the shown results again, the settings page redraws.
 local function changed(what, display)
+    forget()
     NS.Debug("Blocklist", "%s %s (%d listed)", what, tostring(display), Blocklist.Count())
     NS.Bridge.Refilter()
     local S = NS.addon.Settings
@@ -140,19 +148,25 @@ function Blocklist.SetNote(key, note)
     local entry = s and s[key]
     if not entry then return false end
     entry.note = type(note) == "string" and trim(note) or ""
+    forget()
     return true
 end
 
 --- Every entry, sorted by display name (case-insensitive), as `{ key, name, note, added }` copies.
+--- The list is kept and answered again until the list changes (every change through this module
+--- forgets it), so a caller reads it and never writes it.
 function Blocklist.Entries()
+    local s = store()
+    if kept.list and kept.store == s then return kept.list end
     local out = {}
-    for key, e in pairs(store() or {}) do
+    for key, e in pairs(s or {}) do
         if type(e) == "table" then
             out[#out + 1] = { key = key, name = tostring(e.name or key), note = tostring(e.note or ""),
                 added = tonumber(e.added) }
         end
     end
     table.sort(out, function(a, b) return a.name:lower() < b.name:lower() end)
+    kept.store, kept.list = s, out
     return out
 end
 
