@@ -27,12 +27,36 @@ local PINNED = {
 
 -- ── helpers ─────────────────────────────────────────────────────────────────────────────────────
 
+-- The library's own event frames, which the addon neither registers nor can let go of: LibKa0s
+-- v1.137.0's ForeverDB load scheduler hears PLAYER_ENTERING_WORLD from file load (ForeverDBLoad 1),
+-- and the idle queue's frame does once a job is queued (Stepper 1). Not ours, so not counted.
+local function libraryFrames(m)
+    local own = {}
+    local fdb = m.LibStub and m.LibStub("LibKa0s-ForeverDB-1.0", true)
+    if fdb and fdb.__loadFrame then own[fdb.__loadFrame] = true end
+    local st = m.LibStub and m.LibStub("LibKa0s-Stepper-1.0", true)
+    if st and st.__idleFrame then own[st.__idleFrame] = true end
+    return own
+end
+
 -- Every live registration's event name, sorted and joined: "" when nothing is registered.
 local function registered(m)
-    local out = {}
-    for _, r in ipairs(m.__registrations()) do out[#out + 1] = r.event end
+    local out, own = {}, libraryFrames(m)
+    for _, r in ipairs(m.__registrations()) do
+        if not own[r.target] then out[#out + 1] = r.event end
+    end
     table.sort(out)
     return table.concat(out, ",")
+end
+
+-- Fire `event` and answer how many of the addon's own handlers it reached (the library frames
+-- above, registered for it now, are taken off the count).
+local function fireOurs(m, event)
+    local own, theirs = libraryFrames(m), 0
+    for _, r in ipairs(m.__registrations()) do
+        if own[r.target] and r.event == event then theirs = theirs + 1 end
+    end
+    return m.__fire(event) - theirs
 end
 
 -- The names NS.FEATURE_EVENTS declares, de-duplicated, sorted and joined.
@@ -130,7 +154,7 @@ test("disabled 1: enabled, the addon registers exactly the six events it declare
     assertEqual(on.T, 0, "nothing scheduled at rest")
     assertTrue(NS.Panel.frame ~= nil and NS.Panel.frame:IsShown(), "the panel is up under PGF's dialog")
     assertTrue(on.F[NS.Panel.frame])
-    assertEqual(m.__fire("PLAYER_ENTERING_WORLD"), 1, "a registered event reaches its handler")
+    assertEqual(fireOurs(m, "PLAYER_ENTERING_WORLD"), 1, "a registered event reaches its handler")
 end)
 
 -- ── steps 2-5: disabled both ways, nothing registered, scheduled or shown ───────────────────────
@@ -143,7 +167,7 @@ for _, way in ipairs(DISABLES) do
         assertFalse(NS.addon.db.profile.enabled, "the stored setting is the source")
         -- red under: drop the UnregisterEvent loop in NS.StandDown (core/PGFE.lua)
         assertEqual(registered(m), "", "every feature event unregistered, by name")
-        for _, event in ipairs(PINNED) do assertEqual(m.__fire(event), 0, event) end
+        for _, event in ipairs(PINNED) do assertEqual(fireOurs(m, event), 0, event) end
         assertEqual(#m.__timers(), 0, "no live timer")
         assertFalse(NS.Panel.frame:IsShown(), "the stand-down hid the panel")
         local before = shownSet(m)

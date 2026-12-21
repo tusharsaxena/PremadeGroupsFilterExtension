@@ -81,6 +81,35 @@ test("blocklist: entries sort by name, case-insensitive", function()
     assertEqual(table.concat(names, ","), "Mockamy-Mockrealm,samplebob-Mockrealm,Samplezed-Mockrealm")
 end)
 
+-- PL-R-PremadeGroupsFilterExtension (CACHE, 01_AUDIT.md section 5 item 1): every page redraw used to
+-- copy and sort the whole list again. The sorted list is kept until the store changes.
+test("blocklist: Entries() is kept sorted until the list changes, then built again", function()
+    -- red under: a fresh copy and sort on every call (a second call answering a new table).
+    local NS = T.enableAddon{}
+    local B = NS.Blocklist
+    B.Add("Samplezed-Mockrealm", "first"); B.Add("Mockamy-Mockrealm")
+    local a = B.Entries()
+    assertTrue(B.Entries() == a, "no change: the same sorted list")
+    local function names(list)
+        local out = {}
+        for i, e in ipairs(list) do out[i] = e.name .. ":" .. e.note end
+        return table.concat(out, ",")
+    end
+    B.Add("Samplebob-Mockrealm")
+    local b = B.Entries()
+    assertTrue(b ~= a, "an add builds it again")
+    assertEqual(names(b), "Mockamy-Mockrealm:,Samplebob-Mockrealm:,Samplezed-Mockrealm:first")
+    B.SetNote(b[3].key, "second")
+    assertEqual(names(B.Entries()), "Mockamy-Mockrealm:,Samplebob-Mockrealm:,Samplezed-Mockrealm:second", "a note edit")
+    B.RemoveKey(b[1].key)
+    assertEqual(names(B.Entries()), "Samplebob-Mockrealm:,Samplezed-Mockrealm:second", "a remove by key")
+    B.Remove("Samplebob-Mockrealm")
+    assertEqual(names(B.Entries()), "Samplezed-Mockrealm:second", "a remove by name")
+    -- A store replaced underneath (a reset of the global scope) is seen, not the kept list.
+    NS.addon.db.global.blocklist = {}
+    assertEqual(#B.Entries(), 0, "a new store table")
+end)
+
 test("blocklist: pgfe_blocked is set per result, with no re-apply, and only while hiding is on", function()
     local NS, _, m = T.enableAddon{ realmName = "Samplerealm" }
     assertFalse(runHook(m, "Samplebob-Samplerealm").pgfe_blocked, "an empty list blocks nobody")
@@ -272,6 +301,37 @@ test("blocklist: /pgfe blocklist answers in chat when empty, else reports to the
     assertTrue(printed(m, "lines written to the debug console"), m.prints[1])
 end)
 
+-- PL-R-PremadeGroupsFilterExtension (STEP, performance-§13 report verbs; LibKa0s X-9): a long
+-- /pgfe blocklist report fills the console a step at a time instead of in the verb's frame.
+test("blocklist: a long /pgfe blocklist report fills the console in steps, every line in the end", function()
+    -- red under: no `stepReports` on the console, so all 151 lines land in the slash's frame.
+    local NS, _, m = T.enableAddon{}
+    for i = 1, 150 do NS.Blocklist.Add(("Samplelead%03d-Samplerealm"):format(i)) end
+    local D = NS.DebugLog
+    D:Clear()
+    m.prints = {}
+    NS.addon:OnSlashCommand("blocklist")
+    local inFrame = D:BufferSize()
+    assertTrue(inFrame < 151, "the verb's frame writes the header, not the list: " .. inFrame)
+    assertTrue(printed(m, "still to write"), "the pointer line says what is still to come")
+    for _ = 1, 20 do if m.__fireTimers() == 0 then break end end
+    assertTrue(D:FindLine("Samplelead150-Samplerealm") ~= nil, "the last leader is written")
+    assertTrue(D:BufferSize() >= 151, "every line in the end: " .. D:BufferSize())
+end)
+
+test("blocklist: the stand-down stops a report still filling", function()
+    -- red under: no CancelReport in the stand-down, so a disabled addon keeps writing.
+    local NS, _, m = T.enableAddon{}
+    for i = 1, 150 do NS.Blocklist.Add(("Samplelead%03d-Samplerealm"):format(i)) end
+    local D = NS.DebugLog
+    D:Clear()
+    NS.addon:OnSlashCommand("blocklist")
+    NS.addon:OnSlashCommand("disable")
+    assertTrue(D:FindLine("not written: stopped") ~= nil, "the cancel is said once")
+    for _ = 1, 20 do if m.__fireTimers() == 0 then break end end
+    assertTrue(D:FindLine("Samplelead150-Samplerealm") == nil, "nothing written after the stand-down")
+end)
+
 -- The settings page, rendered as the client does, on the tab `key`.
 local function openPage(NS, m, key)
     local H = NS.addon.Settings.Helpers
@@ -361,27 +421,113 @@ test("blocklist page: the General tab previews the tooltip line in the skin's ba
     NS.SkinEscape = realEscape
 end)
 
+-- The entries draw through a virtual list (PL-R-PremadeGroupsFilterExtension, VIRT): the shown
+-- rows, top to bottom, each with its data row's index, name label, note box and Remove button.
+-- The mock answers no geometry unless a test arms it (tests/_kit/mock_base.lua, `__setGeom`), so
+-- the list's frame is armed with the window the page gives it (ten 32 px lines, 4 px apart) and
+-- told to read it again, as its OnSizeChanged does in the client.
+local function listRows(NS)
+    local vl = NS.addon.Settings.BlocklistList()
+    local out = {}
+    if not vl then return out, nil end
+    if not vl.frame.__geomLive then
+        vl.frame:__setGeom(600, 10 * 32 + 9 * 4)
+        vl:Resize()
+    end
+    for _, row in ipairs(vl.rows) do
+        if row.index then
+            out[#out + 1] = { index = row.index, name = row.nameW, note = row.noteW, remove = row.removeW }
+        end
+    end
+    return out, vl
+end
+
 test("blocklist page: the list tab adds, lists and removes leaders", function()
     local NS, _, m = T.enableAddon{}
     NS.Blocklist.Add("Samplebob-Samplerealm", "toxic")
     local all = flatten(openPage(NS, m, "list"))
-    local nameBox, blockBtn, removeBtn, noteBox
+    local nameBox, blockBtn
     for _, w in ipairs(all) do
         if w.type == "EditBox" and w.labelText == "Name-Realm" then nameBox = w end
         if w.type == "Button" and w.text == "Block" then blockBtn = w end
-        if w.type == "Button" and w.text == "Remove" then removeBtn = w end
-        if w.type == "EditBox" and w.text == "toxic" then noteBox = w end
     end
     assertTrue(nameBox ~= nil and blockBtn ~= nil, "the add line is drawn")
-    assertTrue(removeBtn ~= nil, "the entry has Remove")
-    assertTrue(noteBox ~= nil, "the entry's note is drawn")
-    noteBox:__fire("OnEnterPressed", "left the key")
+    local rows = listRows(NS)
+    assertEqual(#rows, 1, "one entry line")
+    local r = rows[1]
+    assertEqual(r.remove.type, "Button"); assertEqual(r.remove.text, "Remove", "the entry has Remove")
+    assertEqual(r.note.type, "EditBox"); assertEqual(r.note.text, "toxic", "the entry's note is drawn")
+    assertTrue(r.name.text:find("^Samplebob%-Samplerealm\n") ~= nil, "the name, then the date")
+    r.note:__fire("OnEnterPressed", "left the key")
     assertEqual(NS.Blocklist.Entries()[1].note, "left the key")
     nameBox:SetText("Mockamy-Mockrealm")
     blockBtn:__fire("OnClick")
     assertTrue(NS.Blocklist.IsBlocked("Mockamy-Mockrealm"))
-    removeBtn:__fire("OnClick")
+    -- The page redrew: the rows now hold Mockamy, then Samplebob (sorted); remove Samplebob.
+    rows = listRows(NS)
+    assertEqual(#rows, 2)
+    assertTrue(rows[2].name.text:find("^Samplebob") ~= nil, "sorted after the add")
+    rows[2].remove:__fire("OnClick")
     assertFalse(NS.Blocklist.IsBlocked("Samplebob-Samplerealm"))
+    assertTrue(NS.Blocklist.IsBlocked("Mockamy-Mockrealm"), "the other row's leader stays")
+end)
+
+-- PL-R-PremadeGroupsFilterExtension (VIRT): the list is built once and lent to each draw's group.
+test("blocklist page: the list costs its window, not its length, and leaves a released group empty", function()
+    -- red under: a Flow line of four widgets per leader on every draw (809 widgets at 200), a
+    -- holder left on a released (pooled) group, or rows that keep a skin's widgets after a switch.
+    local NS, _, m = T.enableAddon{}
+    for i = 1, 40 do NS.Blocklist.Add(("Samplelead%02d-Samplerealm"):format(i)) end
+    local AceGUI = m.LibStub("AceGUI-3.0")
+    openPage(NS, m, "list")
+    local _, vl = listRows(NS)
+    local before = #AceGUI.__created
+    NS.Blocklist.Add("Samplelead99-Samplerealm")          -- an add redraws the page
+    local made = #AceGUI.__created - before
+    assertTrue(made <= 10, "an add at 41 leaders acquires the page's few widgets, not one line a leader: " .. made)
+    assertEqual(vl:Stats().count, 41)
+    assertTrue(#vl.rows <= 10, "the pool stays one window")
+    -- The group the list sits in (the one SimpleGroup of a fixed height): released, it gives the
+    -- list back, hidden and off the group. The mock keeps no parent, so SetParent is recorded.
+    local group
+    for _, w in ipairs(flatten(NS.addon.Settings.BlocklistPage())) do
+        if w.type == "SimpleGroup" and w.autoAdjustHeight == false then group = w end
+    end
+    assertTrue(group ~= nil, "the list is in the tab's group")
+    assertEqual(group.height, 10 * 32 + 9 * 4, "ten lines tall")
+    local holder, parents = vl.parent, {}
+    rawset(holder, "SetParent", function(_, p) parents[#parents + 1] = p end)
+    group:Release()
+    rawset(holder, "SetParent", nil)
+    assertTrue(parents[#parents] == m.UIParent, "the holder left the released group")
+    assertFalse(holder:IsShown(), "and is hidden")
+    -- A skin switch: the rows' AceGUI widgets are released and acquired again on the next draw.
+    local oldName = vl.rows[1].nameW
+    NS.addon.Settings.Helpers.Set("skin.skin", "obsidian")
+    NS.addon.Settings.RefreshBlocklistPage()
+    assertTrue(oldName.__released == true, "the old skin's widget went back to AceGUI")
+    assertTrue(vl.rows[1].nameW ~= oldName and not vl.rows[1].nameW.__released, "a new one in its place")
+    assertTrue(vl.parent:IsShown(), "the redraw lent the list to the new group")
+end)
+
+-- PL-R-PremadeGroupsFilterExtension (review fix): a note kept with Enter survives the row being
+-- bound again (a scroll away and back, or a resize), as BLOCK-10 of docs/smoke-tests.md checks.
+test("blocklist page: a kept note stays on its row after a scroll away and back", function()
+    -- red under: bindRow reading the sorted copy of the last draw, which still holds the old note.
+    local NS, _, m = T.enableAddon{}
+    for i = 1, 25 do NS.Blocklist.Add("Samplelead" .. string.char(96 + i) .. "-Samplerealm", "old") end
+    openPage(NS, m, "list")
+    local rows, vl = listRows(NS)
+    assertEqual(rows[1].index, 1)
+    rows[1].note:__fire("OnEnterPressed", "griefer")
+    assertEqual(NS.Blocklist.Entries()[1].note, "griefer", "the store holds the new note")
+    vl:SetOffset(10)
+    vl:SetOffset(0)
+    rows = listRows(NS)
+    assertEqual(rows[1].index, 1)
+    assertEqual(rows[1].note.text, "griefer", "the row is bound again with the kept note")
+    vl:Resize()
+    assertEqual((listRows(NS))[1].note.text, "griefer", "and after a resize")
 end)
 
 -- TS-2 of docs/test-sim/2026-12-14/: the list tab's empty state and a list long enough to scroll,
@@ -407,16 +553,25 @@ test("blocklist page: the list tab says when it is empty, and lists a long list 
     -- 25 leaders, added in reverse name order from a fixed loop (no math.random).
     for i = 25, 1, -1 do NS.Blocklist.Add("Samplelead" .. string.char(96 + i) .. "-Samplerealm") end
     local ctx = openPage(NS, m, "list")
-    local full, names, removes = texts(ctx), {}, 0
-    for _, e in ipairs(full) do
-        local name = e.text:match("^(Samplelead%a%-Samplerealm)\n")
-        if name and e.w.type == "Label" then names[#names + 1] = name end
-        if e.w.type == "Button" and e.text == "Remove" then removes = removes + 1 end
-    end
+    local full = texts(ctx)
     assertTrue(has(full, "25 blocked leader(s):"), "the count heading reads 25")
     assertTrue(not has(full, "No leaders are blocked yet."), "no empty line over a list")
-    assertEqual(removes, 25, "one Remove per leader")
-    assertEqual(#names, 25)
+    -- The list scrolls in a window of ten lines: walk it a window at a time and read every name,
+    -- each line with its own Remove.
+    local _, vl = listRows(NS)
+    assertTrue(vl ~= nil, "the entries draw through the virtual list")
+    assertEqual(vl:Stats().count, 25, "every leader is a data row")
+    assertTrue(#vl.rows <= 10, "a pool of at most ten lines, not one a leader")
+    local names = {}
+    local offset = 0
+    repeat
+        vl:SetOffset(offset)
+        for _, r in ipairs((listRows(NS))) do
+            assertEqual(r.remove.text, "Remove", "a Remove on line " .. r.index)
+            names[r.index] = r.name.text:match("^(Samplelead%a%-Samplerealm)\n")
+        end
+        offset = offset + 10
+    until offset > vl:Stats().maxOffset + 10
     for i = 1, 25 do
         assertEqual(names[i], "Samplelead" .. string.char(96 + i) .. "-Samplerealm", "sorted at " .. i)
     end

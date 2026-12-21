@@ -47,6 +47,33 @@ library half and a `pcall` per section. The addon's sections (`modules/Diagnosti
 | `skin` | The skin applied (`source:skin`) and stored, whether the owner draws Ka0s Default, a pending reload, and EllesmereUI as LibKa0s's provider sees it: its four conditions (`eui`, `master`, `own`, `facade`), `ok`, `painted` and the reason it was refused |
 | `registration` | The feature events this build declares (`feature events (declared)`, printed even while stood down), whether they are registered right now (`registered=false` while stood down), and any the client rejected |
 | `launcher` | Whether the launcher is registered and the minimap button shown |
+| `timing` | Each timed open and transition this session (LibKa0s DebugLogTiming 1, `D.TimingSection`): `<label>: <n>x, first, last and largest ms`, or `no timed opens this session` (PL-R-PremadeGroupsFilterExtension, 2026-12-20) |
+
+## Timing lines (performance-§13)
+
+Since 2026-12-20 (PL-R-PremadeGroupsFilterExtension, MEASURE) every open and transition of this
+addon's own surfaces is timed through `NS.DebugLog:OpenTimer(label, kind)`. With logging on, each
+writes one `[TIMING]` line, `<label>[ (first)]: <ms> ms heap <+MB> MB`, saying `(over the <N> ms
+budget)` when it is: the open budget is 50 ms, a transition's 16 ms. The counts are kept with
+logging off too, and the diagnostics' `timing` section lists them.
+
+| Label | Kind | What it brackets |
+|---|---|---|
+| `panel open` | open | The filter panel's first open: `Panel.Create` (the build) and the first `Refresh` |
+| `panel show` | transition | A later show of the panel from hidden (the dialog's hook, `PLAYER_ENTERING_WORLD`, the stand-up) |
+| `panel fold` | transition | The collapse toggle (the chevron or the header strip) |
+| `panel test mode` | transition | `/pgfe test` and the other test-mode switches, the build included when it is the first |
+| `blocklist page` | open, then transition | Each show of the Blocked Leaders settings page |
+| `blocklist redraw` | transition | The page's redraw after an add or remove while it is on screen |
+
+The long-frame watch (`D:WatchLongFrames(true)`) adds a `long frame: <ms> ms (last work: <label>,
+...)` line for any frame over 100 ms while logging is on. It is let go of at the stand-down and
+taken back at the stand-up, so a disabled addon runs nothing per frame.
+
+A report longer than 100 lines (`/pgfe blocklist` past 99 leaders) fills the console a step at a
+time (`stepReports = true`, DebugLog minor 26): its header lands in the verb's frame, the pointer line
+says how many lines are still to come, and the stand-down cancels a fill under way with one
+`<n> report line(s) not written: stopped` line.
 
 What it does not do: it reads state only. It takes no hold, registers no event, starts no timer,
 writes no SavedVariable and calls no PGF function.

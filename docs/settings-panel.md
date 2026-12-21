@@ -130,6 +130,14 @@ has no key bindings, so no tail.
   `text.disabled`), the note in an edit box kept on Enter (`Blocklist.SetNote`), and *Remove*. An empty
   list draws one line saying how to add a leader. Every add or remove, from here, the Group Finder menu
   or a slash verb, redraws the page (`Settings.RefreshBlocklistPage`).
+  Since 2026-12-20 (PL-R-PremadeGroupsFilterExtension, VIRT) the entries draw through
+  LibKa0s-Widgets-1.0's `VirtualList`: a SimpleGroup as tall as the list up to ten 32 px lines, a
+  longer list scrolling inside it (wheel or its own bar), so a draw builds the rows on screen and not
+  one line a leader. The list is made once a session and lent to each draw's group (the group's
+  release takes it back); each pooled row's Label, EditBox and Button come from the Options
+  instance's AceGUI and are acquired again after a skin change. The list's bar follows the skin but
+  not *Ignore settings panel* (`S.ScrollBar` has no `panel` option). Without a `VirtualList` (an
+  older library copy) the Flow lines stay.
 
 The header **Defaults** restores `hideBlockedLeaders` only (its tooltip says so). The list lives in
 `global.blocklist`, not in a schema row, so neither this Defaults nor *Reset all settings* (a profile

@@ -142,5 +142,8 @@ function NS.Diagnostics.Sections()
         { "skin",         skin },
         { "registration", registration },
         { "launcher",     launcher },
+        -- Each timed open and transition this session (LibKa0s DebugLogTiming 1; MEASURE of
+        -- PL-R-PremadeGroupsFilterExtension): count, first, last and largest ms.
+        { "timing",       function(out) return NS.DebugLog.TimingSection(out) end },
     }
 end

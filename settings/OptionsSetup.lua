@@ -100,6 +100,10 @@ if not lib then
     H.RefreshAllPanels     = function() end
     H.RefreshPanel         = function() end
     H.RefreshScalars       = function() end
+    -- LibKa0s v1.137.0 (OptionsTabbed minor 4): kept tabs. No library, no tab to keep: a view
+    -- switch just runs the switch, and there is nothing to forget.
+    H.ViewSwitch           = function(_, fn) if type(fn) == "function" then return fn() end end
+    H.ForgetTabs           = function() end
     H.RestoreAllDefaults   = Settings.RestoreAllFallback
     -- LibKa0s v1.130.0 (Options minor 41): the published combat refusal. No library, no combat
     -- lock to refuse through, so nothing is ever refused.

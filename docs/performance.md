@@ -61,6 +61,9 @@ event frame, events-frames-taint-§1, PGE-32), and every hook runs on a player U
 | `modules/RegionTags.lua`, `PAINTER_HOOKS` | `LFGListSearchEntry_Update`, `LFGListApplicationViewer_UpdateApplicantMember` | One row tag: 4 calls, 81 bytes (5.2 and 160 before PGE-51: one portal read and one concat probe per paint, the player's realm read once) | Only while the Group Finder repaints |
 | `modules/Blocklist.lua`, at file load | `hooksecurefunc("LFGListUtil_SetSearchEntryTooltip")` and `Menu.ModifyMenu("MENU_LFG_FRAME_SEARCH_ENTRY")` (PGFE-3) | One tooltip line for a blocked leader; one menu entry, whose click edits the list and calls `Bridge.Refilter` (skipped in combat). Both return at once while stood down | Player action (hover, right-click) |
 | `modules/Panel.lua`, the fader (`NS.FadeSetShown`, `core/WidgetsSetup.lua`) | LibKa0s-Widgets-1.0's fade driver (LibKa0s#98): one library frame whose `OnUpdate` is set only while a fade runs, and a `PLAYER_REGEN_DISABLED` registration held only while one runs | Steps the panel's alpha for the 0.2 s default fade on a show or hide; combat starting completes a running fade-out at once. Not addon code, so the sweep above does not reach it | Only during a fade, which a player action or the dialog starts |
+| `core/DebugLogSetup.lua`, `NS.DebugLog:WatchLongFrames(true)` (PL-R, 2026-12-20) | LibKa0s-DebugLog-1.0's long-frame watch (DebugLogTiming 1): one library frame whose `OnUpdate` is set only while debug logging is on, let go of at the stand-down and taken back at the stand-up | One clock read a frame; a line only for a frame over 100 ms. Not addon code, and off at rest (logging is session-only and off by default) | Only while the player has `/pgfe debug on` |
+| `core/DebugLogSetup.lua`, `stepReports = true` (PL-R, 2026-12-20) | LibKa0s-DebugLog-1.0's stepped report fill through LibKa0s-Stepper-1.0 (one-shot timers, a step a frame) | Writes a report past 100 lines 50 lines a step; canceled at the stand-down (`D:CancelReport`) | Only after a report verb the player typed (`/pgfe blocklist` past 99 leaders) |
+| `settings/Blocklist.lua`, the entries' `VirtualList` (PL-R, 2026-12-20) | LibKa0s-Widgets-1.0's list frame (`OnMouseWheel`, `OnSizeChanged`) and each pooled row's `HookScript("OnSizeChanged")` | Binds the rows on screen on a scroll or a resize | Player action on the settings page |
 | `modules/PanelRows.lua`, `tooltip` | Tooltip `OnEnter` / `OnLeave` | Fill and show `GameTooltip`; hide it | Player action |
 | `modules/Panel.lua`, `settings/Panel.lua` | `SetScript` / `HookScript` on the addon's own widgets (click, edit box, focus, settings `OnShow`) | One handler per player action | Player action |
 | `modules/Panel.lua`, `watchCombat` | `PLAYER_REGEN_DISABLED` on `NS.addon` (`OnTestModeCombat`), the test mode's combat watch (R7-PG) | Registered only while the session-only test mode is on; its one act ends the mode through `state.testMode` (the panel docks or hides). Unregistered whenever the mode ends, so it fires at most once per test mode | Once, as combat starts, and only with test mode on |
@@ -72,3 +75,110 @@ event frame, events-frames-taint-§1, PGE-32), and every hook runs on a player U
 `PLAYER_REGEN_DISABLED` watch only while that session-only mode is on, and the library fader's only
 while a fade runs). `combatEvents` fires them
 with `InCombatLockdown` true and finds no handler and no call.
+
+## Frame budgets (performance-§13)
+
+Since 2026-12-20 `tests/perf.lua` also holds the owner's frame budgets through the kit's
+`tests/_kit/perf_budget.lua` (LibKa0s#149): a window's first open 50 ms, a transition or repaint
+16 ms, any other frame 16 ms. Wall clock is judged against the budget times the kit's machine factor
+(2). The deterministic figures are held strictly to literal ceilings, the largest of eight runs plus
+about 2%: bytes, client API calls, frames created, AceGUI widgets acquired and report lines. A count
+measured at 0 is pinned at 0. Each check prints one `budget:` line, and any breach fails the run.
+They run on a **fresh** instance, because the scenarios above build the panel in their warm-up and
+so never measured its one-off build.
+
+**Measured 2026-12-20, at v2.1.0, re-measured after the fix items below** (default kit profile; the
+addon is Retail only). `ms` is the
+largest iteration on the mock, the range over eight runs, for orientation. The frame and widget
+counts carry the client cost.
+
+| Check | Kind | ms | bytes | api | frames | widgets | lines |
+|---|---|---|---|---|---|---|---|
+| `regionsLookupCold` | frame | 0.1-0.2 | 12777 | 1 | 0 | 0 | |
+| `panelFirstOpen` | open | 3.4-7.1 | 3402788 | 277 | 48 | 0 | |
+| `panelRepaint` | repaint | 0.1-0.4 | 8539 | 44 | 0 | 0 | |
+| `panelReshow` | transition | 0.2-0.4 | 10298 | 47 | 0 | 0 | |
+| `panelCollapse` | transition | 0.05-0.13 | 2063 | 3 | 0 | 0 | |
+| `filterCheckEdit` | repaint | 0.1-0.4 | 8587 | 44 | 0 | 0 | |
+| `ageBoxCommit` | repaint | 0.01-0.05 | 75 | 0 | 0 | 0 | |
+| `regionPick` | repaint | 0.02-0.08 | 664 | 0 | 0 | 0 | |
+| `presetSelect` | transition | 0.2-0.4 | 12755 | 45 | 0 | 0 | |
+| `seasonDataFrame` | frame | 0.1-0.2 | 3883 | 21 | 0 | 0 | |
+| `testModeStart` | transition | 0.2-0.4 | 51099 | 56 | 1 | 0 | |
+| `generalFirstOpen` | open | 0.4-0.7 | 232846 | 10 | 7 | 15 | |
+| `tabFilters` | transition | 0.3-0.5 | 87551 | 2 | 0 | 6 | |
+| `tabRegionTags` | transition | 0.5-1.0 | 329763 | 6 | 0 | 29 | |
+| `tabWindow` | transition | 0.3-0.5 | 93334 | 2 | 0 | 7 | |
+| `tabSkin` | transition | 1.0-1.5 | 542742 | 2 | 0 | 48 | |
+| `tabMasterControls` | transition | 0.5-0.9 | 146510 | 2 | 0 | 13 | |
+| `blocklistFirstOpen` | open | 0.4-0.7 | 142262 | 12 | 3 | 10 | |
+| `tabBlockedLeaders` | transition | 0.4-0.9 | 101643 | 2 | 0 | 10 | |
+| `tabBlocklistGeneral` | transition | 0.4-0.7 | 90999 | 4 | 0 | 8 | |
+| `blocklistList50` | transition | 0.6-1.3 | 103371 | 32 | 0 | 10 (10 binds) | |
+| `blocklistList200` | transition | 0.8-1.5 | 103371 | 32 | 0 | 10 (10 binds) | |
+| `blocklistRemove200` | transition | 1.2-2.3 | 153436 | 35 | 0 | 10 (10 binds) | |
+| `blocklistAdd200` | transition | 1.2-1.7 | 154199 | 36 | 0 | 10 (10 binds) | |
+| `reportList` | frame | 0.3-0.6 | 26255 | 33 | 0 | 0 | 33 |
+| `reportDiagnostics` | frame | 1.7-3.2 | 259532 | 114 | 18 | 0 | 48 |
+| `reportBlocklist` | frame | 1.5-2.8 | 100101 | 203 | 0 | 0 | 202 (1 written in the frame) |
+| `reportBlocklistFill` | step | 0.4-0.7 (largest step) | 86377 | 430 | 0 | 0 | 201 written in 6 steps |
+
+- **What is covered.** The filter panel, the addon's one window. That means its first open (the
+  docked build and the first Refresh), a full repaint, a re-show from the dialog, the collapse fold
+  and the test-mode start (the addon has no sim mode). It also means the filter edits (a check, the
+  max-age commit, a region pick), a preset select and a season-data frame while the panel shows.
+  The cold region index (`Regions.Lookup`, once a session) is covered too. Two settings pages carry
+  controls of this addon's building, General (the Region tags render, the Skin tab's PGF skin advice
+  and link box) and Blocked Leaders (both tabs). Each first draw and every tab switch is measured.
+  Then come the report verbs that walk SavedVariables: `/pgfe list`, `/pgfe diagnostics` and
+  `/pgfe blocklist` at 200 invented leaders, past `REPORT_SYNC_LINES`, and its stepped fill.
+- **The level box** is locked under Smart, the default, so its commit only re-syncs; the max-age box
+  stands in for a number-box commit.
+- **The Blocked Leaders list at size** (50 and 200 leaders, and an add and a remove at 200 with the tab
+  on screen) holds `widgets` and `binds` exact at one window (VIRT below). The list's one-off pool
+  (ten rows of three AceGUI widgets, its holder, frame, content and bar) is built on the first draw
+  with an entry and is not a check: the mock answers no geometry until a test arms the list's frame,
+  so the scenarios arm it untimed first.
+- **One-off frames are not leaks.** The test strip and the debug console are built on the first
+  start or report only, and `frames` is the largest single iteration.
+
+## Fix items (PL-R-PremadeGroupsFilterExtension, 2026-12-20)
+
+The 2026-12-19 perf audit (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md`
+section 5) found one row likely over budget, the Blocked Leaders list with a large blocklist. Nothing
+else measured was near a budget. What was done, with the before and after on the mock:
+
+| Item | What changed | Before | After |
+|---|---|---|---|
+| CACHE | `Blocklist.Entries()` keeps its sorted list until the list changes (every add, remove, remove by key and note edit forgets it; a replaced store is seen) | 0.374 ms and 47.9 KB a call at 200 leaders | 0.0002 ms and 0 KB with no change |
+| VIRT | The Blocked leaders tab draws its entries through LibKa0s-Widgets-1.0's `VirtualList`, in a SimpleGroup at most ten lines tall (a longer list scrolls inside it); each pooled row holds a Label, an EditBox and a Button from the Options instance's AceGUI, re-acquired after a skin change | 809 widgets, 7.3 MB, 18-26 ms a draw at 200 (`blocklistList200`); 805-809 widgets per add or remove | 10 widgets, 10 binds, 103-154 KB, 0.8-2.3 ms, whatever the length |
+| MEASURE | `D:OpenTimer` on the panel's first open (`panel open`), a later show (`panel show`), the fold (`panel fold`), the test-mode start (`panel test mode`), the Blocked Leaders page's show (`blocklist page`) and its redraw after an edit (`blocklist redraw`); a `timing` diagnostics section; the long-frame watch while logging is on, let go of at the stand-down | the panel's in-client first open was estimated at 10-25 ms, unconfirmed | one TIMING line per open in `/pgfe debug` (smoke DIAG-7 reads the real figures) |
+| STEP | The console opts in to `stepReports`: a report past 100 lines writes its header in the verb's frame and the rest 50 lines a step; the stand-down cancels a fill | `/pgfe blocklist` at 200: 202 lines, 170 KB, 403 api in one frame | 1 line in the frame; 5 steps of at most 50 lines, the largest 0.4-0.7 ms |
+
+**Not done, with the reason:**
+
+- **The refilter debounce** (item 1's last point). `Blocklist.changed` asks PGF to filter again on
+  each add or remove. No player path makes a burst: each edit is one click, one menu pick or one slash
+  verb. Deferring the refilter would also break the "the group leaves the list at once" behavior
+  BLOCK-1 checks. Re-check if a bulk add (an import) is ever built.
+- **IDLE, the `Regions.Lookup` pre-warm** (item 3, optional). The cold lookup is 1.2 ms once a session
+  (0.1-0.3 ms in `regionsLookupCold`), far under the 16 ms frame budget, and it only runs for a player
+  who opens the Group Finder. An idle job would be this addon's only timer at rest, against the
+  "schedules nothing at rest" rule `tests/test_disabled.lua` holds. Re-check if the in-game timer or
+  a long-frame line ever names the first filter pass.
+- **The filter panel** (item 2) changes nothing until the TIMING lines show its first open over
+  50 ms in game; the audit's fallback is an idle pre-warm of the build out of combat.
+
+**performance-§13 / §14 checks.** Nothing unasked runs in the `PLAYER_LOGIN`, `PLAYER_ENTERING_WORLD`
+or `PLAYER_REGEN_ENABLED` frames: `OnEnable` registers events, the settings categories and the
+launcher and takes the latch, and the first-run skin picker shows once on a profile that has not
+closed it; `PLAYER_ENTERING_WORLD` re-arms the season request and refreshes the panel only when it
+shows; `PLAYER_REGEN_ENABLED` is registered only while a held picker start or skin notice waits. No
+login timer walks SavedVariables. **Large data: none** (`DEPENDENCIES.md`): the 15 KB realm map is
+indexed lazily, so diagnostics has no large load to report. `tests/run.lua` wires the kit's
+`test_foreverdb_loads`, which finds no load call.
+
+**Library notes** (for LibKa0s, not patched here): `VirtualList`'s docs say `Resize` re-reads a
+`count` function, but `WidgetsVirtualList` 1's `Resize` keeps the count, so the page calls `Refresh`
+after it. The list's scroll bar is painted through the owner and follows the skin, but not the
+*Ignore settings panel* exception, because `S.ScrollBar` takes no `panel` option.

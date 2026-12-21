@@ -6,7 +6,10 @@
 -- OUTSIDE THE GREEN GATE: `lua tests/run.lua` never runs it, and no commit depends on it. It asserts
 -- only deterministic quantities, API calls and bytes allocated per iteration, each measured loop
 -- isolated by a full collect on either side with the collector stopped inside it. Timings are
--- printed for orientation only: compare scenarios within a run, never across runs or machines.
+-- printed for orientation only: compare scenarios within a run, never across runs or machines. The
+-- one exception is the frame-budget section (performance-§13): its checks judge the largest
+-- iteration's wall clock against the owner's budgets times the kit's machine factor, beside their
+-- deterministic ceilings.
 --
 -- WHY THIS FILE EXISTS UNDER THE performance-§12 EXEMPTION. The addon holds the no-combat-path
 -- exemption (`docs/ARCHITECTURE.md` -> `## Documented deviations`; the sweep is in
@@ -98,6 +101,7 @@ end
 
 local mockf = dofile("tests/wow_mock.lua")
 local loadAddon = dofile("tests/loader.lua")(".", mockf)
+local PanelHelpers = dofile("tests/panel_helpers.lua")
 
 -- The mock's hooksecurefunc packs every call's returns into a table, which would charge the mock's
 -- allocation to the addon. This one is the same real post-hook at fixed arity (every hooked
@@ -343,6 +347,324 @@ for _, r in ipairs(results) do
         ("%s made %.2f API calls/iter, pinned at %s"):format(r.name, r.apiPerIter, tostring(api)))
 end
 local _ = combat
+
+-- ── frame budgets (performance-§13, LibKa0s#149) ────────────────────────────────────────────
+--
+-- The scenarios above pin bytes and API calls on the hot paths that repeat. These hold the owner's
+-- frame budgets (2026-12-19) through the kit's tests/_kit/perf_budget.lua: a window's first open
+-- 50 ms, a transition or repaint 16 ms, any other frame 16 ms, wall clock times the kit's machine
+-- factor. Each check also holds deterministic figures strictly to its CEIL row: bytes (gross, the
+-- collector stopped), client API calls (`PB.countCalls`: every global function and C_ member of the
+-- mock, CreateFrame included; frame methods are not counted), frames created (CreateFrame calls),
+-- AceGUI widgets acquired, and for the reports the lines written.
+--
+-- ON A FRESH INSTANCE, not the one above: that one built the panel in its PLAYER_ENTERING_WORLD
+-- warm-up, so the panel's one-off build was never measured (the audit's coverage gap,
+-- PL-AUD-PremadeGroupsFilterExtension). The ms is the mock's: real frame cost is in the frame and
+-- widget counts, which is why they are ceilinged and a count that grows is the finding.
+--
+-- WHAT IS COVERED. The filter panel, the addon's one window: its first open (the docked build and
+-- the first Refresh), a full repaint (Refresh), a re-show from the dialog, the collapse fold, the
+-- test-mode start (performance-§13: a test start is a transition; the addon has no sim mode), the
+-- filter edits (a check, the max-age box commit, a region pick; the level box is locked under
+-- Smart, the default), a preset select and a season-data
+-- frame while shown. The cold region index (`Regions.Lookup`, once a session, the first result or
+-- row painted). Two settings pages carry controls of this addon's building: General (the Region
+-- tags tab's host render, the Skin tab's PGF skin advice and link box) and Blocked Leaders (both
+-- tabs are host renders), so each first draw and every tab switch is measured. Then the report
+-- verbs that walk SavedVariables: `/pgfe list`, `/pgfe diagnostics` and `/pgfe blocklist` at 200
+-- invented leaders, past REPORT_SYNC_LINES. Nothing is stepped.
+--
+-- The Blocked Leaders list tab at size (50 and 200 leaders) and its per-edit redraw, the one row
+-- the 2026-12-19 audit marked over budget, landed with its fix (PL-R-PremadeGroupsFilterExtension,
+-- VIRT): the entries draw through the library's VirtualList, so `widgets` and `binds` are held to
+-- one window (ten lines) whatever the length.
+--
+-- THE CEILINGS: measured 2026-12-20 (default kit profile; the addon is Retail only), the largest of
+-- eight runs plus about 2%, rounded up. A byte figure under 2 KB takes the file's 24 bytes instead
+-- (less than one extra table), and a count measured at 0 is pinned at 0: a frame, widget or call
+-- where there was none is the finding. One-off frames (the test strip on the first start, the debug
+-- console on the first diagnostics) land in the first iteration only; `frames` is the largest single
+-- iteration, never a per-start leak. Raise a ceiling only by re-measuring and saying why in the
+-- commit.
+local PB = dofile("tests/_kit/perf_budget.lua")
+
+local CEIL = {
+    -- MEASURE (2026-12-20) re-measured the checks the open timer reaches: each timed open or
+    -- transition reads the clock (debugprofilestop, counted as api) and keeps its counts (bytes);
+    -- diagnostics gains the timing section (lines) and, with logging on, the long-frame watch's frame.
+    regionsLookupCold   = { bytes = 13100, api = 2, frames = 0, widgets = 0 },
+    panelFirstOpen      = { bytes = 3470000, api = 280, frames = 49, widgets = 0 },
+    panelRepaint        = { bytes = 8710, api = 45, frames = 0, widgets = 0 },
+    panelReshow         = { bytes = 10550, api = 48, frames = 0, widgets = 0 },
+    panelCollapse       = { bytes = 2110, api = 4, frames = 0, widgets = 0 },
+    filterCheckEdit     = { bytes = 8760, api = 45, frames = 0, widgets = 0 },
+    ageBoxCommit        = { bytes = 99, api = 0, frames = 0, widgets = 0 },
+    regionPick          = { bytes = 688, api = 0, frames = 0, widgets = 0 },
+    presetSelect        = { bytes = 13100, api = 46, frames = 0, widgets = 0 },
+    seasonDataFrame     = { bytes = 3970, api = 22, frames = 0, widgets = 0 },
+    testModeStart       = { bytes = 52200, api = 58, frames = 2, widgets = 0 },
+    generalFirstOpen    = { bytes = 238000, api = 11, frames = 8, widgets = 16 },
+    tabFilters          = { bytes = 89400, api = 3, frames = 0, widgets = 7 },
+    tabRegionTags       = { bytes = 337000, api = 7, frames = 0, widgets = 30 },
+    tabWindow           = { bytes = 95300, api = 3, frames = 0, widgets = 8 },
+    tabSkin             = { bytes = 554000, api = 3, frames = 0, widgets = 49 },
+    tabMasterControls   = { bytes = 150000, api = 3, frames = 0, widgets = 14 },
+    blocklistFirstOpen  = { bytes = 145200, api = 13, frames = 4, widgets = 11 },
+    tabBlockedLeaders   = { bytes = 104000, api = 3, frames = 0, widgets = 11 },
+    -- 86615 -> 90999 bytes with the 2026-12-20 VIRT change to this file alone (the old
+    -- settings/Blocklist.lua measures the same under it): no widget, call or frame more, so a
+    -- layout artifact of the interpreter's heap, re-measured over eight runs.
+    tabBlocklistGeneral = { bytes = 92900, api = 5, frames = 0, widgets = 9 },
+    -- The list at size (VIRT): the page's own widgets and one window of binds, whatever the length.
+    -- Before the virtual list: 209 widgets at 50 leaders, 805-809 at 200, 2.1 MB and 7.3 MB a draw.
+    blocklistList50     = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
+    blocklistList200    = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
+    blocklistRemove200  = { bytes = 156600, api = 36, frames = 0, widgets = 10, binds = 10 },
+    blocklistAdd200     = { bytes = 157400, api = 37, frames = 0, widgets = 10, binds = 10 },
+    reportList          = { bytes = 26800, api = 34, frames = 0, lines = 34, widgets = 0 },
+    reportDiagnostics   = { bytes = 265000, api = 117, frames = 19, lines = 49, widgets = 0 },
+    -- STEP (stepReports): the verb's frame writes the header (before: all 202 lines, 170 KB, 403
+    -- api); the fill writes the rest in 5 steps of at most 50 lines (the 6th finds nothing left).
+    reportBlocklistFill = { bytes = 88200, api = 439, steps = 6, written = 201 },
+    reportBlocklist     = { bytes = 102200, api = 208, frames = 0, lines = 207, widgets = 0, written = 1 },
+}
+
+local bNS, _, bMock = loadAddon{ mock = seedMock }
+rawset(bMock.UIParent, "GetEffectiveScale", function() return 1 end)
+bNS.addon:OnInitialize()
+bNS.addon:OnEnable()
+check(bNS.Panel.frame == nil, "budget: the fresh instance built the panel before its first open")
+
+local framesMade = 0
+do
+    local createFrame = bMock.CreateFrame
+    bMock.CreateFrame = function(...)
+        framesMade = framesMade + 1
+        return createFrame(...)
+    end
+end
+local aceCreated = bMock.LibStub("AceGUI-3.0").__created
+local bApi = PB.countCalls(bMock)
+local B = PB.new{ counters = {
+    api     = bApi.count,
+    frames  = function() return framesMade end,
+    widgets = function() return #aceCreated end,
+} }
+local bDialog = bMock.pgf.dialog
+
+-- The cold region index: the first lookup on the session's portal indexes defaults/Realms.lua
+-- (the first PGF filter pass or row paint); cached in the module afterwards.
+B:frame("regionsLookupCold", function() bNS.Regions.Lookup(bNS.Regions.GetPortal()) end,
+    { ceilings = CEIL.regionsLookupCold })
+
+-- The panel's first open: the dialog shows on Dungeons, its hook runs UpdateVisibility, which builds
+-- the panel (frame, rows, dropdowns, buttons, marks, skin paint) and runs the first Refresh.
+bDialog.shown = true
+B:open("panelFirstOpen", function() bNS.Panel.UpdateVisibility() end, { ceilings = CEIL.panelFirstOpen })
+check(bNS.Panel.frame ~= nil and bNS.Panel.frame:IsShown(), "budget: panelFirstOpen showed no panel")
+rawset(bNS.Panel.frame, "IsProtected", function() return false end)   -- as combatEvents above
+local bf = bNS.Panel.frame
+
+-- A full repaint: every check, box, dropdown summary, the readout, the range and the layout.
+B:repaint("panelRepaint", function() bNS.Panel.Refresh() end, { iters = 50, ceilings = CEIL.panelRepaint })
+
+-- A re-show: the dialog hidden untimed, then shown (the fader, the scale compare, Refresh).
+B:transition("panelReshow", function()
+    bDialog.shown = true
+    bNS.Panel.UpdateVisibility()
+end, {
+    iters = 50,
+    setup = function() bDialog.shown = false; bNS.Panel.UpdateVisibility() end,
+    ceilings = CEIL.panelReshow,
+})
+bDialog.shown = true
+bNS.Panel.UpdateVisibility()
+
+-- The fold: the title-bar chevron, each click a real collapse or expand.
+B:transition("panelCollapse", function() bf.collapseMark:__fire("OnClick", "LeftButton") end,
+    { iters = 50, ceilings = CEIL.panelCollapse })
+if bNS.Filters.Get().collapsed then bf.collapseMark:__fire("OnClick", "LeftButton") end
+
+-- The filter edits: a check box click (a write and a full Refresh), a max-age commit (Enter; a write
+-- only) and a region pick (a write and the summary). The level box is locked under Smart, the
+-- default, so its commit only re-syncs.
+do
+    local key, cb = next(bf.checks)
+    check(cb ~= nil, "budget: the panel has no filter check box")
+    B:repaint("filterCheckEdit", function()
+        cb:SetChecked(not cb:GetChecked())
+        cb:__fire("OnClick", "LeftButton")
+    end, { iters = 50, ceilings = CEIL.filterCheckEdit })
+    local _ = key
+    local box, i = bf.ageBox, 0
+    B:repaint("ageBoxCommit", function()
+        i = i + 1
+        box.__text = tostring(30 + (i % 5))
+        box:__fire("OnEnterPressed")
+    end, { iters = 50, ceilings = CEIL.ageBoxCommit })
+    check(bNS.Filters.Get().maxAge == 30 + (i % 5), "budget: ageBoxCommit wrote no max age")
+    local first = PanelHelpers.menuEntries(bf.regionSelect)[1]
+    check(first ~= nil, "budget: the region dropdown lists no entry")
+    B:repaint("regionPick", function() first.set() end, { iters = 50, ceilings = CEIL.regionPick })
+end
+
+-- A preset select: Load into the filter options, the note, Refresh.
+do
+    bNS.Presets.Save("Budget A")
+    bNS.Presets.Save("Budget B")
+    local names, i = { "Budget A", "Budget B" }, 0
+    B:transition("presetSelect", function()
+        i = i + 1
+        bNS.Panel.SelectPreset(names[(i % 2) + 1])
+    end, { iters = 50, ceilings = CEIL.presetSelect })
+end
+
+-- A season-data event while the panel shows: one season read, Smart's level, the readout.
+B:frame("seasonDataFrame", function() bNS.addon.OnPanelSeasonData() end,
+    { iters = 50, ceilings = CEIL.seasonDataFrame })
+
+-- The test-mode start with the dialog hidden: the panel stands alone (re-parent, scale, the test
+-- strip on the first start only), fades in and refreshes. Ended untimed before each start.
+bDialog.shown = false
+bNS.Panel.UpdateVisibility()
+B:transition("testModeStart", function() bNS.SchemaRuntime.Set("state.testMode", true) end, {
+    iters = 20,
+    setup = function() bNS.SchemaRuntime.Set("state.testMode", false) end,
+    ceilings = CEIL.testModeStart,
+})
+check(bNS.Panel.IsTestMode(), "budget: testModeStart left the test mode off")
+bNS.SchemaRuntime.Set("state.testMode", false)
+
+-- The settings pages: each first draw (the client's Show, then OnShow), then each tab from the one
+-- before it, through the helpers' SelectTab (the tab button's own click).
+local SH = bNS.addon.Settings.Helpers
+local function pageChecks(page, pageKey, firstName, tabs)
+    local p = bMock.__subcategories[page]
+    check(p ~= nil, "budget: no settings page " .. page)
+    if not p then return end
+    B:open(firstName, function()
+        p:Show()
+        p:__fire("OnShow")
+    end, { ceilings = CEIL[firstName] })
+    for _, t in ipairs(tabs) do
+        B:transition(t[1], function() SH.SelectTab(pageKey, t[2]) end,
+            { iters = 10, setup = function() SH.SelectTab(pageKey, t[3]) end, ceilings = CEIL[t[1]] })
+    end
+    p:Hide()
+end
+pageChecks("General", "general", "generalFirstOpen", {
+    { "tabFilters", "Filters", SH.MASTER_GROUP },
+    { "tabRegionTags", "Region tags", "Filters" },
+    { "tabWindow", "Window", "Region tags" },
+    { "tabSkin", "Appearance", "Window" },
+    { "tabMasterControls", SH.MASTER_GROUP, "Appearance" },
+})
+pageChecks("Blocked Leaders", "blocklist", "blocklistFirstOpen", {
+    { "tabBlockedLeaders", "list", "General" },
+    { "tabBlocklistGeneral", "General", "list" },
+})
+
+-- The Blocked leaders list at size: the tab drawn from General at 50 and at 200 invented leaders,
+-- then, at 200 with the tab on screen, one Remove click and one Block (each redraws the page). The
+-- edits are undone untimed in `setup`. `binds` is the virtual list's binds that iteration.
+do
+    local p = bMock.__subcategories["Blocked Leaders"]
+    local BL, Set = bNS.Blocklist, bNS.addon.Settings
+    local function addLeaders(from, to)
+        for i = from, to do BL.Add(("Listlead%03d-Realm%d"):format(i, i % 7), i % 3 == 0 and ("note " .. i) or nil) end
+    end
+    local function binds()
+        local vl = Set.BlocklistList and Set.BlocklistList()
+        return vl and vl:Stats().binds or 0
+    end
+    p:Show(); p:__fire("OnShow")
+    addLeaders(1, 50)
+    -- The list is made on the first draw with an entry. The mock answers no geometry unarmed, so its
+    -- frame is armed (untimed) with the ten-line window the page gives it, as the client lays it out.
+    SH.SelectTab("blocklist", "list")
+    local vl = Set.BlocklistList and Set.BlocklistList()
+    if vl then vl.frame:__setGeom(600, 10 * 32 + 9 * 4); vl:Resize() end
+    B:transition("blocklistList50", function() SH.SelectTab("blocklist", "list") end, {
+        iters = 10, setup = function() SH.SelectTab("blocklist", "General") end,
+        counters = { binds = binds }, ceilings = CEIL.blocklistList50,
+    })
+    addLeaders(51, 200)
+    B:transition("blocklistList200", function() SH.SelectTab("blocklist", "list") end, {
+        iters = 10, setup = function() SH.SelectTab("blocklist", "General") end,
+        counters = { binds = binds }, ceilings = CEIL.blocklistList200,
+    })
+    SH.SelectTab("blocklist", "list")
+    local victim = "Listlead100-Realm2"
+    local vkey = BL.Key(victim)
+    B:transition("blocklistRemove200", function() BL.RemoveKey(vkey) end, {
+        iters = 10, setup = function() if not BL.IsBlocked(victim) then BL.Add(victim) end end,
+        counters = { binds = binds }, ceilings = CEIL.blocklistRemove200,
+    })
+    local extra = "Listextra-Realm1"
+    B:transition("blocklistAdd200", function() BL.Add(extra) end, {
+        iters = 10, setup = function() BL.Remove(extra) end,
+        counters = { binds = binds }, ceilings = CEIL.blocklistAdd200,
+    })
+    BL.Remove(extra)
+    p:Hide()
+    bNS.addon.db.global.blocklist = {}
+end
+
+-- The report verbs that walk SavedVariables. `/pgfe list` prints every schema row's value to chat
+-- (`lines` = prints added); `/pgfe diagnostics` and `/pgfe blocklist` write into an emptied debug
+-- console (`lines` = the count each report answers). The blocklist holds 200 invented leaders, so
+-- its report passes REPORT_SYNC_LINES.
+B:frame("reportList", function() bNS.addon:OnSlashCommand("list") end, {
+    iters = 10,
+    counters = { lines = function() return #bMock.prints end },
+    ceilings = CEIL.reportList,
+})
+do
+    local D, reported = bNS.DebugLog, 0
+    B:frame("reportDiagnostics", function() reported = reported + (D:RunDiagnostics() or 0) end, {
+        iters = 10, setup = function() D:Clear() end,
+        counters = { lines = function() return reported end },
+        ceilings = CEIL.reportDiagnostics,
+    })
+    for i = 1, 200 do
+        bNS.Blocklist.Add(("Leader%03d-Realm%d"):format(i, i % 7), i % 3 == 0 and ("note " .. i) or nil)
+    end
+    local report = D.Report
+    D.Report = function(self, tag, title, fn)
+        local n = report(self, tag, title, fn) or 0
+        reported = reported + n
+        return n
+    end
+    B:frame("reportBlocklist", function() bNS.addon:OnSlashCommand("blocklist") end, {
+        iters = 10,
+        setup = function()
+            if D.__flushReport then D.__flushReport() end
+            D:Clear()
+        end,
+        -- `written` is the console lines the verb's own frame wrote: the header and the pointer since
+        -- the console fills a long report in steps (stepReports, STEP of PL-R-...); 202 before.
+        counters = { lines = function() return reported end, written = function() return D:BufferSize() end },
+        ceilings = CEIL.reportBlocklist,
+    })
+    D.Report = report
+    -- The fill itself: each queued step (a timer the mock runs one pass at a time) writes at most
+    -- REPORT_STEP_LINES (50) lines within the 5 ms step budget; `written` the lines over the run.
+    B:stepped("reportBlocklistFill", function() return bMock.__fireTimers() == 0 end, {
+        start = function()
+            if D.__flushReport then D.__flushReport() end
+            D:Clear()
+            bNS.addon:OnSlashCommand("blocklist")
+        end,
+        counters = { written = function() return D:BufferSize() end },
+        ceilings = CEIL.reportBlocklistFill,
+    })
+end
+
+bApi.restore()
+local budgetOver = B:finish(true)
+check(budgetOver == 0, ("%d frame-budget check%s over (the budget: lines above)"):format(
+    budgetOver, budgetOver == 1 and "" or "s"))
 
 -- ── report ──────────────────────────────────────────────────────────────────────────────────
 

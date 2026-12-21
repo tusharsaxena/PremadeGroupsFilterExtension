@@ -88,3 +88,40 @@ test("diagnostics: stood down, the feature events are declared but not registere
     NS.addon:OnSlashCommand("enable")
     assertTrue(has(section(NS, "registration"), "feature events registered=true"))
 end)
+
+-- PL-R-PremadeGroupsFilterExtension (MEASURE, 01_AUDIT.md section 5 item 2): what only the client
+-- shows is read in game, from a TIMING line per timed open or transition (LibKa0s DebugLogTiming 1,
+-- `/pgfe debug`) and the diagnostics' timing section.
+test("timing: the panel's opens and transitions and the Blocked Leaders page are timed, and diagnostics lists them", function()
+    -- red under: no OpenTimer around Panel.Create / the re-show / the fold / the test mode / the
+    -- page's show and its redraw, or no { "timing", ... } diagnostics section.
+    local NS, _, m = T.enableAddon{}
+    local D = NS.DebugLog
+    local function labels()
+        local out = {}
+        for _, t in ipairs(D:Timings()) do out[t.label] = t.count end
+        return out
+    end
+    m.pgf.dialog.shown = true
+    NS.Panel.UpdateVisibility()                          -- the first open: the build and the Refresh
+    m.pgf.dialog.shown = false; NS.Panel.UpdateVisibility()
+    m.pgf.dialog.shown = true; NS.Panel.UpdateVisibility()   -- a re-show
+    NS.Panel.UpdateVisibility()                          -- already shown: no transition timed
+    NS.Panel.frame.collapseMark:__fire("OnClick", "LeftButton")
+    NS.Panel.frame.collapseMark:__fire("OnClick", "LeftButton")
+    m.pgf.dialog.shown = false; NS.Panel.UpdateVisibility()
+    NS.SchemaRuntime.Set("state.testMode", true)
+    NS.SchemaRuntime.Set("state.testMode", false)
+    local p = m.__subcategories["Blocked Leaders"]
+    p:Show(); p:__fire("OnShow")
+    NS.Blocklist.Add("Samplebob-Samplerealm")
+    local got = labels()
+    T.assertEqual(got["panel open"], 1, "the first open, once")
+    T.assertEqual(got["panel show"], 1, "one re-show (a shown panel is not timed again)")
+    T.assertEqual(got["panel fold"], 2, "each fold")
+    T.assertEqual(got["panel test mode"], 1, "the test-mode start")
+    T.assertEqual(got["blocklist page"], 1, "the page's show")
+    T.assertEqual(got["blocklist redraw"], 1, "the redraw after an add")
+    local text = section(NS, "timing")
+    assertTrue(has(text, "panel open:") and has(text, "blocklist redraw:"), text)
+end)

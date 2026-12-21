@@ -31,7 +31,7 @@ child), its third-party skinning and this addon's Third-Party Addons entry are o
 ([`superpowers/plans/2026-10-09-eui-skin.md`](superpowers/plans/2026-10-09-eui-skin.md)) was
 retired by the skinning rollout (2026-10-29).
 
-Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.135.0 (one setup file per adopted
+Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.137.0 (one setup file per adopted
 major), schema-driven master settings, the launcher, one stand-down latch, headless tests and
 luacheck. Retail only (`## Interface: 120107`). The design is
 [`superpowers/specs/2026-10-09-m-plus-v0.1-design.md`](superpowers/specs/2026-10-09-m-plus-v0.1-design.md)
@@ -86,12 +86,12 @@ The feature modules, one purpose each:
 | Expression | `modules/Expression.lua` | Pure: options → clauses → the marked block; merge and strip |
 | Filters | `modules/Filters.lua` | The live `char.filters` table, the multi-select toggles (all ticked = Any), validation, the clause options, the Smart level write |
 | Presets | `modules/Presets.lua` | Named snapshots in `global.presets` |
-| Blocklist | `modules/Blocklist.lua`, `settings/Blocklist.lua` | The leader blocklist (PGFE-3): the account's `global.blocklist`, `pgfe_blocked`'s per-result value, the *Block leader (PGFE)* entry on the search entry's right-click menu, the *Blocked by PGFE* tooltip line, the three slash verbs and the Blocked Leaders settings page |
+| Blocklist | `modules/Blocklist.lua`, `settings/Blocklist.lua` | The leader blocklist (PGFE-3): the account's `global.blocklist`, `pgfe_blocked`'s per-result value, the *Block leader (PGFE)* entry on the search entry's right-click menu, the *Blocked by PGFE* tooltip line, the three slash verbs and the Blocked Leaders settings page, whose entries draw through LibKa0s-Widgets-1.0's `VirtualList` in a window of at most ten lines (PL-R-PremadeGroupsFilterExtension, 2026-12-20; `docs/performance.md` -> *Fix items*) |
 | Env injector | `modules/EnvInject.lua` | The env post-hook body: `pgfe_*` and, without PremadeRegions, the region variables |
 | Apply | `modules/Apply.lua` | Apply and Clear: refusals first, then the bridge writes, then the search |
 | Region tags | `modules/RegionTags.lua` | The leader's / applicant's colored server region on Group Finder rows (replaces PremadeRegions' display) |
 | Panel | `modules/Panel.lua`, `modules/PanelRows.lua`, `modules/PanelAccent.lua` | The frame attached under PGF's dialog, its header, paint and events, and the session-only test mode that shows it alone (`Panel.IsTestMode`, `Panel.SetTestMode`, `Panel.IsShown`; R7-PG), marked alone by the library's amber test strip docked under the title band (`NS.TestStrip`, `core/WidgetsSetup.lua`; the body moves down clear of it) and, collapsed alone, by the mode word leading the title (preview-mode, *Where the strip sits*; TS-1 of `docs/test-sim/2026-12-09/`); its rows (widgets, tooltips, dropdowns, presets, the action row, the copy box) are `modules/PanelRows.lua`'s, published on `NS.PanelRows` and loaded first (split out under layout-§1's on-notice band, PGE-43); the checkboxes' accent ring and square beside `PremadeGroupsFilter_EllesmereUI` are `modules/PanelAccent.lua`'s (PGFE-28, [`ellesmereui-seams.md`](ellesmereui-seams.md)) |
-| Diagnostics | `modules/Diagnostics.lua` | The addon's sections of `/pgfe diagnostics` (identity, settings, filters, dependencies with the seam check and hook installs, skin with the library's EllesmereUI gate, registration, launcher); reads only, safe while stood down and in combat |
+| Diagnostics | `modules/Diagnostics.lua` | The addon's sections of `/pgfe diagnostics` (identity, settings, filters, dependencies with the seam check and hook installs, skin with the library's EllesmereUI gate, registration, launcher, and the library's timing section); reads only, safe while stood down and in combat |
 
 ## Settings Schema
 

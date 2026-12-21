@@ -233,10 +233,32 @@ local function setCollapsed(on)
     applyLayout(Panel.frame)
 end
 
+-- THE TIMING (PL-R-PremadeGroupsFilterExtension, MEASURE; LibKa0s DebugLogTiming 1). The panel's
+-- first open ("panel open", the build and the first Refresh, against the 50 ms open budget), each
+-- later show from hidden ("panel show"), the fold ("panel fold") and the test-mode start ("panel
+-- test mode", with the build when it is the first) are each one TIMING line in `/pgfe debug` and a
+-- count in the diagnostics' timing section; the transitions against the 16 ms budget. `timing` is
+-- the one under way, so an outer timer (the test mode) is not doubled by UpdateVisibility's.
+local timing
+
+local function startTimer(name, kind)
+    if timing then return nil end
+    timing = NS.DebugLog:OpenTimer(name, kind)
+    return timing
+end
+
+local function doneTimer(t)
+    if not t then return end
+    timing = nil
+    t:Done()
+end
+
 -- The collapse toggle's click, and the header strip's: nothing while stood down.
 local function toggleCollapsed()
     if stoodDown() then return end
+    local t = startTimer("panel fold", "transition")
     setCollapsed(NS.addon.db.profile.panelCollapsed ~= true)
+    doneTimer(t)
     if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) end
 end
 
@@ -559,15 +581,21 @@ end
 function Panel.SetTestMode(on)
     on = on and true or false
     if on == testMode then return true end
+    local t
     if on then
         if stoodDown() then return false, nil end
         if InCombatLockdown() then return false, L.TEST_MODE_COMBAT end
-        if not Panel.Create() then return false, L.TEST_MODE_NO_DIALOG end
+        t = startTimer("panel test mode", "transition")
+        if not Panel.Create() then
+            if t then timing = nil end
+            return false, L.TEST_MODE_NO_DIALOG
+        end
     end
     testMode = on
     watchCombat(on)
     NS.Debug("Panel", "test mode %s", on and "on" or "off")
     Panel.UpdateVisibility()
+    doneTimer(t)
     return true
 end
 
@@ -619,8 +647,17 @@ end
 function Panel.UpdateVisibility()
     local docked, alone = placement()
     local want = docked or alone
+    local t
+    if want and not Panel.frame then
+        t = startTimer("panel open", "open")
+    elseif want and Panel.frame and not NS.FadeShown(Panel.frame) then
+        t = startTimer("panel show", "transition")
+    end
     if want and not Panel.frame then Panel.Create() end
-    if not Panel.frame then return end
+    if not Panel.frame then
+        if t then timing = nil end
+        return
+    end
     local f = Panel.frame
     local dialog = NS.Bridge.GetDialog()
     if want then transition(f, dialog, alone) end
@@ -630,6 +667,7 @@ function Panel.UpdateVisibility()
     -- Written on a change only: the dialog hook and PLAYER_ENTERING_WORLD re-run this often.
     NS.DebugChanged("panel.vis", "Panel", visibilityLine(alone, want))
     if want then Panel.Refresh() end
+    doneTimer(t)
 end
 
 --- Load a preset into the filter options and show it as selected (the dropdown's setSelected),
