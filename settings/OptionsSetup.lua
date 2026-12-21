@@ -104,6 +104,8 @@ if not lib then
     -- switch just runs the switch, and there is nothing to forget.
     H.ViewSwitch           = function(_, fn) if type(fn) == "function" then return fn() end end
     H.ForgetTabs           = function() end
+    -- LibKa0s v1.138.0 (OptionsTabbed minor 5): no kept body to probe, so a probe is a no-op.
+    H.KeepProbe            = function() end
     H.RestoreAllDefaults   = Settings.RestoreAllFallback
     -- LibKa0s v1.130.0 (Options minor 41): the published combat refusal. No library, no combat
     -- lock to refuse through, so nothing is ever refused.
