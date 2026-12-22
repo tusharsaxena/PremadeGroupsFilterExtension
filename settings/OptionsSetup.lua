@@ -106,6 +106,12 @@ if not lib then
     H.ForgetTabs           = function() end
     -- LibKa0s v1.138.0 (OptionsTabbed minor 5): no kept body to probe, so a probe is a no-op.
     H.KeepProbe            = function() end
+    -- LibKa0s v1.139.0 (OptionsTabbed minor 6): no kept body to hang host objects or a later
+    -- fill on; KeepOwn records nothing, and KeepDefer runs a part straight away.
+    H.KeepOwn              = function() return false end
+    H.KeepDefer            = function()
+        return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
+    end
     H.RestoreAllDefaults   = Settings.RestoreAllFallback
     -- LibKa0s v1.130.0 (Options minor 41): the published combat refusal. No library, no combat
     -- lock to refuse through, so nothing is ever refused.
