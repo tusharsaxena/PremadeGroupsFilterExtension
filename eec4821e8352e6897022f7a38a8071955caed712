@@ -1,0 +1,1 @@
+IR-R-PremadeGroupsFilterExtension review: lenses = correctness, standard compliance (v2.137.0), LibKa0s v1.138.0 contract use. Findings: none (0). Verdicts: n/a. Fixes: none. Gate green: 708 pass / 0 fail / 1 skip, luacheck 0/0, perf exit 0, 1500-line cap held.
