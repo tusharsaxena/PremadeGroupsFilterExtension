@@ -73,6 +73,11 @@ not wired: Bus, Callout, Charts, Export, Feed, ForeverDB, Glow, IconBrowser, Ite
 performance-§12 exemption), Pool, Recipes, Role, Sim, Toast, TooltipBlock, Verdict, WaypointArrow. Ace3, LibSharedMedia, LibDataBroker and LibDBIcon are vendored under `libs/` too
 (`DEPENDENCIES.md`).
 
+Icon art (skinning-§11, LibKa0s v1.138.0, IR-R-PremadeGroupsFilterExtension): the addon draws no game
+icon art, so it has no icon crop site and no zoom setting. What it draws is exempt: the Media catalog
+glyphs (the panel's chevrons, `NS.Icon`, and the library-absent `S.MarkText` stub), the addon's own
+logo (launcher and landing page) and WHITE8X8 swatches (the panel accent).
+
 The feature modules, one purpose each:
 
 | Unit | File | Purpose |

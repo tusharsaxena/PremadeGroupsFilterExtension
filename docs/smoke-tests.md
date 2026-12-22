@@ -12,11 +12,11 @@ takes the next free number in its theme and a retired number is never reused.
 |---|---|---|
 | INSTALL-1..3 | Install | Load with and without PGF, reload, first run |
 | SLASH-1..4 | Slash | `/pgfe` verbs, help, the long alias, `/pgfe skin` |
-| PANEL-1..8 | Settings panel | Landing page, General page, Defaults, the General page's layout after item 020, the Filters tab's note line, Master controls after the Sim checkbox re-cut (and, since R7-PG, its Test mode box), the note gaps, the region color tooltips' dependent-row tail (settings rework 2026-12-09) |
+| PANEL-1..9 | Settings panel | Landing page, General page, Defaults, the General page's layout after item 020, the Filters tab's note line, Master controls after the Sim checkbox re-cut (and, since R7-PG, its Test mode box), the note gaps, the region color tooltips' dependent-row tail (settings rework 2026-12-09), tab switches and window titles on LibKa0s v1.138.0 (#160, #140) |
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
 | COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
-| DIAG-1..7 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0), the bare-name titles (WT-PGFE), the TIMING lines and the timing section (PL-R, 2026-12-20) |
+| DIAG-1..8 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0), the bare-name titles (WT-PGFE), the TIMING lines and the timing section (PL-R, 2026-12-20), diagnostics queued behind a filling report (LibKa0s#154) |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | FADE-1..10 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0); the test mode's own paths with the fade (`docs/test-sim/2026-12-16/`) |
 | TEST-1..9 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138), presets with PGF's part on the panel alone (TS-5 of the test-sim re-look, 2026-12-14) |
@@ -127,6 +127,17 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
   region tags in the Group Finder." The pickers stay usable with the switch unticked, and the preview
   line still shows a changed color. Fail: the tail missing, another switch name, a grayed picker, or a
   Lua error. Result: pass (owner-marked 2026-12-10)
+- **PANEL-9. Tab switches and window titles on LibKa0s v1.138.0 (IR-R-PremadeGroupsFilterExtension,
+  LibKa0s#160 kept bodies, LibKa0s#140 title bounding, 2026-12-22, Retail).** Settings → General →
+  click through every tab and back, twice → each tab draws whole on its first click with no flash of
+  an empty body, and a value changed on one tab (a region color, a slider) still reads the new value
+  when you come back to it. Settings → *Blocked Leaders* and *Profiles* the same. Open the Group Finder
+  on Dungeons → the attached panel's title *Premade Groups Filter Extension* reads whole, never cut off
+  or running under the title-bar marks; fold it with the chevron and expand → the same. `/pgfe debug`
+  → the console's title *Premade Groups Filter Extension — Debug* reads whole beside its marks; drag
+  the console narrow → the title shortens with an ellipsis and never runs under a mark. **Fail:** a
+  blank or stale tab body, a lost value, a clipped or overlapping title, or a Lua error.
+  Result:
 
 ## Test mode
 
@@ -298,6 +309,16 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   first, last and largest ms. `/pgfe debug off`, open and close the dialog, `/pgfe diagnostics` → the
   counts went up although no TIMING line was written. Record every N in the Result. Fail: a missing
   line or label, a budget mark, a long-frame line naming this addon's work, or a Lua error.
+  Result:
+- **DIAG-8. Diagnostics queue behind a filling report (IR-R-PremadeGroupsFilterExtension, LibKa0s#154,
+  DebugLogDiagnostics 19, 2026-12-22, Retail).** Block 150 made-up leaders (`/pgfe block
+  Name-Realm` with 150 invented names, or a saved list that long), then `/pgfe blocklist` and, at
+  once, `/pgfe diagnostics` → chat reads *Diagnostic report: 0 lines written to the debug console, N
+  to come.* (the addon's own words, not "Diagnostics: … to come"); the console finishes the whole
+  blocklist first, then the diagnostics report follows, its lines never mixed into the list. On its
+  own, `/pgfe diagnostics` still lands at once with *Diagnostic report written to the debug console: N
+  lines. Use Copy to share it.* (DIAG-2). Remove the made-up leaders afterwards. **Fail:** interleaved
+  lines, the library's English line, a frame hitch on the run, or a Lua error.
   Result:
 
 ## Window fade
@@ -1317,3 +1338,5 @@ Owed from the test and sim mode re-look of the fade (`docs/test-sim/2026-12-16/`
 Owed from the window titles ruling (Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`, WT-PGFE, 2026-12-18): DIAG-6, new; APPLY-22 and TEST-7 re-read for the bare-name title.
 
 Owed from the perf, loads and windows rollout (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-R-PremadeGroupsFilterExtension, 2026-12-20): BLOCK-10, BLOCK-11 and DIAG-7, new; BLOCK-4 and BLOCK-9 re-checked for the list's ten-line window (it now scrolls inside its own box rather than with the page); BLOCK-3 and DIAG-2 re-read (a short report and the diagnostics report land as before).
+
+Owed from the Item Search redesign and LibKa0s #140+ run (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-R-PremadeGroupsFilterExtension, LibKa0s v1.138.0, 2026-12-22): PANEL-9 and DIAG-8, new. No icon-crop check: the addon draws no game icon art (`docs/ARCHITECTURE.md`, skinning-§11).
