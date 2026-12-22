@@ -405,12 +405,15 @@ local CEIL = {
     seasonDataFrame     = { bytes = 3970, api = 22, frames = 0, widgets = 0 },
     testModeStart       = { bytes = 52200, api = 58, frames = 2, widgets = 0 },
     generalFirstOpen    = { bytes = 238000, api = 11, frames = 8, widgets = 16 },
-    tabFilters          = { bytes = 89400, api = 3, frames = 0, widgets = 7 },
+    -- LibKa0s v1.138.0 (OptionsTabbed 5, Options 43: kept-body keys and probes, the first visit
+    -- drawn above the fold) re-measured 2026-12-22 over eight runs: tabFilters 90131, tabWindow 99018,
+    -- blocklistFirstOpen 146146 bytes, no widget, call or frame more; plus 2%, rounded up.
+    tabFilters          = { bytes = 92000, api = 3, frames = 0, widgets = 7 },
     tabRegionTags       = { bytes = 337000, api = 7, frames = 0, widgets = 30 },
-    tabWindow           = { bytes = 95300, api = 3, frames = 0, widgets = 8 },
+    tabWindow           = { bytes = 101000, api = 3, frames = 0, widgets = 8 },
     tabSkin             = { bytes = 554000, api = 3, frames = 0, widgets = 49 },
     tabMasterControls   = { bytes = 150000, api = 3, frames = 0, widgets = 14 },
-    blocklistFirstOpen  = { bytes = 145200, api = 13, frames = 4, widgets = 11 },
+    blocklistFirstOpen  = { bytes = 149100, api = 13, frames = 4, widgets = 11 },
     tabBlockedLeaders   = { bytes = 104000, api = 3, frames = 0, widgets = 11 },
     -- 86615 -> 90999 bytes with the 2026-12-20 VIRT change to this file alone (the old
     -- settings/Blocklist.lua measures the same under it): no widget, call or frame more, so a

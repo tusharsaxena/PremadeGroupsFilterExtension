@@ -73,7 +73,10 @@ taken back at the stand-up, so a disabled addon runs nothing per frame.
 A report longer than 100 lines (`/pgfe blocklist` past 99 leaders) fills the console a step at a
 time (`stepReports = true`, DebugLog minor 26): its header lands in the verb's frame, the pointer line
 says how many lines are still to come, and the stand-down cancels a fill under way with one
-`<n> report line(s) not written: stopped` line.
+`<n> report line(s) not written: stopped` line. Since LibKa0s v1.138.0 (DebugLogDiagnostics 19,
+LibKa0s#154) `/pgfe diagnostics` goes through the same fill: a run made while a report still fills
+queues behind it, never interleaves with it, and its chat line reads *Diagnostic report: N lines
+written to the debug console, M to come.* (the console's `DIAG_QUEUED`) until it lands.
 
 What it does not do: it reads state only. It takes no hold, registers no event, starts no timer,
 writes no SavedVariable and calls no PGF function.

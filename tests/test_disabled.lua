@@ -30,6 +30,7 @@ local PINNED = {
 -- The library's own event frames, which the addon neither registers nor can let go of: LibKa0s
 -- v1.137.0's ForeverDB load scheduler hears PLAYER_ENTERING_WORLD from file load (ForeverDBLoad 1),
 -- and the idle queue's frame does once a job is queued (Stepper 1). Not ours, so not counted.
+-- From v1.138.0 this addon ships no ForeverDB (`LibKa0s forever: no.`), so that lookup answers nil.
 local function libraryFrames(m)
     local own = {}
     local fdb = m.LibStub and m.LibStub("LibKa0s-ForeverDB-1.0", true)
