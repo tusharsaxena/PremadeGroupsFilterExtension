@@ -125,3 +125,27 @@ test("timing: the panel's opens and transitions and the Blocked Leaders page are
     local text = section(NS, "timing")
     assertTrue(has(text, "panel open:") and has(text, "blocklist redraw:"), text)
 end)
+
+-- IR-R-PremadeGroupsFilterExtension (#154, LibKa0s DebugLogDiagnostics 19): the console opts in to
+-- `stepReports`, so /pgfe diagnostics goes through the stepped fill. One run while a long
+-- /pgfe blocklist report still fills queues behind it, never interleaves, and its chat line says
+-- what is still to come in the addon's own words.
+test("diagnostics: a run during a filling report queues behind it and says what is to come", function()
+    -- red under: no DIAG_QUEUED in the console's L table, so the library's English default prints.
+    local NS, _, m = T.enableAddon{}
+    for i = 1, 150 do NS.Blocklist.Add(("Samplelead%03d-Samplerealm"):format(i)) end
+    local D = NS.DebugLog
+    D:Clear()
+    NS.addon:OnSlashCommand("blocklist")
+    m.prints = {}
+    NS.addon:OnSlashCommand("debug diagnostics")
+    local said = table.concat(m.prints, "\n")
+    assertTrue(has(said, "to come"), said)
+    assertTrue(has(said, "Diagnostic report:"), "the addon's own words: " .. said)
+    local lastLeader = D:FindLine("Samplelead150-Samplerealm")
+    assertTrue(lastLeader == nil, "the blocklist is still filling")
+    for _ = 1, 40 do if m.__fireTimers() == 0 then break end end
+    lastLeader = D:FindLine("Samplelead150-Samplerealm")
+    assertTrue(lastLeader ~= nil, "the blocklist finished")
+    assertTrue(D:FindLine("PGF seams ok=true") ~= nil, "the diagnostics report is written in the end")
+end)

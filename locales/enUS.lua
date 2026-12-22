@@ -259,6 +259,8 @@ L["%s is unavailable: the LibKa0s library did not load."] =
     "%s is unavailable: the LibKa0s library did not load."
 L["Diagnostic report written to the debug console: %d lines. Use Copy to share it."] =
     "Diagnostic report written to the debug console: %d lines. Use Copy to share it."
+L["Diagnostic report: %d lines written to the debug console, %d to come."] =
+    "Diagnostic report: %d lines written to the debug console, %d to come."
 -- The LibKa0s-absent cause clause (core/CoreSetup.lua; %s is the brand) and what each seam says it costs
 L["The LibKa0s library is missing from this installation of %s (expected in libs/LibKa0s)"] =
     "The LibKa0s library is missing from this installation of %s (expected in libs/LibKa0s)"

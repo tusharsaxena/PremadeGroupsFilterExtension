@@ -143,6 +143,9 @@ NS.DebugLog = lib:New({
 
     L = {
         DIAG_WRITTEN = NS.L["Diagnostic report written to the debug console: %d lines. Use Copy to share it."],
+        -- DebugLogDiagnostics minor 19 (LibKa0s#154): with `stepReports` a run also steps, and while
+        -- lines are still to come (a long report, or one queued behind a filling report) this is the line.
+        DIAG_QUEUED  = NS.L["Diagnostic report: %d lines written to the debug console, %d to come."],
     },
 })
 
