@@ -74,10 +74,9 @@ end
 --- Is this leader name (a search result's `leaderName`, or a typed name) on the list? A nil, empty
 --- or protected ("secret") name is never blocked: it cannot be read, so it cannot be matched.
 function Blocklist.IsBlocked(leaderName)
-    local s = store()
-    if s == nil or next(s) == nil then return false end
+    if Blocklist.IsEmpty() then return false end
     local key = Blocklist.Key(leaderName)
-    return key ~= nil and s[key] ~= nil
+    return key ~= nil and store()[key] ~= nil
 end
 
 --- "Hide blocked leaders" (profile `hideBlockedLeaders`): the env reads it per result.
