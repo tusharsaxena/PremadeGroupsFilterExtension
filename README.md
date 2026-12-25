@@ -125,7 +125,7 @@ window's: a checked box gets the same accent-colored ring and square.
 The panel and the debug console fade in and out; Settings → General → **Window** turns that off or
 sets how long each fade takes.
 
-Everything else is on this addon's page under Settings → AddOns, which `/pgfe` opens; `/pgfe help`
+Everything else is on this addon's page under Settings → AddOns, which `/pgfe` (or `/pgfe config`) opens; `/pgfe help`
 (or `/premadegroupsfilterextension help`) lists the commands.
 
 ## How the filtering works
