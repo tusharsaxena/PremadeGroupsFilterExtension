@@ -36,8 +36,9 @@ Named suites the standard requires: `test_surface_parity` (testing-§8), `test_v
 library's `perf` hold taken as a test-only second holder). Kit suites, declared by
 directory: `test_eol`, `test_prose`, `test_layout_cap`, `test_diagnostics_contract`,
 `test_lizard_sighted`, `test_skin_values` and `test_skin_switch` (skinning-§1, kit revision 50),
-`test_client_globals` (clients-§6) and `test_toc_paths` (toc-file-§5: every `core/`, `modules/` and
-`settings/` path a TOC comment names exists; kit revision 68, LibKa0s v1.124.0). The
+`test_client_globals` (clients-§6), `test_toc_paths` (toc-file-§5: every `core/`, `modules/` and
+`settings/` path a TOC comment names exists; kit revision 68, LibKa0s v1.124.0) and
+`test_foreverdb_loads` (performance-§14: no addon code loads ForeverDB itself). The
 typed-value gate has no allow rows here (`Kit.skinValues` in `tests/run.lua`); the switch test's
 surfaces are declared in `tests/skin_surfaces.lua`, and a surface left out of that list is not tested.
 From kit revision 58 each setter family a surface draws (texture, color, font, shadow) has to move on
@@ -88,7 +89,7 @@ addon an earlier suite stood up. A suite that moves process-wide library state (
 one) puts it back in the same case. Keep new suites that way.
 
 To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
-number of entries in the suite list (46 today) and I the suite's place in it. A sweep of every I is
+number of entries in the suite list (48 today) and I the suite's place in it. A sweep of every I is
 the full isolation check; the gate's `--jobs auto` line is what catches a new order dependency.
 
 ## Contracts later tasks build on
