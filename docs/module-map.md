@@ -1,7 +1,7 @@
 # Module map — Ka0s Premade Groups Filter Extension
 
 Every non-vendored file, in TOC load order, with its one responsibility. Vendored: `libs/` (Ace3,
-LibStub, CallbackHandler, LibSharedMedia, LibDataBroker, LibDBIcon, LibKa0s v1.141.0) and
+LibStub, CallbackHandler, LibSharedMedia, LibDataBroker, LibDBIcon, LibKa0s v1.142.0) and
 `tests/_kit/` (the LibKa0s test kit) — never edited here.
 
 ## Load order and why
@@ -49,7 +49,7 @@ Profiles page. The constraints that fix the order:
 | `core/SkinSetup.lua` | `LibKa0s-Skin-1.0`: the skin owner (the folder) registered at file load, `NS.Skin` (the facade, or a degraded one answering Ka0s Default), the `skin.*` read and write seams and apply functions, `NS.SkinColor` / `NS.SkinEscape`, EllesmereUI's status as the `eui` provider sees it, the owner-bound AceGUI painters, and the first-run skin picker |
 | `core/Constants.lua` | `NS.Constants.LAYERS`: the one layers table, every strata and level offset the addon sets, with the whole stack in its header comment (frame-layering-§5) |
 | `core/MediaSetup.lua` | `LibKa0s-Media-1.0`: `NS.Icon`, `NS.MediaFont`, the LSM registration |
-| `core/WidgetsSetup.lua` | `LibKa0s-Widgets-1.0`: `NS.MakeDropdown`, `NS.CloseMenu`, `NS.HeaderButtons`, `NS.HEADER`, `NS.TestStrip`, the attached panel's flat dropdowns, the shared menu, its title-bar mark strip (LibKa0s#86) and the test strip the panel alone carries (TS-1 of `docs/test-sim/2026-12-09/`); the fade's seam, `NS.RegisterFade`, `NS.FadeShow`, `NS.FadeHide`, `NS.FadeSetShown`, `NS.FadeShown` and `NS.FadeIsFading` (WidgetsFade minor 1, LibKa0s v1.134.0, LibKa0s#98). The menu's selected row paints the library's `W.SelectedColor` (WidgetsDropdown minor 4, LibKa0s v1.113.0); the addon paints no row color of its own (`tests/test_menu_selected.lua`) |
+| `core/WidgetsSetup.lua` | `LibKa0s-Widgets-1.0`: `NS.MakeDropdown`, `NS.CloseMenu`, `NS.HeaderButtons`, `NS.HEADER`, `NS.TestStrip`, the attached panel's flat dropdowns, the shared menu, its title-bar mark strip (LibKa0s#86) and the test strip the panel alone carries (TS-1 of `docs/test-sim/2026-12-09/`); the fade's seam, `NS.RegisterFade`, `NS.FadeSetShown`, `NS.FadeHide` and `NS.FadeShown` (WidgetsFade minor 1, LibKa0s v1.134.0, LibKa0s#98). The menu's selected row paints the library's `W.SelectedColor` (WidgetsDropdown minor 4, LibKa0s v1.113.0); the addon paints no row color of its own (`tests/test_menu_selected.lua`) |
 | `core/Compat.lua` | `LibKa0s-Compat-1.0`: the spec readers and the identity readers; plus the addon's own `Compat.IsAddOnLoaded` (PGFE-28), read by the Skin tab's advisory and `modules/PanelAccent.lua` |
 | `core/EnvSetup.lua` | `LibKa0s-Env-1.0`: `NS.Meta`, `NS.Version` |
 | `core/PGFE.lua` | The AceAddon object, lifecycle (`OnInitialize`, which also registers the fade's config, `profile.window`; `OnEnable`), `NS.StandDown` / `NS.StandUp`, the `[Init]` summary |

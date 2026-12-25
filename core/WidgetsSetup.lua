@@ -32,9 +32,9 @@ local addonName, NS = ...
 -- THE FADE (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER/):
 -- NS.RegisterFade hands the library this addon's General > Window settings (core/PGFE.lua's
 -- OnInitialize), so the filter panel (modules/Panel.lua) and the library's own windows (the debug
--- console, its copy window, the skin picker) follow them. NS.FadeShow / NS.FadeHide /
--- NS.FadeSetShown / NS.FadeShown / NS.FadeIsFading are the fader's frame calls with this addon's
--- folder as the owner. DEGRADED, the plain Show and Hide, IsShown, and never fading.
+-- console, its copy window, the skin picker) follow them. NS.FadeSetShown / NS.FadeHide /
+-- NS.FadeShown are the fader's frame calls with this addon's folder as the owner.
+-- DEGRADED, the plain Show and Hide, IsShown, and never fading.
 
 local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 
@@ -74,9 +74,6 @@ function NS.FadeSetShown(frame, on)
     return true
 end
 
---- Show `frame` with a fade-in (or reverse its fade-out).
-function NS.FadeShow(frame) return NS.FadeSetShown(frame, true) end
-
 --- Hide `frame` with a fade-out; the real Hide comes at its end.
 function NS.FadeHide(frame) return NS.FadeSetShown(frame, false) end
 
@@ -84,12 +81,6 @@ function NS.FadeHide(frame) return NS.FadeSetShown(frame, false) end
 function NS.FadeShown(frame)
     if W and W.FadeShown then return W.FadeShown(frame) end
     return frame ~= nil and frame:IsShown() == true
-end
-
---- "in" or "out" while `frame` fades, else nil.
-function NS.FadeIsFading(frame)
-    if W and W.FadeIsFading then return W.FadeIsFading(frame) end
-    return nil
 end
 
 --- Close the shared popup menu, if one is open. Safe when none ever opened.
