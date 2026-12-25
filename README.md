@@ -77,7 +77,7 @@ character: **Save as** stores the current options under a name, **Save** overwri
 preset and **Delete** removes it. The preset you last picked stays selected after a reload. Saved
 while Premade Groups Filter is on Dungeons, a preset also keeps that panel's own settings (M+ rating,
 members and roles, difficulty, the ticked dungeons and your advanced-filter text) and puts them back
-when loaded there.
+when loaded there. `/pgfe profile` lists your profiles, and `/pgfe profile Name` switches to one.
 
 ### Server regions
 
