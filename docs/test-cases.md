@@ -223,10 +223,11 @@ Total.
 - envinject: a protected leader name injects no region
 - envinject: a spec refresh logs the keywords once, and again only when they change
 
-### test_blocklist.lua (24)
+### test_blocklist.lua (25)
 
 - blocklist: names normalize like the Regions module, with the player's realm by default
 - blocklist: add, refuse a duplicate, remove; the list is account-wide with note and date
+- blocklist: IsBlocked takes IsEmpty's fast path, and answers the same either way
 - blocklist: entries sort by name, case-insensitive
 - blocklist: Entries() is kept sorted until the list changes, then built again
 - blocklist: pgfe_blocked is set per result, with no re-apply, and only while hiding is on
@@ -877,7 +878,7 @@ Total.
 | test_filters.lua | 12 |
 | test_presets.lua | 23 |
 | test_envinject.lua | 14 |
-| test_blocklist.lua | 24 |
+| test_blocklist.lua | 25 |
 | test_regiontags.lua | 16 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 40 |
@@ -914,4 +915,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **708** |
+| **Total** | **709** |
