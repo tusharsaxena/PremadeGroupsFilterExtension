@@ -49,6 +49,8 @@ Forever.
 
 ## Usage
 
+### Getting started
+
 Open Premade Groups Filter's dialog on the dungeon category during a Mythic+ search. The panel sits
 right under it and follows it: switch category, minimize or close the dialog and the panel goes too.
 Click the panel's title strip, or the chevron at its top right, to fold it down when it's in the way;
@@ -58,32 +60,45 @@ Type a key level, or leave **Smart** ticked and the addon picks the lowest level
 dungeon is still untimed. The panel lists your best timed level in each dungeon this season; the ones
 you still need stand out in the skin's accent color (gold on Ka0s Default) and the rest are grayed.
 Set regions, playstyle, composition and the rest (hover any option to see what it does), then press
-**Apply**: Premade Groups Filter's dungeon checkboxes and advanced filter update and the search runs. **Clear** takes the extension's part back out, puts the dungeon
-checkboxes back as you had them before Apply, and leaves your own text alone. `/pgfe apply` and
-`/pgfe clear` do the same as the buttons, so they work in a macro. Addons can't type into the Group
-Finder's search box, so the panel shows the key range (`14-14`, say) in **Copy into search box**.
-Click it, press Ctrl+C, then Enter to jump to the search box, then Ctrl+V and Enter.
+**Apply**: Premade Groups Filter's dungeon checkboxes and advanced filter update and the search runs.
+**Clear** takes the extension's part back out, puts the dungeon checkboxes back as you had them
+before Apply, and leaves your own text alone. `/pgfe apply` and `/pgfe clear` do the same as the
+buttons, so they work in a macro. Addons can't type into the Group Finder's search box, so the panel
+shows the key range (`14-14`, say) in **Copy into search box**. Click it, press Ctrl+C, then Enter to
+jump to the search box, then Ctrl+V and Enter.
+
+**Use the extension's filters**, the panel's first box, switches the filtering off without turning
+the addon off. `/pgfe disable` turns the whole addon off, and `/pgfe enable` turns it back on.
+
+### Presets
 
 Filter choices are saved per character. The panel's **Presets** dropdown loads a saved setup on any
 character: **Save as** stores the current options under a name, **Save** overwrites the selected
-preset and **Delete** removes it. The preset you last picked stays selected after a reload. Saved while Premade Groups Filter is on Dungeons, a preset
-also keeps that panel's own settings (M+ rating, members and roles, difficulty, the ticked dungeons
-and your advanced-filter text) and puts them back when loaded there. **Use the extension's filters**, the panel's first box, switches
-the filtering off without turning the addon off. The region tags in the Group Finder have their own
-tab, Settings → General → **Region tags**: switch them off there, or give each region its own color
-and check it in the preview line above the pickers. Regions cover US and EU realms; on other
-portals the region filter says *Not available here*. The panel and the debug console fade in and out;
-Settings → General → **Window** turns that off or sets how long each fade takes.
+preset and **Delete** removes it. The preset you last picked stays selected after a reload. Saved
+while Premade Groups Filter is on Dungeons, a preset also keeps that panel's own settings (M+ rating,
+members and roles, difficulty, the ticked dungeons and your advanced-filter text) and puts them back
+when loaded there.
+
+### Server regions
+
+The region tags in the Group Finder have their own tab, Settings → General → **Region tags**: switch
+them off there, or give each region its own color and check it in the preview line above the
+pickers. Regions cover US and EU realms; on other portals the region filter says *Not available
+here*.
+
+### The leader blocklist
 
 To stop seeing a leader's groups, right-click one of their listings and pick **Block leader
 (PGFE)**, or type `/pgfe block Name-Realm` with an optional note after it. Their groups drop out of
 the results right away, and once you've pressed Apply on the Dungeons panel, blocking or unblocking
 someone needs no new Apply. A blocked leader's tooltip says *Blocked by PGFE*. The list is shared by
 all your characters: Settings → **Blocked Leaders** shows it, with the date each name was added, a
-note to edit and a Remove button, plus a line to block a name by hand. **Hide blocked leaders** there shows their groups
-again without emptying the list. **Unblock leader (PGFE)** in the same right-click menu, or
-`/pgfe unblock Name-Realm`, takes one off, and `/pgfe blocklist` writes the list to
-the debug console. Only the group's leader is matched, not its members.
+note to edit and a Remove button, plus a line to block a name by hand. **Hide blocked leaders**
+there shows their groups again without emptying the list. **Unblock leader (PGFE)** in the same
+right-click menu, or `/pgfe unblock Name-Realm`, takes one off, and `/pgfe blocklist` writes the
+list to the debug console. Only the group's leader is matched, not its members.
+
+### Test mode
 
 To look at the panel without the Group Finder, type `/pgfe test`, tick **Test mode** on the Master
 controls tab, or pick it from the minimap button's right-click menu. The panel shows on its own in
@@ -91,19 +106,24 @@ the middle of the screen with your current filters, under an amber *Test mode* s
 to end test mode), until you turn it off or combat starts. **Apply** and **Clear** stay grayed out,
 because they need Premade Groups Filter's window; open it and the panel docks under it as usual.
 
+### Skins
+
 The panel and the debug console wear one of nine Ka0s skins, picked when you first log in.
-`/pgfe skin`, or **Open skin selector** on the minimap button's menu, opens the skin picker again: hover or
-select a skin to preview it on the panel (shown on its own in test mode when the Group Finder is
-closed; the eye turns that off and on), then press **Apply** to keep it, or close the picker to put
-everything back. Every profile starts on Ka0s Default; pick **WoW Default** for the game's own look.
-Settings → General → **Skin** also sets the font, the bar texture and where text gets an outline,
-copies your choice to every other Ka0s addon, and dresses the settings pages if you untick **Ignore
-settings panel**. If you use EllesmereUI, pick it as the skin source there and the panel takes your
-EllesmereUI theme once EllesmereUI's third-party skinning is on for this addon (the tab shows what's
-missing). Premade Groups Filter has its own EllesmereUI
+`/pgfe skin`, or **Open skin selector** on the minimap button's menu, opens the skin picker again:
+hover or select a skin to preview it on the panel (shown on its own in test mode when the Group
+Finder is closed; the eye turns that off and on), then press **Apply** to keep it, or close the
+picker to put everything back. Every profile starts on Ka0s Default; pick **WoW Default** for the
+game's own look. Settings → General → **Skin** also sets the font, the bar texture and where text
+gets an outline, copies your choice to every other Ka0s addon, and dresses the settings pages if you
+untick **Ignore settings panel**. If you use EllesmereUI, pick it as the skin source there and the
+panel takes your EllesmereUI theme once EllesmereUI's third-party skinning is on for this addon (the
+tab shows what's missing). Premade Groups Filter has its own EllesmereUI
 [skin](https://www.curseforge.com/wow/addons/premade-groups-filter-ellesmereui) for its window, and
 the bottom of the Skin tab says whether you have it. With both on, the panel's checkboxes match the
 window's: a checked box gets the same accent-colored ring and square.
+
+The panel and the debug console fade in and out; Settings → General → **Window** turns that off or
+sets how long each fade takes.
 
 Everything else is on this addon's page under Settings → AddOns, which `/pgfe` opens; `/pgfe help`
 (or `/premadegroupsfilterextension help`) lists the commands.
