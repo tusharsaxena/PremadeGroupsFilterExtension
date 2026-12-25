@@ -69,8 +69,10 @@ are Retail-only, so no feature carries a per-client declaration (clients-§2, cl
 (`core/LifecycleSetup.lua`), Schema (`settings/SchemaSetup.lua`), Options
 (`settings/OptionsSetup.lua`), Slash (`settings/Slash.lua`), Widgets (`core/WidgetsSetup.lua`). Tooltip has
 no setup file: `modules/PanelRows.lua` resolves it at call time for the panel's tooltips. Vendored and
-not wired: Bus, Callout, Charts, Export, Feed, ForeverDB, Glow, IconBrowser, Item, Perf (the
-performance-§12 exemption), Pool, Recipes, Role, Sim, Toast, TooltipBlock, Verdict, WaypointArrow. Ace3, LibSharedMedia, LibDataBroker and LibDBIcon are vendored under `libs/` too
+not wired: Bus, Callout, Charts, Export, Feed, Glow, IconBrowser, Item, Perf (the
+performance-§12 exemption), Pool, Role, Sim, Stepper (no setup file; DebugLog's stepped report fill,
+`stepReports = true`, reaches it), Toast, TooltipBlock, Verdict, WaypointArrow. ForeverDB and Recipes
+are not in the payload: `LibKa0s forever: no.` leaves out the files `LibKa0sForever.xml` lists. Ace3, LibSharedMedia, LibDataBroker and LibDBIcon are vendored under `libs/` too
 (`DEPENDENCIES.md`).
 
 Icon art (skinning-§11, LibKa0s v1.138.0, IR-R-PremadeGroupsFilterExtension): the addon draws no game

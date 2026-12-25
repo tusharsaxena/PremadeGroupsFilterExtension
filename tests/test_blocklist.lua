@@ -72,6 +72,29 @@ test("blocklist: add, refuse a duplicate, remove; the list is account-wide with 
     assertTrue(B.IsEmpty())
 end)
 
+test("blocklist: IsBlocked takes IsEmpty's fast path, and answers the same either way", function()
+    local NS = T.enableAddon{}
+    local B = NS.Blocklist
+    local realIsEmpty, realKey = B.IsEmpty, B.Key
+    local emptyCalls, keyCalls = 0, 0
+    B.IsEmpty = function() emptyCalls = emptyCalls + 1; return realIsEmpty() end
+    B.Key = function(...) keyCalls = keyCalls + 1; return realKey(...) end
+    local ok, err = pcall(function()
+        -- red under: IsBlocked testing the store inline, so IsEmpty's fast-path comment is untrue
+        assertFalse(B.IsBlocked("Samplebob-Samplerealm"))
+        assertEqual(emptyCalls, 1, "an empty list is answered through IsEmpty")
+        assertEqual(keyCalls, 0, "an empty list never normalizes the name")
+        B.Add("Samplebob-Samplerealm")
+        keyCalls = 0
+        assertTrue(B.IsBlocked("Samplebob-Samplerealm"))
+        assertFalse(B.IsBlocked("Samplebob-Mockrealm"))
+        assertFalse(B.IsBlocked(SECRET), "a protected name is never matched")
+        assertTrue(keyCalls > 0, "a listed leader is matched through Key")
+    end)
+    B.IsEmpty, B.Key = realIsEmpty, realKey
+    assert(ok, err)
+end)
+
 test("blocklist: entries sort by name, case-insensitive", function()
     local NS = T.enableAddon{}
     local B = NS.Blocklist

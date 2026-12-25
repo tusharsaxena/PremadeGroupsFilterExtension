@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-708%2F708_passing-green)
+![Tests](https://img.shields.io/badge/Tests-709%2F709_passing-green)
 
 ![Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply](https://media.forgecdn.net/attachments/2390/769/premadegroupsfilterextension-showcase-gif.gif)
 
@@ -64,13 +64,15 @@ checkboxes back as you had them before Apply, and leaves your own text alone. `/
 Finder's search box, so the panel shows the key range (`14-14`, say) in **Copy into search box**.
 Click it, press Ctrl+C, then Enter to jump to the search box, then Ctrl+V and Enter.
 
-Filter choices are saved per character, and presets load on any character; the preset you last
-picked stays selected after a reload. Saved while Premade Groups Filter is on Dungeons, a preset
+Filter choices are saved per character. The panel's **Presets** dropdown loads a saved setup on any
+character: **Save as** stores the current options under a name, **Save** overwrites the selected
+preset and **Delete** removes it. The preset you last picked stays selected after a reload. Saved while Premade Groups Filter is on Dungeons, a preset
 also keeps that panel's own settings (M+ rating, members and roles, difficulty, the ticked dungeons
 and your advanced-filter text) and puts them back when loaded there. **Use the extension's filters**, the panel's first box, switches
 the filtering off without turning the addon off. The region tags in the Group Finder have their own
 tab, Settings → General → **Region tags**: switch them off there, or give each region its own color
-and check it in the preview line above the pickers. The panel and the debug console fade in and out;
+and check it in the preview line above the pickers. Regions cover US and EU realms; on other
+portals the region filter says *Not available here*. The panel and the debug console fade in and out;
 Settings → General → **Window** turns that off or sets how long each fade takes.
 
 To stop seeing a leader's groups, right-click one of their listings and pick **Block leader
@@ -78,8 +80,9 @@ To stop seeing a leader's groups, right-click one of their listings and pick **B
 the results right away, and once you've pressed Apply on the Dungeons panel, blocking or unblocking
 someone needs no new Apply. A blocked leader's tooltip says *Blocked by PGFE*. The list is shared by
 all your characters: Settings → **Blocked Leaders** shows it, with the date each name was added, a
-note to edit and a Remove button, and **Hide blocked leaders** there shows their groups again without
-emptying the list. `/pgfe unblock Name-Realm` takes one off, and `/pgfe blocklist` writes the list to
+note to edit and a Remove button, plus a line to block a name by hand. **Hide blocked leaders** there shows their groups
+again without emptying the list. **Unblock leader (PGFE)** in the same right-click menu, or
+`/pgfe unblock Name-Realm`, takes one off, and `/pgfe blocklist` writes the list to
 the debug console. Only the group's leader is matched, not its members.
 
 To look at the panel without the Group Finder, type `/pgfe test`, tick **Test mode** on the Master
