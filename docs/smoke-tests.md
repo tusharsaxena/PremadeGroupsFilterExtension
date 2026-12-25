@@ -137,7 +137,7 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
   → the console's title *Premade Groups Filter Extension — Debug* reads whole beside its marks; drag
   the console narrow → the title shortens with an ellipsis and never runs under a mark. **Fail:** a
   blank or stale tab body, a lost value, a clipped or overlapping title, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 
 ## Test mode
 
@@ -194,7 +194,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   Master controls **Test mode** box reads off. With `/pgfe debug` on, the reset writes one
   `reset profile '<name>' to defaults (<n> rows)` line. Fail: the picker up with no panel under it, the
   panel staying up after the picker closes, a second reset line, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **TEST-7. The panel alone carries the test strip (TS-1 of `docs/test-sim/2026-12-09/`,
   preview-mode *Where the strip sits*, 2026-12-09; a MUST since v2.129.0, which has a surface the
   test mode alone puts on screen owe the marker even when it draws live data).** With the Group
@@ -253,7 +253,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
 - **COMBAT-3. Clear refused in combat (PGE-44, 2026-12-08).** Attack a training dummy, press Clear (and
   type `/pgfe clear`) → the line `Cannot clear in combat.`; nothing in PGF changes. Fail: the line
   `Cannot apply in combat.`, a changed filter expression, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **COMBAT-4. The Reset all popup accepted in combat (options-ui-§2, LibKa0s v1.130.0 re-vendor,
   2026-12-09).** Out of combat, untick *Show region tags*, then Settings → General → *Master controls* →
   *Reset all settings* → the popup; leave it up, attack a training dummy, then press Yes → one gray line
@@ -280,7 +280,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   with PGF → the attached panel still carries its collapse and settings marks (it is the addon's own
   window, not a companion), and its Apply, Clear, Save and Delete buttons look as before, disabled
   ones included. **Fail:** a Lua error, a gear on the copy window, or a mark missing on the panel.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **DIAG-5. The console folds to its title bar (LibKa0s v1.133.0, DebugLogWindow minor 6, LK-139).**
   `/pgfe debug` → the console's title bar reads, right to left, close, settings gear, minimize, Clear,
   Copy, and every mark draws its glyph (none a green square). Hover the minimize mark → the tip reads
@@ -309,7 +309,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   first, last and largest ms. `/pgfe debug off`, open and close the dialog, `/pgfe diagnostics` → the
   counts went up although no TIMING line was written. Record every N in the Result. Fail: a missing
   line or label, a budget mark, a long-frame line naming this addon's work, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **DIAG-8. Diagnostics queue behind a filling report (IR-R-PremadeGroupsFilterExtension, LibKa0s#154,
   DebugLogDiagnostics 19, 2026-12-22, Retail).** Block 150 made-up leaders (`/pgfe block
   Name-Realm` with 150 invented names, or a saved list that long), then `/pgfe blocklist` and, at
@@ -319,7 +319,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   own, `/pgfe diagnostics` still lands at once with *Diagnostic report written to the debug console: N
   lines. Use Copy to share it.* (DIAG-2). Remove the made-up leaders afterwards. **Fail:** interleaved
   lines, the library's English line, a frame hitch on the run, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 
 ## Window fade
 
@@ -729,7 +729,7 @@ note their `Name-Realm`.
   `blocklist redraw` TIMING line under 16 ms. Remove the made-up names when done. Fail: a note or a
   Remove reaching the wrong leader, a name missing or out of order while scrolling, rows left blank
   after a scroll, a line of this list on another page, the old skin on the rows, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **BLOCK-11. A long `/pgfe blocklist` fills the console in steps (PL-R-PremadeGroupsFilterExtension,
   STEP, 2026-12-20, Retail).** With more than 99 leaders blocked (a macro of `/pgfe block
   Zzfake<n>-Nowhererealm` lines, made-up names on a realm that does not exist), `/pgfe blocklist` →
@@ -740,7 +740,7 @@ note their `Name-Realm`.
   `/pgfe enable`. With fewer than 100 leaders the report lands at once as before (*N lines written to
   the debug console*). Remove the made-up names when done. Fail: a hitch on the verb, a line missing or
   out of order, lines still arriving after the disable, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 
 ## EllesmereUI skin
 
@@ -1022,7 +1022,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   band. With EllesmereUI painting the panel: switch the source to Ka0s skins → the box stays on the 25px
   shell bar until the reload the game asks for; turn EllesmereUI's third-party skinning off and press
   a filter checkbox → the same reload request appears. Fail: a box left on the old band, a stale chevron
-  color, a missing reload request, or a Lua error. Result:
+  color, a missing reload request, or a Lua error. Result: owner reported pass (2026-12-25)
   Amended by AD-86-PGFE (LibKa0s#86): the box is retired. Read "the box" as the strip of two marks,
   collapse then settings (SKIN-57): after each pick both marks stay centered on the new band, the
   chevron and the gear take the skin's icon color, and the click band ends just short of the
@@ -1037,7 +1037,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   `/pgfe skin` open, pick other skins in turn (Glass, Ember, WoW Default) → box and triangle take each
   skin's colors live. Tick *Ignore settings panel* → they stay skinned. With EllesmereUI painting the
   panel → one arrow only, EllesmereUI's. Fail: a gold button or bevel left, two arrows, a triangle on
-  the wrong side or pointing the wrong way, a color that lags a pick, or a Lua error. Result:
+  the wrong side or pointing the wrong way, a color that lags a pick, or a Lua error. Result: owner reported pass (2026-12-25)
 
 - **SKIN-42. One media picker (M3-MEDIA; the owner's ruling of 2026-11-01).** This addon has no border
   row: its panel's media rows are the Skin tab's Font and Texture, so they stand in here. Fully restart
@@ -1046,7 +1046,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   then **Texture** -> each closed row and its pull-out wear the skin's colors and edge, with every row
   in its own face or beside its swatch, and none is a stock SharedMedia list. Pick an entry in each ->
   the first click selects and closes, and the row reads it. Reset both. Fail: a stock pull-out, a
-  blank row on the first open, or a Lua error. Result:
+  blank row on the first open, or a Lua error. Result: owner reported pass (2026-12-25)
 
 - **SKIN-43. The panel's menus are the Ka0s menu (cause A2).** Open PGF on Dungeons. Open Server
   regions, Playstyle, Composition and Presets under Ka0s Default, then under Ember and Glass → each
@@ -1085,13 +1085,13 @@ EllesmereUI read took a shorter path; nothing should look different.
   set the Skin tab's **Font** to *Ka0s Friz Quadrata TT* in two profiles and log out. Update and fully
   restart the client (a new font file) → the filter panel draws in Ubuntu and the Font row reads *Ka0s
   Ubuntu*; switch to the other profile → the same. Fail: the game's default face, or the row still naming
-  Ka0s Friz Quadrata TT. Result:
+  Ka0s Friz Quadrata TT. Result: owner reported pass (2026-12-25)
 
 - **SKIN-49. The skin list closes on an outside press (R5-RV, LibKa0s R5-L4).** `/pgfe skin` → open the skin
   list. Press the picker window's body → the list closes. Open it again and press the game world → it closes.
   Open it again and press the **Font** dropdown → the list closes and the Font list opens. Repeat from
   `/pgfe config` → General → **Skin**. Escape still closes the window. Fail: a list that stays open after a
-  press outside it, a Font press that needs a second click, or a Lua error. Result:
+  press outside it, a Font press that needs a second click, or a Lua error. Result: owner reported pass (2026-12-25)
 
 - **SKIN-50. The title and the collapse arrow share the band's middle (R5-PG1, images 42 and 43).** Open PGF
   on Dungeons. Under each of the nine skins in turn, Ember and High Contrast first (their title faces are
@@ -1101,7 +1101,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   middle of the header band, within 1 px. Collapse and
   expand → the same. With EllesmereUI painting the panel → both on the middle of EllesmereUI's bar.
   `/dump PremadeGroupsFilterExtensionPanel.TitleContainer.TitleText:GetPoint(1)` → `CENTER`, a frame, `CENTER`,
-  0, 0. Fail: the title visibly above or below the arrow in any skin, or a Lua error. Result:
+  0, 0. Fail: the title visibly above or below the arrow in any skin, or a Lua error. Result: owner reported pass (2026-12-25)
 - **SKIN-51. Collapsed, the panel is only the header band and its edges (R5-PG2, images 59 to 61).** Open
   PGF on Dungeons and collapse the panel. Under each of the nine skins in turn, Ka0s Default, Ember and WoW
   Midnight first (the owner's images), then Obsidian, Azeroth, Glass, High Contrast, WoW Default and WoW
@@ -1109,7 +1109,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   below it, and the band fills the space between the top and bottom borders. Expand and collapse again →
   the same. With EllesmereUI painting the panel → the collapsed panel is EllesmereUI's 25px bar, nothing
   below it. `/dump PremadeGroupsFilterExtensionPanel:GetHeight()` collapsed under Ka0s Default → 32.
-  Fail: any strip below the bottom border in any skin, or a Lua error. Result:
+  Fail: any strip below the bottom border in any skin, or a Lua error. Result: owner reported pass (2026-12-25)
 
 - **SKIN-52. The re-vendored picker, every close route (R6-RV, LibKa0s OptionsSkinPicker minor 11).** With
   PGF's dialog closed, `/pgfe skin` → the picker shows in front, with an eye and a settings gear, and the
@@ -1144,7 +1144,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   chevron turns the skin's link color (orange under Ka0s Default). `/pgfe skin`, pick Obsidian and one
   other skin → the same in each skin's own colors. Fail: no tooltip, a tooltip at the pointer or below
   the button with room above, a chevron that does not change color on hover, or a Lua error. SKIN-40's
-  "the skin's arrow color" now reads "the skin's icon color". Result:
+  "the skin's arrow color" now reads "the skin's icon color". Result: owner reported pass (2026-12-25)
   Amended by AD-86-PGFE: the toggle is one mark whose chevron and tooltip follow the state, with no
   button highlight of its own; the settings mark beside it follows the same tooltip and color rule
   (SKIN-57).
@@ -1165,7 +1165,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   panel → both marks on its 25px shell bar. Degraded (DEGRADED-1's rename): the chevron is a `-` that
   turns `+` when folded, no gear, and its tooltip still opens above it. Fail: a mark missing or out of
   order, a close X, a box behind a mark, settings opening behind PGF's dialog, a tooltip at the pointer
-  or below the mark with room above, or a Lua error. Result:
+  or below the mark with room above, or a Lua error. Result: owner reported pass (2026-12-25)
 - **SKIN-58. A dropdown's selected entry always stands apart (FB2-PGFE-01; LibKa0s v1.113.0, skinning-§4
   *A selected entry reads apart*, standard v2.120.0).** `/reload` → no Lua error naming a file under
   `libs/LibKa0s/`. Open PGF's dialog on Dungeons with the panel showing, save two presets and pick one.
@@ -1178,7 +1178,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   The selection is gold in every skin (amended 2026-11-24 for the owner's ruling on round 2,
   FB2-PGFE-02, LibKa0s v1.113.0 re-cut). Pick Ka0s Default back. **Fail:** a selected entry the same color as the rows
   around it in any skin, a selection that shows only by its tick, or a Lua error.
-  Result:
+  Result: owner reported pass (2026-12-25)
 - **SKIN-59. The collapse chevron swaps through the mark's own art (RV124A-PGFE, LibKa0s v1.124.0,
   WidgetsHeader 3).** Open PGF's dialog on Dungeons with the panel showing, expanded, under Ka0s
   Default. The collapse mark is a chevron pointing up, the same size and place as in SKIN-57. Click it
@@ -1188,7 +1188,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   rest, orange under the pointer). `/pgfe skin`, pick Obsidian and Glass, and fold and unfold in each
   → the same. `/reload` while folded → the panel comes back folded with the chevron pointing down.
   Fail: a chevron pointing the wrong way for the panel's state, a chevron that changes size or shifts
-  off center when it flips, a blank mark, or a Lua error. Result:
+  off center when it flips, a blank mark, or a Lua error. Result: owner reported pass (2026-12-25)
 - **SKIN-60. Under EllesmereUI the panel's checkboxes wear EllesmereUI's border on the box (RV-PGFE,
   LibKa0s v1.132.0, SkinEUI 5).** With EllesmereUI and its Blizzard Skin installed, `/pgfe skin`, pick
   EllesmereUI, `/reload`, and open PGF's dialog on Dungeons with the panel showing. Each checkbox on the
@@ -1218,7 +1218,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   selected, and `/pgfe get skin.skin` prints `ka0s`. Switch back to your own profile → its stored skin
   is worn unchanged (a stored choice is never rewritten). Nothing on screen differs from before on
   Retail: the default now comes from the library's `Skin:DefaultSkin()` rather than a literal. Fail: a
-  new profile on another skin, a stored skin moved, or a Lua error. Result:
+  new profile on another skin, a stored skin moved, or a Lua error. Result: owner reported pass (2026-12-25)
 
 ## Frame layering
 
