@@ -275,43 +275,43 @@
   "published": {
     "curseforge": {
       "projectId": 1736636,
-      "date": "2026-12-13",
+      "date": "2026-12-27",
       "images": [
         {
-          "id": 2390769,
-          "file": "showcase.gif",
+          "id": 2505441,
+          "file": "showcase.webp",
           "title": "Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply",
-          "url": "https://media.forgecdn.net/attachments/2390/769/premadegroupsfilterextension-showcase-gif.gif"
+          "url": "https://media.forgecdn.net/attachments/2505/441/premadegroupsfilterextension-showcase-webp.webp"
         },
         {
-          "id": 2390770,
+          "id": 2505443,
           "file": "01-hero.jpg",
           "title": "Every untimed key, one Apply",
-          "url": "https://media.forgecdn.net/attachments/2390/770/premadegroupsfilterextension-showcase-01-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/443/premadegroupsfilterextension-showcase-01-jpg.jpg"
         },
         {
-          "id": 2390771,
+          "id": 2505445,
           "file": "02-panel.jpg",
           "title": "Your whole search, in one panel",
-          "url": "https://media.forgecdn.net/attachments/2390/771/premadegroupsfilterextension-showcase-02-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/445/premadegroupsfilterextension-showcase-02-jpg.jpg"
         },
         {
-          "id": 2390772,
+          "id": 2505447,
           "file": "03-apply.jpg",
           "title": "Sets Premade Groups Filter, then searches",
-          "url": "https://media.forgecdn.net/attachments/2390/772/premadegroupsfilterextension-showcase-03-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/447/premadegroupsfilterextension-showcase-03-jpg.jpg"
         },
         {
-          "id": 2390773,
+          "id": 2505448,
           "file": "04-region-tags.jpg",
           "title": "See where the leader plays",
-          "url": "https://media.forgecdn.net/attachments/2390/773/premadegroupsfilterextension-showcase-04-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/448/premadegroupsfilterextension-showcase-04-jpg.jpg"
         },
         {
-          "id": 2390774,
+          "id": 2505450,
           "file": "05-skins.jpg",
           "title": "Nine skins, one click",
-          "url": "https://media.forgecdn.net/attachments/2390/774/premadegroupsfilterextension-showcase-05-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2505/450/premadegroupsfilterextension-showcase-05-jpg.jpg"
         }
       ]
     }
