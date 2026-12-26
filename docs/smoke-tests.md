@@ -147,7 +147,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
 
 - **TEST-1. The panel alone.** With the Group Finder closed, `/pgfe test` → one chat line saying test
   mode is on, and the filter panel shows in the middle of the screen as it looks docked under PGF's
-  window (TEST-5), with the plain title *Ka0s Premade Groups Filter Extension* and the amber test
+  window (TEST-5), with the plain title *Premade Groups Filter Extension* (amended for TS-1 of `docs/test-sim/2026-12-26/`, 2026-12-26: the title text only, the bare name since WT-PGFE, as DIAG-6 checks; the Result stands) and the amber test
   strip under it (TEST-7; amended for TS-1 of `docs/test-sim/2026-12-09/`, 2026-12-09), with your
   current filters (key level, regions, presets, the readout). Change a filter, collapse and expand it
   → it works as under PGF. Hover
@@ -183,8 +183,8 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   test strip directly under the band, and every row laid out as docked below it, the panel taller by
   the strip (the Server regions, Playstyle and Composition dropdowns clear of their labels, *Copy into
   search box* clear of **Clear**, **Smart** inside the panel). Collapse and expand it → the same band
-  and arrow as docked, the title reading *Test mode: Ka0s Premade Groups Filter Extension* while
-  collapsed. Open the Group Finder on Dungeons → it docks at the docked height, with no strip; close
+  and arrow as docked, the title reading *Test mode: Premade Groups Filter Extension* while
+  collapsed (amended for TS-1 of `docs/test-sim/2026-12-26/`, 2026-12-26: the title text only, the bare name since WT-PGFE, as DIAG-6 checks; the Result stands). Open the Group Finder on Dungeons → it docks at the docked height, with no strip; close
   it → alone again, the same. Fail: a narrower panel, overlapping rows, a row under the strip, a
   title running into the arrow, or a Lua error. Result: pass (owner-marked 2026-12-10)
 - **TEST-6. Reset all settings is the library's reset (PGE-41, 2026-12-08).** With the Group Finder
@@ -399,7 +399,7 @@ word (TEST-7) is unchanged: the panel collapses behind its own chevron, not the 
      hides and comes back with the UI, still alone. `/pgfe test` → it fades out where it stands.
   4. *The collapsed panel (TS-4).* `/pgfe test`, collapse the panel with its chevron, then `/pgfe test`
      twice (off, on) → the collapsed panel fades out and back in as one piece, its title reading
-     *Test mode: Ka0s Premade Groups Filter Extension* the whole time and no strip under it. Expand
+     *Test mode: Premade Groups Filter Extension* the whole time and no strip under it (amended for TS-1 of `docs/test-sim/2026-12-26/`, 2026-12-26: the title text only, the bare name since WT-PGFE, as DIAG-6 checks; the Result stands). Expand
      it, and `/pgfe test` to end the mode.
   **Fail:** the panel staying up into combat, jumping before it goes, popping in or out under the
   picker, left half-transparent, docked under a closed Group Finder after Alt-Z, the collapsed title
