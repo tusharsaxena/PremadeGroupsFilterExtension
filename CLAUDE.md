@@ -40,8 +40,8 @@ settings-rework and test and sim mode passes ran
 (`docs/settings-rework/2026-12-09/`, `docs/test-sim/2026-12-09/`), and the test and sim re-look of
 the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`) and the pre-release re-look with the fade live
 (`docs/test-sim/2026-12-16/`). The
-newest automated-test record is `docs/automated-tests/20261226-111059/`, the green release run for
-2.1.1.
+newest automated-test record is `docs/automated-tests/20261226-134107/`, the green release run for
+2.2.0.
 
 When in doubt, treat standard conformance as a hard requirement and ask.
 
