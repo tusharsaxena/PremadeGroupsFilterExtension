@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261226-111059`](20261226-111059/) | `6352246` | clean | 2.1.0 → 2.1.1 | 0/0 | 84 | 709/1/710 | pass (budgets 28/28) | 14928 | 2110 | 6.3 | 2.1 | 15 | 0 | **green** |
 | [`20261217-222606`](20261217-222606/) | `f544fb7` | clean | 2.0.0 → 2.1.0 | 0/0 | 83 | 695/1/696 | pass | 14284 | 2012 | 6.3 | 2.1 | 15 | 0 | **green** |
 | [`20261210-234040`](20261210-234040/) | `b6a7d96` | clean | 1.0.0 → 2.0.0 | 0/0 | 78 | 639/1/640 | pass | 12531 | 1796 | 6.1 | 2.1 | 15 | 0 | **green** |
 | [`20261209-220358`](20261209-220358/) | `2612d8e` | clean | 1.0.0 | 0/0 | 78 | 639/1/640 | pass | 12531 | 1796 | 6.1 | 2.1 | 15 | 0 | **green** |
@@ -52,18 +53,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**696 cases** — 695 passed, 0 failed, 1 skipped. The generated inventory
-[`20261217-222606/test-cases.md`](20261217-222606/test-cases.md) is the authority on which cases existed at this run;
+**710 cases** — 709 passed, 0 failed, 1 skipped. The generated inventory
+[`20261226-111059/test-cases.md`](20261226-111059/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **640 → 696** since the previous run.
+Moved **696 → 710** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 83 files** (`luacheck .`).
+**0 warnings / 0 errors over 84 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 6 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `docs/revendor/`, `_dev/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -73,23 +74,58 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **6 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261217-222606/perf.json`](20261217-222606/perf.json).
+[`20261226-111059/perf.json`](20261226-111059/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `envNoPR` | 1000 | 0.00329 | 1.00 | 80.1 |
-| `envWithPR` | 1000 | 0.00139 | 0.00 | 0.0 |
-| `envStoodDown` | 1000 | 0.00065 | 0.00 | 0.0 |
-| `searchRowPaint` | 1000 | 0.00294 | 4.00 | 81.3 |
-| `applicantRowPaint` | 1000 | 0.00349 | 4.00 | 81.1 |
-| `combatEvents` | 1000 | 0.16640 | 92.00 | 18097.1 |
+| `envNoPR` | 1000 | 0.00456 | 1.00 | 80.1 |
+| `envWithPR` | 1000 | 0.00116 | 0.00 | 0.0 |
+| `envStoodDown` | 1000 | 0.00049 | 0.00 | 0.0 |
+| `searchRowPaint` | 1000 | 0.00344 | 4.00 | 81.3 |
+| `applicantRowPaint` | 1000 | 0.00254 | 4.00 | 81.1 |
+| `combatEvents` | 1000 | 0.17210 | 92.00 | 18097.1 |
+
+**Frame budgets: 28 of 28 checks within budget** (`performance-§13`; the kit's
+`perf_budget.lua`: ms against the budget times the machine factor, the other figures against
+their ceilings).
+
+| Check | Kind | Result | Figures |
+|---|---|---|---|
+| `regionsLookupCold` | frame | ok | `ms=0.112/32 bytes=12777/13100 api=1/2 frames=0/0 widgets=0/0` |
+| `panelFirstOpen` | open | ok | `ms=3.625/100 bytes=3403804/3470000 api=277/280 frames=48/49 widgets=0/0` |
+| `panelRepaint` | repaint | ok | `ms=0.152/32 bytes=8539/8710 api=44/45 frames=0/0 widgets=0/0` |
+| `panelReshow` | transition | ok | `ms=0.189/32 bytes=10298/10550 api=47/48 frames=0/0 widgets=0/0` |
+| `panelCollapse` | transition | ok | `ms=0.051/32 bytes=2063/2110 api=3/4 frames=0/0 widgets=0/0` |
+| `filterCheckEdit` | repaint | ok | `ms=0.267/32 bytes=8587/8760 api=44/45 frames=0/0 widgets=0/0` |
+| `ageBoxCommit` | repaint | ok | `ms=0.018/32 bytes=75/99 api=0/0 frames=0/0 widgets=0/0` |
+| `regionPick` | repaint | ok | `ms=0.021/32 bytes=664/688 api=0/0 frames=0/0 widgets=0/0` |
+| `presetSelect` | transition | ok | `ms=0.301/32 bytes=12755/13100 api=45/46 frames=0/0 widgets=0/0` |
+| `seasonDataFrame` | frame | ok | `ms=0.179/32 bytes=3883/3970 api=21/22 frames=0/0 widgets=0/0` |
+| `testModeStart` | transition | ok | `ms=0.281/32 bytes=50979/52200 api=56/58 frames=1/2 widgets=0/0` |
+| `generalFirstOpen` | open | ok | `ms=0.575/100 bytes=234354/238000 api=10/11 frames=7/8 widgets=15/16` |
+| `tabFilters` | transition | ok | `ms=0.381/32 bytes=90131/92000 api=2/3 frames=0/0 widgets=6/7` |
+| `tabRegionTags` | transition | ok | `ms=0.807/32 bytes=331055/337000 api=6/7 frames=0/0 widgets=29/30` |
+| `tabWindow` | transition | ok | `ms=0.458/32 bytes=99018/101000 api=2/3 frames=0/0 widgets=7/8` |
+| `tabSkin` | transition | ok | `ms=1.314/32 bytes=542754/554000 api=2/3 frames=0/0 widgets=48/49` |
+| `tabMasterControls` | transition | ok | `ms=0.579/32 bytes=149090/150000 api=2/3 frames=0/0 widgets=13/14` |
+| `blocklistFirstOpen` | open | ok | `ms=0.520/100 bytes=146146/149100 api=12/13 frames=3/4 widgets=10/11` |
+| `tabBlockedLeaders` | transition | ok | `ms=0.360/32 bytes=102935/104000 api=2/3 frames=0/0 widgets=10/11` |
+| `tabBlocklistGeneral` | transition | ok | `ms=0.355/32 bytes=89315/92900 api=4/5 frames=0/0 widgets=8/9` |
+| `blocklistList50` | transition | ok | `ms=0.542/32 bytes=103383/105500 api=32/33 binds=10/10 frames=0/0 widgets=10/10` |
+| `blocklistList200` | transition | ok | `ms=0.690/32 bytes=103383/105500 api=32/33 binds=10/10 frames=0/0 widgets=10/10` |
+| `blocklistRemove200` | transition | ok | `ms=1.500/32 bytes=153352/156600 api=35/36 binds=10/10 frames=0/0 widgets=10/10` |
+| `blocklistAdd200` | transition | ok | `ms=1.146/32 bytes=154115/157400 api=36/37 binds=10/10 frames=0/0 widgets=10/10` |
+| `reportList` | frame | ok | `ms=0.311/32 bytes=26252/26800 api=33/34 frames=0/0 lines=33/34 widgets=0/0` |
+| `reportDiagnostics` | frame | ok | `ms=1.710/32 bytes=257674/265000 api=113/117 frames=18/19 lines=47/49 widgets=0/0` |
+| `reportBlocklist` | frame | ok | `ms=1.613/32 bytes=100581/102200 api=203/208 frames=0/0 lines=202/207 widgets=0/0 written=1/1` |
+| `reportBlocklistFill` | step | ok | `ms=0.373/10 bytes=86377/88200 api=430/439 steps=6/6 frames=0 widgets=0 written=201/201` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261217-222606`](20261217-222606/) — **this run's measurement, not its diff.** Max CCN **15** across 2012
+Current as of [`20261226-111059`](20261226-111059/) — **this run's measurement, not its diff.** Max CCN **15** across 2110
 functions, **0** of them warned on; 0 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
