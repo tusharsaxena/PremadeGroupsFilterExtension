@@ -1,13 +1,16 @@
 # PremadeGroupsFilterExtension: version proposal, 2026-12-26
 
-Base: 2.1.0 (TOC `## Version:` at 2.1.0-release). Proposed: **2.1.1 (patch)**, the owner confirms it.
+Base: 2.1.0 (TOC `## Version:` at 2.1.0-release). Version: **2.1.1 (patch)**, confirmed by the owner
+(00_PLAN.md of the 2026-12-26 release, "go ahead") and written by the bump commit a8337bb "Release 2.1.1".
 
-The helper proposed minor (2.2.0), set by two commits. Both are lowered after reading the diffs:
+The helper still reads minor (2.2.0) from two commits; both were lowered after reading the diffs:
 
 - 9553296 "README: Usage in feature sub-sections": README.md only, a restructure of existing text: none.
 - 95077da "SD-FIN-10: README review (preset buttons, unblock menu entry, hand-add line, US/EU regions)": README.md only, describing features that shipped in 2.1.0: patch (wording).
 
-No defaults or settings rows were added (`git diff --stat 2.1.0-release..HEAD -- defaults core/Database.lua` empty). locales/enUS.lua adds the panel title without the brand word and one diagnostics line. settings/Blocklist.lua redraws the existing Blocked Leaders rows through a virtual list. No slash verb added or removed. `proposal.flags`: none.
+No defaults or settings rows were added. locales/enUS.lua adds the panel title without the brand word and
+one diagnostics line. settings/Blocklist.lua redraws the existing Blocked Leaders rows through a virtual
+list. No slash verb added or removed. `proposal.flags`: none.
 
 | Commit | Level | Reason |
 |---|---|---|
@@ -26,6 +29,5 @@ No defaults or settings rows were added (`git diff --stat 2.1.0-release..HEAD --
 | 65212de panel and debug console title without Ka0s | patch | wording |
 | 105390a README config verb | patch | wording |
 | 79b3af5, 99430af | none | quirks restamp, smoke wording |
-
-The commits since the morning run (105390a, 79b3af5, 99430af) change README wording, the quirks stamp and smoke row text: the level stays patch.
 | 7c2b440, 31b5822, 542d74b, aedbbd5, 7a32f85, f1ba47d, 2ebea5d, 46d78c0, 6f066d0, c0f833f, eec4821, 964d230, 669f0eb, 6612e9d, 50152e4, 2062351 | none | docs, tests or record only |
+| a8337bb Release 2.1.1 | none | the bump itself |
