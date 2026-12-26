@@ -7,7 +7,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-709%2F709_passing-green)
 
-![Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply](https://media.forgecdn.net/attachments/2390/769/premadegroupsfilterextension-showcase-gif.gif)
+![Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply](https://media.forgecdn.net/attachments/2505/441/premadegroupsfilterextension-showcase-webp.webp)
 
 A small companion to [Premade Groups Filter](https://www.curseforge.com/wow/addons/premade-groups-filter)
 for Mythic+. You type the key level you want to push (or let Smart pick it), and it ticks every
@@ -29,23 +29,23 @@ Forever.
 
 **_Every untimed key, one Apply_**
 
-![Every untimed key, one Apply](https://media.forgecdn.net/attachments/2390/770/premadegroupsfilterextension-showcase-01-jpg.jpg)
+![Every untimed key, one Apply](https://media.forgecdn.net/attachments/2505/443/premadegroupsfilterextension-showcase-01-jpg.jpg)
 
 **_Your whole search, in one panel_**
 
-![Your whole search, in one panel](https://media.forgecdn.net/attachments/2390/771/premadegroupsfilterextension-showcase-02-jpg.jpg)
+![Your whole search, in one panel](https://media.forgecdn.net/attachments/2505/445/premadegroupsfilterextension-showcase-02-jpg.jpg)
 
 **_Sets Premade Groups Filter, then searches_**
 
-![Sets Premade Groups Filter, then searches](https://media.forgecdn.net/attachments/2390/772/premadegroupsfilterextension-showcase-03-jpg.jpg)
+![Sets Premade Groups Filter, then searches](https://media.forgecdn.net/attachments/2505/447/premadegroupsfilterextension-showcase-03-jpg.jpg)
 
 **_See where the leader plays_**
 
-![See where the leader plays](https://media.forgecdn.net/attachments/2390/773/premadegroupsfilterextension-showcase-04-jpg.jpg)
+![See where the leader plays](https://media.forgecdn.net/attachments/2505/448/premadegroupsfilterextension-showcase-04-jpg.jpg)
 
 **_Nine skins, one click_**
 
-![Nine skins, one click](https://media.forgecdn.net/attachments/2390/774/premadegroupsfilterextension-showcase-05-jpg.jpg)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2505/450/premadegroupsfilterextension-showcase-05-jpg.jpg)
 
 ## Usage
 
