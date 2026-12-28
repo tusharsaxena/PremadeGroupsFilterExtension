@@ -18,7 +18,7 @@ takes the next free number in its theme and a retired number is never reused.
 | COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
 | DIAG-1..8 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0), the bare-name titles (WT-PGFE), the TIMING lines and the timing section (PL-R, 2026-12-20), diagnostics queued behind a filling report (LibKa0s#154) |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
-| FADE-1..10 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0); the test mode's own paths with the fade (`docs/test-sim/2026-12-16/`) |
+| FADE-1..12 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0); the test mode's own paths with the fade (`docs/test-sim/2026-12-16/`); Tool window scale and a composed row's default sentence (RV-PG, LibKa0s v1.148.0) |
 | TEST-1..9 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138), presets with PGF's part on the panel alone (TS-5 of the test-sim re-look, 2026-12-14) |
 | APPLY-1..33 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27) |
 | BLOCK-1..11 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2), an accented leader name (TS-4); the list in its scrolling ten-line window and a long `/pgfe blocklist` filling in steps (PL-R, 2026-12-20) |
@@ -405,6 +405,19 @@ word (TEST-7) is unchanged: the panel collapses behind its own chevron, not the 
   picker, left half-transparent, docked under a closed Group Finder after Alt-Z, the collapsed title
   losing its *Test mode:* word at any point of a fade, a strip on the collapsed panel, or a Lua error.
   Result: pass (owner-marked 2026-12-17)
+- **FADE-11. Tool window scale (RV-PG, LibKa0s#167).** Settings → General → Window → a fourth row, *Tool
+  window scale*, 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/pgfe debug`) → the console
+  grows around its own center. Open the copy window (the console's Copy) and the skin picker
+  (`/pgfe skin`) → both are larger, and each opens where it did before. The filter panel does not change
+  size. Fold the console → its title bar stays put. Set the row back to 1 → every open window returns to
+  its size. **Fail:** a window that jumps, one that opens somewhere else or off screen, a filter panel
+  that changes size, or a Lua error.
+  Result:
+- **FADE-12. A composed row's tooltip says its default (RV-PG, LibKa0s#168).** Hover three rows the library
+  composes: General → Window → *Fade windows and displays*, *Fade-in duration (s)* and *Tool window
+  scale*. Each tooltip gives the default once (*Default: on.*, *Default: 0.2 seconds.* and *Default: 1.*),
+  after the row's own words. **Fail:** no default, the default twice, or a Lua error.
+  Result:
 
 ## Degraded install
 
@@ -1340,3 +1353,5 @@ Owed from the window titles ruling (Ka0sAddonsCommonTasks `docs/2026-12-18-WINDO
 Owed from the perf, loads and windows rollout (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`, PL-R-PremadeGroupsFilterExtension, 2026-12-20): BLOCK-10, BLOCK-11 and DIAG-7, new; BLOCK-4 and BLOCK-9 re-checked for the list's ten-line window (it now scrolls inside its own box rather than with the page); BLOCK-3 and DIAG-2 re-read (a short report and the diagnostics report land as before).
 
 Owed from the Item Search redesign and LibKa0s #140+ run (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, IR-R-PremadeGroupsFilterExtension, LibKa0s v1.138.0, 2026-12-22): PANEL-9 and DIAG-8, new. No icon-crop check: the addon draws no game icon art (`docs/ARCHITECTURE.md`, skinning-§11).
+
+Owed from the LibKa0s v1.148.0 re-vendor (`docs/revendor/2026-12-28-v1.148.0/`, RV-PG of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, 2026-12-28): FADE-11 (Tool window scale) and FADE-12 (a composed row's default sentence), new.

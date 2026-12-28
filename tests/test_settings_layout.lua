@@ -36,6 +36,8 @@ local PINNED = {
     { "window.fade",          "bool",  "true" },
     { "window.fadeIn",        "number", "0.2" },
     { "window.fadeOut",       "number", "0.2" },
+    -- RV-PG (LibKa0s#167, v1.148.0): FadeRows' fourth row, Tool window scale, a new stored path.
+    { "window.toolScale",     "number", "1" },
     -- PG-01 (the skinning rollout): the Skin tab's rows, appended last (settings/Panel.lua); the
     -- Font outline (LibKa0s v1.82.0, its default "hud" since v1.83.0) is the eighth.
     { "skin.source",          "string", "ka0s" },

@@ -410,9 +410,12 @@ local CEIL = {
     -- blocklistFirstOpen 146146 bytes, no widget, call or frame more; plus 2%, rounded up.
     tabFilters          = { bytes = 92000, api = 3, frames = 0, widgets = 7 },
     tabRegionTags       = { bytes = 337000, api = 7, frames = 0, widgets = 30 },
-    tabWindow           = { bytes = 101000, api = 3, frames = 0, widgets = 8 },
+    -- RV-PG (LibKa0s v1.148.0, 2026-12-28): the Window tab draws its fourth row, Tool window scale
+    -- (99018 -> 109722 bytes, 7 -> 8 widgets); the Master controls rows carry the default sentence's
+    -- stamp (149090 -> 155170); `/pgfe list` prints one row more (26252 -> 27327, 33 -> 34 lines).
+    tabWindow           = { bytes = 112000, api = 3, frames = 0, widgets = 9 },
     tabSkin             = { bytes = 554000, api = 3, frames = 0, widgets = 49 },
-    tabMasterControls   = { bytes = 150000, api = 3, frames = 0, widgets = 14 },
+    tabMasterControls   = { bytes = 158300, api = 3, frames = 0, widgets = 14 },
     blocklistFirstOpen  = { bytes = 149100, api = 13, frames = 4, widgets = 11 },
     tabBlockedLeaders   = { bytes = 104000, api = 3, frames = 0, widgets = 11 },
     -- 86615 -> 90999 bytes with the 2026-12-20 VIRT change to this file alone (the old
@@ -425,7 +428,7 @@ local CEIL = {
     blocklistList200    = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
     blocklistRemove200  = { bytes = 156600, api = 36, frames = 0, widgets = 10, binds = 10 },
     blocklistAdd200     = { bytes = 157400, api = 37, frames = 0, widgets = 10, binds = 10 },
-    reportList          = { bytes = 26800, api = 34, frames = 0, lines = 34, widgets = 0 },
+    reportList          = { bytes = 27900, api = 35, frames = 0, lines = 35, widgets = 0 },
     reportDiagnostics   = { bytes = 265000, api = 117, frames = 19, lines = 49, widgets = 0 },
     -- STEP (stepReports): the verb's frame writes the header (before: all 202 lines, 170 KB, 403
     -- api); the fill writes the rest in 5 steps of at most 50 lines (the 6th finds nothing left).
