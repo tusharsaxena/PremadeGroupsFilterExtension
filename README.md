@@ -3,9 +3,9 @@
 ![Interface](https://img.shields.io/badge/Midnight-12.1.7-purple)
 ![CurseForge Version](https://img.shields.io/curseforge/v/1736636)
 <br>
-![License](https://img.shields.io/badge/License-MIT-orange)
-![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-709%2F709_passing-green)
+[![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
+[![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
+[![Tests](https://img.shields.io/badge/Tests-709%2F709_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Premade Groups Filter Extension: Every Mythic+ key you still need to time, found with one Apply](https://media.forgecdn.net/attachments/2505/441/premadegroupsfilterextension-showcase-webp.webp)
 
