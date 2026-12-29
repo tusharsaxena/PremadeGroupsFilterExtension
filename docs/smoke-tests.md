@@ -412,12 +412,12 @@ word (TEST-7) is unchanged: the panel collapses behind its own chevron, not the 
   size. Fold the console → its title bar stays put. Set the row back to 1 → every open window returns to
   its size. **Fail:** a window that jumps, one that opens somewhere else or off screen, a filter panel
   that changes size, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-29)
 - **FADE-12. A composed row's tooltip says its default (RV-PG, LibKa0s#168).** Hover three rows the library
   composes: General → Window → *Fade windows and displays*, *Fade-in duration (s)* and *Tool window
   scale*. Each tooltip gives the default once (*Default: on.*, *Default: 0.2 seconds.* and *Default: 1.*),
   after the row's own words. **Fail:** no default, the default twice, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-29)
 
 ## Degraded install
 
