@@ -158,7 +158,11 @@ NS.SchemaRuntime.AddRows(REGION_ROWS)
 -- rows, so the strip reads Master controls, Filters, Region tags, Window, Skin (options-ui, standard
 -- v2.133.0). Read live by the library through NS.RegisterFade (core/PGFE.lua), so no onChange of
 -- ours: the scale row carries the library's, which resizes the open windows. The library's rows say their tooltip as `desc`; the host's renderer and `/pgfe list` read `tooltip`.
-local WINDOW_ROWS = Helpers.FadeRows{ base = "window", toolScale = true }
+--
+-- The scale row's tooltip names what TOOL_SCALE lists (LibKa0s#179): the library windows this addon opens
+-- and no others, so one added here one day joins the list. No masterScale: there is no such row here.
+local TOOL_SCALE = { windows = { "debugConsole", "copy", "skinPicker" } }
+local WINDOW_ROWS = Helpers.FadeRows{ base = "window", toolScale = TOOL_SCALE }
 for _, row in ipairs(WINDOW_ROWS) do
     row.section = "general"
     row.tooltip = row.tooltip or row.desc

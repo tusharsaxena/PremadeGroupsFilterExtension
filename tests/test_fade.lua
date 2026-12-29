@@ -69,7 +69,7 @@ end)
 
 -- LibKa0s#167 (v1.148.0): FadeRows' opt-in fourth row.
 test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
-    -- red under: FadeRows without `toolScale = true` (three rows), or no `window.toolScale` default.
+    -- red under: FadeRows without `toolScale` (three rows), or no `window.toolScale` default.
     local NS, _, m = T.enableAddon()
     local W, H = widgets(m), NS.addon.Settings.Helpers
     local rows = {}
@@ -103,6 +103,23 @@ test("window tab: a new Tool window scale reaches the open debug console at once
     H.Set("window.toolScale", 1)
     assertEqual(#got, 2, "resized on each write, while open")
     assertEqual(got[1], 1.5, "the new scale"); assertEqual(got[2], 1, "and back")
+end)
+
+-- R2-PG (LibKa0s#179, v1.149.0): the tooltip is composed from the windows settings/Panel.lua names. This
+-- addon opens three of the library's seven, and its Master controls hold no Master scale row.
+test("window tab: Tool window scale's tooltip names this addon's own tool windows, no Master scale", function()
+    -- red under: `toolScale = true` (no window named), a window this addon cannot open named, one it
+    -- opens left out, masterScale passed, or a `tooltip` that is not the library's `desc`.
+    local NS = T.enableAddon()
+    local row = NS.addon.Settings.Helpers.FindSchema("window.toolScale")
+    local tip = row.tooltip
+    assertEqual(tip, row.desc)
+    for word, here in pairs({ ["debug console"] = true, copy = true, ["skin picker"] = true, export = false,
+        simulator = false, performance = false, icon = false, ["Master scale"] = false }) do
+        assertEqual(tip:find(word, 1, true) ~= nil, here, word .. ": " .. tip)
+    end
+    assertNil(rowIndex(NS, function(r) return r.label == "Master scale" end), "no Master scale row to name")
+    assertEqual(tip, "Scales this addon's debug console, copy and skin picker windows.")
 end)
 
 -- LibKa0s#168 (v1.148.0): the library adds "Default: <value>." to a composed row's tooltip at the hover.
