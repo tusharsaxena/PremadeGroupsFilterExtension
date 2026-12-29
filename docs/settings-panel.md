@@ -78,8 +78,8 @@ re-render.
   - A change shows on the Group Finder's next search or list refresh.
 
 - **Window** (the fourth tab; FF-2, LibKa0s#98, LibKa0s v1.134.0): the library's three fade rows
-  and Tool window scale (LibKa0s#167; `O.FadeRows{ base = "window", toolScale = true }`,
-  OptionsWindowTab minor 1), drawn by the schema renderer:
+  and Tool window scale (LibKa0s#167; `O.FadeRows{ base = "window", toolScale = TOOL_SCALE }`,
+  OptionsWindowTab minor 2), drawn by the schema renderer:
   *Fade windows and displays* → `window.fade`, *Fade-in duration (s)* → `window.fadeIn` and
   *Fade-out duration (s)* → `window.fadeOut` (profile; sliders 0 to 1 s in 0.05 steps, 0 = no fade;
   dimmed while the fade is off). The library reads them live through `NS.RegisterFade`
@@ -91,8 +91,8 @@ re-render.
   |---|---|---|---|
   | Tool window scale | `window.toolScale` | 0.5 to 2, step 0.05, default 1 | Scales the debug console, copy and skin picker windows. |
 
-  Its tooltip is the library's and also names its export, simulator, performance and icon windows,
-  which this addon has none of, and Master scale, which it does not have either. A change resizes the open windows at once, each around its own center.
+  Its tooltip is the library's, composed from the windows `settings/Panel.lua`'s `TOOL_SCALE` names
+  (LibKa0s#179): "Scales this addon's debug console, copy and skin picker windows." A change resizes the open windows at once, each around its own center.
 
 - **Skin** (the last tab): the library's `O.AppearanceTab`, drawn over the skip-render `skin.*` rows
   (`core/SkinSetup.lua` is the write seam): the source (Ka0s skins or EllesmereUI, with EllesmereUI's

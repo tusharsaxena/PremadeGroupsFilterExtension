@@ -657,11 +657,12 @@ Total.
 - test mode: the eye toggles it, and a mode the player turned on stays after the close
 - test mode: nothing the mode draws names the player's real character or realm
 
-### test_fade.lua (17)
+### test_fade.lua (18)
 
 - fade: General > Window carries the library's three rows, defaults on, 0.2 s and 0.2 s (C1, C2)
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
 - window tab: a new Tool window scale reaches the open debug console at once
+- window tab: Tool window scale's tooltip names this addon's own tool windows, no Master scale
 - window tab: a composed row's tooltip says its default once
 - fade: the Window tab sits after Region tags and before Skin (options-ui, standard v2.133.0)
 - fade: the library reads this addon's config from the active profile, live (W.RegisterFade)
@@ -902,7 +903,7 @@ Total.
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
 | test_testmode.lua | 27 |
-| test_fade.lua | 17 |
+| test_fade.lua | 18 |
 | test_sample_names.lua | 2 |
 | test_reset.lua | 10 |
 | test_diagnostics.lua | 8 |
@@ -919,4 +920,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **713** |
+| **Total** | **714** |
