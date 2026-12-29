@@ -78,13 +78,21 @@ re-render.
   - A change shows on the Group Finder's next search or list refresh.
 
 - **Window** (the fourth tab; FF-2, LibKa0s#98, LibKa0s v1.134.0): the library's three fade rows
-  (`O.FadeRows{ base = "window" }`, OptionsAppearance minor 9), drawn by the schema renderer:
+  and Tool window scale (LibKa0s#167; `O.FadeRows{ base = "window", toolScale = true }`,
+  OptionsWindowTab minor 1), drawn by the schema renderer:
   *Fade windows and displays* → `window.fade`, *Fade-in duration (s)* → `window.fadeIn` and
   *Fade-out duration (s)* → `window.fadeOut` (profile; sliders 0 to 1 s in 0.05 steps, 0 = no fade;
   dimmed while the fade is off). The library reads them live through `NS.RegisterFade`
-  (`core/PGFE.lua`), so no row has an `onChange`. The filter panel, docked and alone, and the
+  (`core/PGFE.lua`), so no row has an `onChange` of this addon's. The filter panel, docked and alone, and the
   library's own windows (the debug console, its copy window, the skin picker) follow them. Placed
   after the addon's schema-drawn tabs and before Skin (options-ui, standard v2.133.0).
+
+  | Row | Path | Range | What it does |
+  |---|---|---|---|
+  | Tool window scale | `window.toolScale` | 0.5 to 2, step 0.05, default 1 | Scales the debug console, copy and skin picker windows. |
+
+  Its tooltip is the library's and also names its export, simulator, performance and icon windows,
+  which this addon has none of, and Master scale, which it does not have either. A change resizes the open windows at once, each around its own center.
 
 - **Skin** (the last tab): the library's `O.AppearanceTab`, drawn over the skip-render `skin.*` rows
   (`core/SkinSetup.lua` is the write seam): the source (Ka0s skins or EllesmereUI, with EllesmereUI's

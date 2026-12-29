@@ -59,7 +59,7 @@ function NS.TestStrip(parent, spec)
 end
 
 --- Register this addon's fade settings with the library: `source` is a table, or a function
---- answering one, holding `fade`, `fadeIn` and `fadeOut`, read at every show and hide.
+--- answering one, holding `fade`, `fadeIn`, `fadeOut` and `toolScale`, read at every show and hide.
 function NS.RegisterFade(source)
     if W and W.RegisterFade then W.RegisterFade(addonName, source) end
 end

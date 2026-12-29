@@ -49,7 +49,10 @@ NS.C = {
         -- The window fade (General > Window, LibKa0s#98): the filter panel and the library's own
         -- windows fade in on show and out on hide; 0 s is no fade. The library's FADE_DEFAULTS.
         -- New keys with defaults: AceDB merges them into every existing profile, no migration.
-        window = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
+        window = {
+            fade = true, fadeIn = 0.2, fadeOut = 0.2,
+            toolScale = 1,        -- the scale of the library's own windows (Tool window scale)
+        },
         -- The skin this addon wears (core/SkinSetup.lua; General > Skin, skinning-§2): the client's
         -- default skin, NS.DEFAULT_SKIN (Skin:DefaultSkin, Ka0s Default on Retail, never a literal),
         -- the settings panel left the client's (the owner's call of 2026-10-27, as LootHistory), the

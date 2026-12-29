@@ -1,6 +1,7 @@
 -- tests/test_fade.lua — the window fade (LibKa0s#98, FF-2 of Ka0sAddonsCommonTasks
 -- docs/2026-12-15-FADE_AND_FOLDED_MARKER/, calls C1-C5 and C8): the General > Window tab's three
--- rows (window.fade, window.fadeIn, window.fadeOut), the config this addon registers with
+-- fade rows (window.fade, window.fadeIn, window.fadeOut) and Tool window scale (window.toolScale,
+-- LibKa0s#167), the config this addon registers with
 -- LibKa0s-Widgets-1.0's fader, and the filter panel, the one window the addon builds, shown and
 -- hidden through it, docked under Premade Groups Filter's dialog and alone in the test mode.
 -- The test mode's own paths with the fades live (combat, the skin picker, PGF's dialog while the
@@ -11,7 +12,8 @@
 -- every one puts the mode back with W.FadeMode(nil).
 
 local T = _G.PGFE_TEST
-local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
+local test, assertEqual, assertTrue, assertFalse, assertNil =
+    T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
 
 local OWNER = "PremadeGroupsFilterExtension"
 
@@ -63,6 +65,62 @@ test("fade: General > Window carries the library's three rows, defaults on, 0.2 
     assertEqual(NS.C.PROFILE.window.fade, true, "defaults/Profile.lua states the defaults")
     assertEqual(NS.C.PROFILE.window.fadeIn, 0.2)
     assertEqual(NS.C.PROFILE.window.fadeOut, 0.2)
+end)
+
+-- LibKa0s#167 (v1.148.0): FadeRows' opt-in fourth row.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+    -- red under: FadeRows without `toolScale = true` (three rows), or no `window.toolScale` default.
+    local NS, _, m = T.enableAddon()
+    local W, H = widgets(m), NS.addon.Settings.Helpers
+    local rows = {}
+    for _, r in ipairs(NS.addon.Settings.Schema) do
+        if r.group == "Window" then rows[#rows + 1] = r end
+    end
+    assertEqual(#rows, 4)
+    local row = rows[4]
+    assertEqual(row.path, "window.toolScale"); assertEqual(row.type, "number")
+    assertEqual(row.label, "Tool window scale"); assertEqual(row.section, "general")
+    assertEqual(row.default, 1); assertEqual(row.min, 0.5); assertEqual(row.max, 2); assertEqual(row.step, 0.05)
+    assertNil(row.disabledIf, "the fade switch does not dim it")
+    assertEqual(NS.C.PROFILE.window.toolScale, 1, "defaults/Profile.lua states the default")
+    assertEqual(H.Get("window.toolScale"), 1)
+    assertEqual(W.ToolScale(OWNER), 1)
+    H.Set("window.toolScale", 1.5)
+    assertEqual(W.ToolScale(OWNER), 1.5, "the fade source answers it")
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+    -- red under: a host onChange put over the library's (the console keeps its size until reopened).
+    local NS = T.enableAddon()
+    local H = NS.addon.Settings.Helpers
+    NS.DebugLog:Show()
+    local f = NS.DebugLog._frameForTest
+    assertTrue(f ~= nil and f:IsShown(), "the console is open")
+    local got = {}
+    f.SetScale = function(_, s) got[#got + 1] = s end
+    f.GetScale = function() return got[#got] or 1 end
+    H.Set("window.toolScale", 1.5)
+    H.Set("window.toolScale", 1)
+    assertEqual(#got, 2, "resized on each write, while open")
+    assertEqual(got[1], 1.5, "the new scale"); assertEqual(got[2], 1, "and back")
+end)
+
+-- LibKa0s#168 (v1.148.0): the library adds "Default: <value>." to a composed row's tooltip at the hover.
+test("window tab: a composed row's tooltip says its default once", function()
+    -- red under: a row rebuilt without the library's stamp, or words that already say the default.
+    local NS, _, m = T.enableAddon()
+    local H = NS.addon.Settings.Helpers
+    local ctx, tip = H.__panelFor("general"), m.GameTooltip
+    for path, want in pairs({ ["window.fadeIn"] = "Default: 0.2 seconds.", ["window.toolScale"] = "Default: 1." }) do
+        local widget, body = H.RenderField(ctx, H.FindSchema(path), H.EnsureScroll(ctx)), ""
+        local saved = rawget(tip, "AddLine")
+        tip.AddLine = function(_, text) body = body .. tostring(text) end
+        widget:__fire("OnEnter")
+        tip.AddLine = saved
+        local _, n = body:gsub("Default: ", "")
+        assertEqual(n, 1, path .. ": " .. body)
+        assertTrue(body:find(want, 1, true) ~= nil, path .. ": " .. body)
+    end
 end)
 
 test("fade: the Window tab sits after Region tags and before Skin (options-ui, standard v2.133.0)", function()

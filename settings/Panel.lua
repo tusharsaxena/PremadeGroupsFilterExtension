@@ -153,11 +153,12 @@ NS.SchemaRuntime.AddRows(REGION_ROWS)
 --
 -- The library's three fade rows (O.FadeRows, OptionsAppearance minor 9): Fade windows and displays,
 -- Fade-in duration (s), Fade-out duration (s), at `window.*` in the profile (defaults/Profile.lua),
--- the sliders disabled while the fade is off. Added after the Region tags rows and before the Skin
+-- the sliders disabled while the fade is off; then Tool window scale (LibKa0s#167), the size of the
+-- library's own windows, which no switch dims. Added after the Region tags rows and before the Skin
 -- rows, so the strip reads Master controls, Filters, Region tags, Window, Skin (options-ui, standard
--- v2.133.0). Read live by the library through NS.RegisterFade (core/PGFE.lua), so no onChange. The
--- library's rows say their tooltip as `desc`; the host's renderer and `/pgfe list` read `tooltip`.
-local WINDOW_ROWS = Helpers.FadeRows{ base = "window" }
+-- v2.133.0). Read live by the library through NS.RegisterFade (core/PGFE.lua), so no onChange of
+-- ours: the scale row carries the library's, which resizes the open windows. The library's rows say their tooltip as `desc`; the host's renderer and `/pgfe list` read `tooltip`.
+local WINDOW_ROWS = Helpers.FadeRows{ base = "window", toolScale = true }
 for _, row in ipairs(WINDOW_ROWS) do
     row.section = "general"
     row.tooltip = row.tooltip or row.desc

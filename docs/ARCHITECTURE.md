@@ -118,8 +118,9 @@ Three AceDB scopes on `PremadeGroupsFilterExtensionDB`; full shape and defaults 
   a preview line of every tag in its current color, ending in the unknown realm's `?` (`RegionTags.UnknownTag`, TS-2), and the portal's pickers, then *Reset region tag
   colors* (the twelve colors only). No alpha. `RegionTags.Hex`
   turns the stored color into the tag's hex, cached per stored table (every write stores a new one).
-- **`window.*`** (profile, `fade`, `fadeIn`, `fadeOut`; LibKa0s#98, LibKa0s v1.134.0): the General
-  page's *Window* tab, the library's three `O.FadeRows` rows, written through the seam and read live
+- **`window.*`** (profile, `fade`, `fadeIn`, `fadeOut`, `toolScale`; LibKa0s#98, #167): the General
+  page's *Window* tab, the library's `O.FadeRows` rows (three for the fade, then Tool
+  window scale, the size of the library's own windows), written through the seam and read live
   by the library's fader through `NS.RegisterFade` (`core/PGFE.lua`). The filter panel routes every
   show and hide through it (`modules/Panel.lua`); its collapse is the host's own, so its folded mode
   word stays its own (standard v2.133.0: a window that folds by host logic, no `W.Fold`, keeps it).

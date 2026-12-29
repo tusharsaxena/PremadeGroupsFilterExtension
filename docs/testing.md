@@ -59,8 +59,8 @@ panel with nobody in it), so the guard keeps it that way. `test_menu_selected` p
 menus mark their selection apart from a plain row under every shipped skin (skinning-§4, *A selected
 entry reads apart*).
 
-`test_fade` (FF-2, LibKa0s#98, kit revision 76) pins the General > Window tab's three rows, their
-place before Skin and the config the library reads (`W.FadeConfig`), and the filter panel's fades
+`test_fade` (FF-2, LibKa0s#98, kit revision 76) pins the General > Window tab's three fade rows, Tool
+window scale and its reach to an open debug console (LibKa0s#167), their place before Skin and the config the library reads (`W.FadeConfig`), and the filter panel's fades
 docked and alone: in, out, a reversal by a double toggle, 0 s and the switch off, an alone panel
 fading out where it stands and docking once hidden, and the stand-down; and the test mode's own paths
 with the fades live: combat, the skin picker, PGF's dialog while the mode is on with the Alt-Z guard,
