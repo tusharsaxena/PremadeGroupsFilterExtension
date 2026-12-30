@@ -46,13 +46,17 @@ local function runAll(list)
     for _, fn in ipairs(list) do fn() end
 end
 
--- The three profile events share one reaction: migrations, the skin, panel refresh, and the latch re-read,
--- because an incoming profile carries its own answer to `enabled`.
+-- Forget text typed into a settings box and not saved (options-ui-§36): it was typed under the profile
+-- that is gone, and must not be saved under the new one.
+local function dropUnsavedText(self)
+    local H = self.Settings and self.Settings.Helpers
+    if H and H.DropSaveDrafts then H.DropSaveDrafts() end
+end
+
+-- The three profile events share one reaction: unsaved text dropped, migrations, the skin, panel
+-- refresh, and the latch re-read, because an incoming profile carries its own answer to `enabled`.
 local function reloadProfile(self)
-    -- Text typed into a settings box and not saved goes before anything else (options-ui-§36): it was
-    -- typed under the profile that is gone, and must not be saved under the new one.
-    local settings = self.Settings and self.Settings.Helpers
-    if settings and settings.DropSaveDrafts then settings.DropSaveDrafts() end
+    dropUnsavedText(self)
     -- Then the first-run skin picker down, quietly (core/SkinSetup.lua): a showing belongs to the
     -- profile it opened on, and taking it down puts back a pending preview (the stored skin, through
     -- the library's revert), so it lands before NS.ApplySkinChoice below and the new profile's whole
