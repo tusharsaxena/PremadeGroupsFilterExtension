@@ -253,6 +253,21 @@ Total.
 - blocklist page: Defaults restores the switch and keeps the list
 - blocklist: diagnostics reports the list and both hooks
 
+### test_save_boxes.lua (12)
+
+- leader note: typing, leaving, a redraw and the page closing store nothing and keep the text
+- leader note: Enter stores the text, and so does the Save button
+- leader note: Escape puts the stored note back and lets go of the keys
+- leader note: emptied and saved, the note is gone
+- leader note: unsaved text stays with its leader through a scroll and through lines moving
+- leader note: a skin change, which makes the boxes anew, keeps the unsaved text
+- leader note: a note written elsewhere shows at the next redraw, or waits under unsaved text
+- leader note: a profile change drops the unsaved text
+- leader note: a leader taken off and blocked again starts with no leftover text
+- leader note: a save that cannot be made leaves the text there, unsaved
+- save boxes: every box on the tab is one but the add line's two, whose Block button is the save
+- save boxes: with no virtual list the note on each plain line is one too
+
 ### test_regiontags.lua (17)
 
 - regiontags: a search row gets the leader's colored region in front of its activity
@@ -889,6 +904,7 @@ Total.
 | test_presets.lua | 23 |
 | test_envinject.lua | 15 |
 | test_blocklist.lua | 26 |
+| test_save_boxes.lua | 12 |
 | test_regiontags.lua | 17 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 40 |
@@ -925,4 +941,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **719** |
+| **Total** | **731** |

@@ -119,6 +119,7 @@ Kit.run{
         "test_presets",
         "test_envinject",
         "test_blocklist",
+        "test_save_boxes",
         "test_regiontags",
         "test_bridge",
         "test_apply",

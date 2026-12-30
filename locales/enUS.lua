@@ -114,7 +114,8 @@ L["Why you blocked them, for your own reference. Optional."] =
 L["Add this leader to the blocklist."] = "Add this leader to the blocklist."
 L["Take this leader off the blocklist. Their groups show again."] =
     "Take this leader off the blocklist. Their groups show again."
-L["Your note for this leader. Press Enter to keep it."] = "Your note for this leader. Press Enter to keep it."
+L["Your note for this leader. Press Enter or click Save to keep it."] =
+    "Your note for this leader. Press Enter or click Save to keep it."
 L["No leaders are blocked yet. Right-click a group in the Group Finder and choose Block leader (PGFE), or type a name above."] =
     "No leaders are blocked yet. Right-click a group in the Group Finder and choose Block leader (PGFE), or type a name above."
 L["Restore Hide blocked leaders to its default (on). The blocklist itself is kept."] =

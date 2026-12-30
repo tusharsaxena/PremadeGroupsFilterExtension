@@ -95,7 +95,7 @@ addon an earlier suite stood up. A suite that moves process-wide library state (
 one) puts it back in the same case. Keep new suites that way.
 
 To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
-number of entries in the suite list (48 today) and I the suite's place in it. A sweep of every I is
+number of entries in the suite list (49 today) and I the suite's place in it. A sweep of every I is
 the full isolation check; the gate's `--jobs auto` line is what catches a new order dependency.
 
 ## Contracts later tasks build on

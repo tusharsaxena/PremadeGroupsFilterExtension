@@ -151,6 +151,13 @@ function Blocklist.SetNote(key, note)
     return true
 end
 
+--- The stored note of a key, "" for a leader not on the list.
+function Blocklist.Note(key)
+    local s = store()
+    local entry = s and s[key]
+    return entry and tostring(entry.note or "") or ""
+end
+
 --- Every entry, sorted by display name (case-insensitive), as `{ key, name, note, added }` copies.
 --- The list is kept and answered again until the list changes (every change through this module
 --- forgets it), so a caller reads it and never writes it.
