@@ -104,6 +104,25 @@ test("regiontags: a name that is not a plain string gets no tag and raises nothi
     NS.IsConcatSafe = real
 end)
 
+-- TS-1 of docs/test-sim/2026-12-30/: the case above stubs the probe's answer. Here the kit's secret
+-- stands in for the name, its type() answering "string" as the client's does, so the library's own
+-- probe must catch it, and any read of the name raises.
+test("regiontags: a secret name reaching either painter leaves the row as Blizzard wrote it", function()
+    -- red under: drop the IsConcatSafe check in RegionTags.Tag (the realm match raises on the secret).
+    local NS, _, m = T.enableAddon{}
+    local restore = T.installSecretType(m)
+    local ok, err = pcall(function()
+        assertNil(NS.RegionTags.Tag(T.secret("Bob-Barthilas")))
+        assertEqual(searchRow(m, 1, T.secret("Bob-Barthilas"), "X").ActivityName.text, "X")
+        m.applicants[7] = { T.secret("Zed-Barthilas") }
+        local member = { Name = fontString("Zed") }
+        m.LFGListApplicationViewer_UpdateApplicantMember(member, 7, 1, "applied", false)
+        assertEqual(member.Name.text, "Zed")
+    end)
+    restore()
+    if not ok then error(err, 0) end
+end)
+
 test("regiontags: every region bucket has a default color and a color row", function()
     local NS = T.newAddon()
     local H = NS.addon.Settings.Helpers

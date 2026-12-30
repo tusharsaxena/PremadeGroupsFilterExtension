@@ -74,6 +74,12 @@ client does on the fade-out's real Hide.
 [`test-cases.md`](test-cases.md), and its pass count is the README's `[tests]` badge. Regenerate both
 in the change that moves the count (testing-§5).
 
+A leader's or applicant's name can arrive as a secret value. `T.secret(name)` stands in for one, and
+`T.installSecretType(m)` makes `type()` answer "string" for it as the client does; it returns the
+restore function, which the case calls before it ends. The `secret` cases in `test_regiontags`,
+`test_envinject` and `test_blocklist` drive every guard on such a name with the library's own probe
+(TS-1 of `docs/test-sim/2026-12-30/`).
+
 ## Suite order and `--jobs`
 
 `lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs, each with

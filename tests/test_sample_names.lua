@@ -16,7 +16,9 @@ local T = _G.PGFE_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
 
 local SKIP_DIRS = { "libs/", "tests/", "docs/audits/", "docs/reviews/", "docs/automated-tests/",
-                    "docs/perf-analysis/", "docs/revendor/", "docs/superpowers/" }
+                    "docs/perf-analysis/", "docs/revendor/", "docs/superpowers/", "docs/test-sim/",
+                    "docs/settings/", "docs/settings-rework/", "docs/debug-coverage/",
+                    "docs/pre-release-checklist/" }
 local WORDS = { Samples = true, Sampled = true, Sampler = true, Samplers = true, Sampling = true,
                 Mocks = true, Mocked = true, Mocking = true, Mockup = true, Mockups = true }
 
@@ -62,6 +64,19 @@ test("sample names: the guard sees a name literal and lets an English word throu
         "1:Samplehunter,1:Samplerealm")
     assertEqual(table.concat(namesIn("Samples were Mocked, SampleCrowd(n) and MockField"), ","), "")
     assertEqual(table.concat(namesIn("x\npet = 'Mockfang'"), ","), "2:Mockfang")
+end)
+
+-- TS-2 of docs/test-sim/2026-12-30/: a dated bundle quotes the case or the page it graded, names and all.
+test("sample names: every dated store under docs/ is skipped, and the living docs are not", function()
+    -- red under: a store dropped from SKIP_DIRS, or one written so wide that it hides a living doc.
+    for _, dir in ipairs({ "audits", "reviews", "automated-tests", "perf-analysis", "revendor", "superpowers",
+        "test-sim", "settings", "settings-rework", "debug-coverage", "pre-release-checklist" }) do
+        assertTrue(skipped("docs/" .. dir .. "/2026-12-30/01_X.md"), dir)
+    end
+    for _, path in ipairs({ "docs/settings-panel.md", "docs/testing.md", "docs/smoke-tests.md", "README.md",
+        "modules/Panel.lua" }) do
+        assertTrue(not skipped(path), path)
+    end
 end)
 
 test("sample names: no Sample*/Mock* name literal lives outside tests/, libs/ and the frozen bundles", function()

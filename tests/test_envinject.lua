@@ -129,6 +129,24 @@ test("envinject: a protected leader name injects no region", function()
     for _, k in ipairs(NS.Regions.ALL_KEYS) do assertFalse(env[k], k) end
 end)
 
+-- TS-1 of docs/test-sim/2026-12-30/: the same through the kit's secret and the library's own probe.
+test("envinject: a secret leader name injects no region and is never blocked, and nothing raises", function()
+    -- red under: drop the IsConcatSafe clause in Regions.GetRegion (:match raises on the secret).
+    local NS, _, m = T.enableAddon{}
+    m.currentRegion = 1; m.PremadeRegions = nil
+    assertTrue(NS.Blocklist.Add("Bob-Frostmourne"), "the same name is on the list")
+    local restore = T.installSecretType(m)
+    local ok, err = pcall(function()
+        local env = runHook(m, {}, T.secret("Bob-Frostmourne"))
+        assertNil(env.region)
+        for _, k in ipairs(NS.Regions.ALL_KEYS) do assertFalse(env[k], k) end
+        assertEqual(env.pgfe_blocked, false)
+        assertTrue(env.pgfe_on, "the rest of the env is still written")
+    end)
+    restore()
+    if not ok then error(err, 0) end
+end)
+
 -- ── debug lines (C-19 / review PGE-04) ──────────────────────────────────────────────────────────
 
 -- How many console lines carry `needle` (plain find).

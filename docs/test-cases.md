@@ -206,7 +206,7 @@ Total.
 - presets: a PGF part survives a reload
 - presets: on the panel alone in test mode, a preset saves and loads PGF's Dungeons part when the closed dialog was last on Dungeons, and says so once when it never was
 
-### test_envinject.lua (14)
+### test_envinject.lua (15)
 
 - envinject: the module publishes its namespace table
 - envinject: keywords follow PGF's formula
@@ -221,9 +221,10 @@ Total.
 - envinject: the env hook's install result is stored
 - envinject: a non-function PutPremadeRegionInfo leaves the hook off without raising
 - envinject: a protected leader name injects no region
+- envinject: a secret leader name injects no region and is never blocked, and nothing raises
 - envinject: a spec refresh logs the keywords once, and again only when they change
 
-### test_blocklist.lua (25)
+### test_blocklist.lua (26)
 
 - blocklist: names normalize like the Regions module, with the player's realm by default
 - blocklist: add, refuse a duplicate, remove; the list is account-wide with note and date
@@ -236,6 +237,7 @@ Total.
 - blocklist: the search entry menu offers Block, then Unblock, for the listing's leader
 - blocklist: no menu entry without a readable leader, or while stood down
 - blocklist: a protected leader string (concat-unsafe) is never matched, menued or tooltipped
+- blocklist: a secret leader name is never keyed, matched, menued or tooltipped, and nothing raises
 - blocklist: a blocked leader's tooltip says Blocked by PGFE, whether hiding is on or off
 - blocklist: a non-ASCII leader blocked from the menu is matched on every listing they lead and listed under their own spelling
 - blocklist: /pgfe block takes a name and a note; /pgfe unblock takes it off
@@ -251,7 +253,7 @@ Total.
 - blocklist page: Defaults restores the switch and keeps the list
 - blocklist: diagnostics reports the list and both hooks
 
-### test_regiontags.lua (16)
+### test_regiontags.lua (17)
 
 - regiontags: a search row gets the leader's colored region in front of its activity
 - regiontags: a leader on the player's own realm, an unknown realm, an unsupported portal
@@ -262,6 +264,7 @@ Total.
 - regiontags: no tag while stood down, with the setting off, or with PremadeRegions loaded
 - regiontags: the setting is a schema row, on by default
 - regiontags: a name that is not a plain string gets no tag and raises nothing
+- regiontags: a secret name reaching either painter leaves the row as Blizzard wrote it
 - regiontags: every region bucket has a default color and a color row
 - regiontags: the color rows pass the schema check
 - regiontags: a changed color paints the next tag, and reset puts the default back
@@ -678,9 +681,10 @@ Total.
 - fade: with the test mode on, PGF's dialog docks the panel and lets it go alone at full alpha; an OnHide keeps it alone
 - fade: the collapsed panel alone fades in and out as one unit, its title carrying the test-mode word
 
-### test_sample_names.lua (2)
+### test_sample_names.lua (3)
 
 - sample names: the guard sees a name literal and lets an English word through
+- sample names: every dated store under docs/ is skipped, and the living docs are not
 - sample names: no Sample*/Mock* name literal lives outside tests/, libs/ and the frozen bundles
 
 ### test_reset.lua (10)
@@ -882,9 +886,9 @@ Total.
 | test_expression.lua | 22 |
 | test_filters.lua | 12 |
 | test_presets.lua | 23 |
-| test_envinject.lua | 14 |
-| test_blocklist.lua | 25 |
-| test_regiontags.lua | 16 |
+| test_envinject.lua | 15 |
+| test_blocklist.lua | 26 |
+| test_regiontags.lua | 17 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 40 |
 | test_panel.lua | 52 |
@@ -904,7 +908,7 @@ Total.
 | test_skin_verb.lua | 6 |
 | test_testmode.lua | 27 |
 | test_fade.lua | 18 |
-| test_sample_names.lua | 2 |
+| test_sample_names.lua | 3 |
 | test_reset.lua | 10 |
 | test_diagnostics.lua | 8 |
 | test_glyphs.lua | 3 |
@@ -920,4 +924,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **714** |
+| **Total** | **718** |

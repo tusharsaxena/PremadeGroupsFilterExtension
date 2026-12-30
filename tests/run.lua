@@ -78,6 +78,9 @@ _G.PGFE_TEST = Kit.expose{
     loadAddon   = loadAddon,
     root        = root,
     LibStub     = surfaceMock.LibStub,
+    -- The kit's secret-value simulator, for the paths a protected name reaches (tests/_kit/secrets.lua).
+    secret            = Kit.secret,
+    installSecretType = Kit.installSecretType,
 }
 
 -- The diagnostics-dump contract's consumer facts (debug-logging-§14): the kit's cases run through

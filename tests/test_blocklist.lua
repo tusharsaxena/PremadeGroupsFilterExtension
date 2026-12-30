@@ -234,6 +234,31 @@ test("blocklist: a protected leader string (concat-unsafe) is never matched, men
     if not ok then error(err, 0) end
 end)
 
+-- TS-1 of docs/test-sim/2026-12-30/: the same surfaces with the kit's secret, its type() answering
+-- "string" as the client's does, and the library's own probe left in place.
+test("blocklist: a secret leader name is never keyed, matched, menued or tooltipped, and nothing raises", function()
+    -- red under: a Blocklist.Key or leaderOf that drops the NS.IsConcatSafe check.
+    local NS, _, m = T.enableAddon{}
+    local B = NS.Blocklist
+    assertTrue(B.Add("Mockveiled-Samplerealm"), "the same name is on the list")
+    local restore = T.installSecretType(m)
+    local ok, err = pcall(function()
+        local hidden = T.secret("Mockveiled-Samplerealm")
+        assertNil(B.Key(hidden)); assertFalse(B.IsBlocked(hidden))
+        m.searchResults[9] = { leaderName = hidden }
+        assertNil(B.LeaderOf(9))
+        assertEqual(#m.openMenu(TAG, { resultID = 9 }).items, 0, "no menu entry")
+        local tip = { lines = {} }
+        function tip:AddLine(text) self.lines[#self.lines + 1] = text end
+        function tip.Show() end
+        m.LFGListUtil_SetSearchEntryTooltip(tip, 9)
+        assertEqual(#tip.lines, 0, "no tooltip line")
+        assertEqual(B.Count(), 1, "the list is as it was")
+    end)
+    restore()
+    if not ok then error(err, 0) end
+end)
+
 local function tooltip()
     local tip = { lines = {}, shown = 0 }
     function tip:AddLine(text) self.lines[#self.lines + 1] = text end
