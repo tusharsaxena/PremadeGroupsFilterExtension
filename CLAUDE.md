@@ -21,7 +21,8 @@ two things it is:
 2. **A change to the standard itself** — the standard's definition should evolve; the update
    belongs upstream in the WowAddonStandards repo, after which this addon conforms to the new rule.
 
-The newest compliance snapshot is `docs/audits/2026-12-08/` (standard v2.127.0), with the review
+The newest compliance snapshot is `docs/audits/2026-12-30/` (standard v2.153.1; six Low findings,
+PGE-53 to PGE-58). The one before it is `docs/audits/2026-12-08/` (standard v2.127.0), with the review
 bundle `docs/reviews/2026-12-08/`; their findings were fixed in the `PGE-` commits merged from
 `feat/2026-12-08-collection-sweep`. Since then the addon was refreshed to standard v2.129.0 and
 re-vendored to LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`), then v1.130.1

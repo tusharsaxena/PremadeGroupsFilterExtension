@@ -32,7 +32,8 @@ Mythic+ conveniences on top of Premade Groups Filter (PGF), applied through PGF'
 - **Region tags** — the leader's colored server region in front of every Group Finder listing, and
   each applicant's in front of their name: the display half of PremadeRegions, which this addon
   replaces.
-- **Skins** — the panel and the settings follow the Ka0s skin chosen on the Skin tab (LibKa0s);
+- **Skins** — the panel and the library's windows follow the Ka0s skin chosen on the Skin tab (LibKa0s),
+  and so do the settings pages once *Ignore settings panel* (on by default) is unticked;
   WoW Default is the client's look. With EllesmereUI installed, EllesmereUI is a skin source
   (LibKa0s's provider paints the panel in its theme once its conditions hold), and the Skin tab
   points at PGF's own EllesmereUI skin, which matches PGF's window. With that skin loaded and

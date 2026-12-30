@@ -9,7 +9,7 @@ assembled by `Settings.BuildDefaults` in `settings/Schema.lua`.
 | Key | Default | Written by |
 |---|---|---|
 | `enabled` | `true` | The write seam: the *Enable* row, `/pgfe enable|disable`, the launcher menu |
-| `panelCollapsed` | `false` | `modules/Panel.lua` `setCollapsed` (the panel's minimize/maximize button and header strip), outside the write seam: the architecture-§5 row in `docs/ARCHITECTURE.md` -> `## Documented deviations` |
+| `panelCollapsed` | `false` | `modules/Panel.lua` `setCollapsed` (the panel's collapse toggle and header strip), outside the write seam: the architecture-§5 row in `docs/ARCHITECTURE.md` -> `## Documented deviations` |
 | `filtersActive` | `true` | The write seam: *Use the extension's filters* on the General page's *Filters* tab, the panel's first box, `/pgfe set filtersActive`. Its onChange (`Apply.OnFiltersToggled`) removes or rewrites the managed block. Off: Apply refuses (`MSG_INACTIVE`) and `pgfe_on` is false. Separate from `enabled`; not in presets |
 | `showRegionTags` | `true` | The write seam: *Show region tags in the Group Finder*, leading the General page's *Region tags* tab, `/pgfe set showRegionTags`. Read by `modules/RegionTags.lua` on every row paint |
 | `window.fade` | `true` | The write seam: *Fade windows and displays* on the General page's *Window* tab (the library's `O.FadeRows`, LibKa0s#98), `/pgfe set window.fade`. Read live by LibKa0s-Widgets-1.0's fader through `NS.RegisterFade` (`core/PGFE.lua`): the filter panel and the library's windows fade in on show and out on hide. Additive key: no migration |
