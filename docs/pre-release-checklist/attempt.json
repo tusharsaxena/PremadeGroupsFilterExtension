@@ -544,6 +544,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:Tool window scale",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Should the README mention the Tool window scale setting, which it never names?",
+      "evidence": "README.md:125",
+      "before": "The Skins sub-section describes General > Window as fade settings only. The setting (settings/Panel.lua:165) was added after 2.2.0, so this is its first release.",
+      "after": "One sentence added after the fade sentence: \"**Tool window scale** on the same tab makes the debug console, its copy window and the skin picker larger or smaller, from half to double size. The filter panel keeps its own size.\"",
+      "recommendation": "Yes. It is new in this release, and the sub-section stays under its 300-word cap.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
