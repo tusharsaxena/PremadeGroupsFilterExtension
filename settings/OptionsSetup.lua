@@ -125,6 +125,11 @@ if not lib then
     H.IconChooserStandDown = function() end
     H.IconChooserStandUp   = function() end
     H.IconChooserIsStoodDown = function() return false end
+    -- LibKa0s v1.151.0 (OptionsSaveBox 1): the save box. No library, no page drawn: no box is made,
+    -- none has a state, and there is no unsaved text to drop.
+    H.SaveBox              = function() return nil end
+    H.SaveBoxState         = function() return nil end
+    H.DropSaveDrafts       = function() end
     H.PatchAlwaysShowScrollbar = function() end
     H.__pages              = function() return {} end
     H.__panels             = function() return {} end

@@ -687,9 +687,10 @@ Total.
 - sample names: every dated store under docs/ is skipped, and the living docs are not
 - sample names: no Sample*/Mock* name literal lives outside tests/, libs/ and the frozen bundles
 
-### test_reset.lua (10)
+### test_reset.lua (11)
 
 - reset: Reset all settings resets only the active profile
+- reset: a profile switch, copy and reset each drop the boxes' unsaved text, before anything else
 - reset: Reset all settings sweeps the debug console off
 - reset: Reset all settings leaves the minimap button hidden
 - reset: the General page's Defaults leaves the minimap button hidden
@@ -909,7 +910,7 @@ Total.
 | test_testmode.lua | 27 |
 | test_fade.lua | 18 |
 | test_sample_names.lua | 3 |
-| test_reset.lua | 10 |
+| test_reset.lua | 11 |
 | test_diagnostics.lua | 8 |
 | test_glyphs.lua | 3 |
 | test_vendor_sync.lua | 3 |
@@ -924,4 +925,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **718** |
+| **Total** | **719** |

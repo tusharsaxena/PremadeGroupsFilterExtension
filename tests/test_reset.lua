@@ -29,6 +29,27 @@ test("reset: Reset all settings resets only the active profile", function()
     assertFalse(H.Get("filtersActive"), "the other profile keeps its value")
 end)
 
+-- Text typed into a settings box and not saved was typed under the profile that is gone (options-ui-§36).
+test("reset: a profile switch, copy and reset each drop the boxes' unsaved text, before anything else", function()
+    local NS = T.enableAddon()
+    local db, H, order = NS.addon.db, NS.addon.Settings.Helpers, {}
+    db:SetProfile("Other")
+    local drop, hide = H.DropSaveDrafts, NS.HideSkinPicker
+    H.DropSaveDrafts = function(rows)
+        order[#order + 1] = rows == nil and "drop" or "some"
+        return drop(rows)
+    end
+    NS.HideSkinPicker = function(...)
+        order[#order + 1] = "reload"
+        return hide(...)
+    end
+    db:SetProfile("Default")
+    db:CopyProfile("Other")
+    db:ResetProfile()
+    -- red under: no DropSaveDrafts in reloadProfile (core/PGFE.lua), or one after its first step
+    assertEqual(table.concat(order, ","), "drop,reload,drop,reload,drop,reload")
+end)
+
 -- red under: drop the sessionOnly sweep in RestoreAllDefaults
 test("reset: Reset all settings sweeps the debug console off", function()
     local NS = T.enableAddon()

@@ -7,7 +7,8 @@ this addon wears (`skin.*`, the Skin tab) and the attached panel's collapsed sta
 
 - **Where:** Settings → AddOns → Ka0s Premade Groups Filter Extension → Profiles (AceDBOptions), or
   `/pgfe profile [name]`.
-- **What reacts:** `OnProfileChanged`, `OnProfileCopied` and `OnProfileReset` (`core/PGFE.lua`) run
+- **What reacts:** `OnProfileChanged`, `OnProfileCopied` and `OnProfileReset` (`core/PGFE.lua`) first
+  drop the text typed into settings boxes and not saved (`Helpers.DropSaveDrafts`, options-ui-§36), then run
   the migrations, apply the profile's skin, refresh open panels and re-read `enabled` into the
   stand-down latch, so a profile stored as disabled stands the addon down at once. A profile that has
   not closed the first-run skin picker (`skin.pickerSeen` false) then gets it. Each event logs one `[Profile]` / `[Set]` line.
