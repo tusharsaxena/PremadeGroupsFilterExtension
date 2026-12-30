@@ -364,9 +364,10 @@ The env post-hook injects `pgfe_on`, `pgfe_samespec`, `pgfe_sameclassrole`, `pgf
 
 Every `.md` under `docs/` appears in exactly one table below. Out of scope and named once each as
 directories, never row by row: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`,
-`docs/revendor/<date>-v<tag>/`, `docs/settings-rework/<date>/` and `docs/test-sim/<date>/` (the
-settings-rework and the test and sim mode re-look bundles, each frozen once its run completes,
-documentation-§3 from v2.129.0; the kit's prose gate skips both from revision 73),
+`docs/revendor/<date>-v<tag>/`, `docs/settings/<date>/`, `docs/settings-rework/<date>/` and
+`docs/test-sim/<date>/` (the settings review, the older settings-rework and the test and sim mode
+re-look bundles, each frozen once its run completes,
+documentation-§3 from v2.129.0; the kit's prose gate skips the last two from revision 73),
 `docs/superpowers/` (the design specs and implementation plans) and `docs/investigations/`.
 
 ### Required (documentation-§3, Tier 1)
