@@ -469,13 +469,14 @@ Total.
 - layers: every PGFE popup spec restores on hide
 - layers: no strata literal, no absolute level, no direct StaticPopup_Show
 
-### test_settings_layout.lua (17)
+### test_settings_layout.lua (18)
 
 - layout: every stored path, its type and its default are unchanged by item 020
 - layout: the region-tag switch leads the Region tags tab, unheaded, beside its colors
 - layout: the color pickers say what each code means; the tag text is unchanged
 - layout: Reset region tag colors resets the twelve colors only, never the switch
 - layout: the Filters tab holds the extension's switch and says where the filters are
+- layout: the Enable row names the addon within the 40-character label budget
 - layout: the filters switch reads true on both surfaces
 - layout: without EllesmereUI neither the Skin nor the Filters tab carries a PGF skin pointer
 - layout: under EllesmereUI the Skin tab names a missing PGF skin, with its link right under it
@@ -917,7 +918,7 @@ Total.
 | test_panel_layout.lua | 37 |
 | test_window_titles.lua | 3 |
 | test_layers.lua | 9 |
-| test_settings_layout.lua | 17 |
+| test_settings_layout.lua | 18 |
 | test_skinsetup.lua | 23 |
 | test_launcher_skin_entry.lua | 1 |
 | test_skin.lua | 24 |
@@ -946,4 +947,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **736** |
+| **Total** | **737** |

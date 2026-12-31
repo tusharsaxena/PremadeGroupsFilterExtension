@@ -26,7 +26,7 @@ re-render.
 
 - **Master controls** (the first tab), composed by `Helpers.MasterControls` with `frameless = true`
   and no visibility row (the attached panel's visibility is PGF's dialog and category):
-  - *Enable Ka0s Premade Groups Filter Extension* → `enabled` (profile). Drives the `disabled` hold.
+  - *Enable Premade Groups Filter Extension* → `enabled` (profile). Drives the `disabled` hold.
   - *Debug console* → `state.debugConsole` (session-only; the console window).
   - *Minimap button* → `global.minimap.shown`, inverted onto LibDBIcon's `global.minimap.hide`.
     Vetoed out of both resets (launcher-§3).

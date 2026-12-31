@@ -171,6 +171,14 @@ test("layout: the Filters tab holds the extension's switch and says where the fi
         .. "open the Group Finder, choose Dungeons, and it appears below PGF's filters.")
 end)
 
+-- red under: addonName = NS.BRAND in settings/Panel.lua, whose Ka0s takes the label to 43 characters
+test("layout: the Enable row names the addon within the 40-character label budget", function()
+    local NS = T.newAddon()
+    local label = NS.addon.Settings.Helpers.FindSchema("enabled").label
+    assertEqual(label, "Enable Premade Groups Filter Extension")
+    assertTrue(#label <= 40, "options-ui-§35's label budget")
+end)
+
 test("layout: the filters switch reads true on both surfaces", function()
     local NS = T.newAddon()
     local L = NS.L

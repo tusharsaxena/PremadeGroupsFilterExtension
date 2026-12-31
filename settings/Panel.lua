@@ -53,7 +53,7 @@ end
 local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     prefix           = "",
     page             = "general",
-    addonName        = NS.BRAND,
+    addonName        = NS.BRAND_SHORT,   -- with Ka0s the Enable label passes 40 characters (options-ui-§35)
     frameless        = true,
     omit             = { visibility = true },
     debugConsolePath = "state.debugConsole",

@@ -12,7 +12,7 @@ takes the next free number in its theme and a retired number is never reused.
 |---|---|---|
 | INSTALL-1..3 | Install | Load with and without PGF, reload, first run |
 | SLASH-1..4 | Slash | `/pgfe` verbs, help, the long alias, `/pgfe skin` |
-| PANEL-1..9 | Settings panel | Landing page, General page, Defaults, the General page's layout after item 020, the Filters tab's note line, Master controls after the Sim checkbox re-cut (and, since R7-PG, its Test mode box), the note gaps, the region color tooltips' dependent-row tail (settings rework 2026-12-09), tab switches and window titles on LibKa0s v1.138.0 (#160, #140) |
+| PANEL-1..10 | Settings panel | Landing page, General page, Defaults, the General page's layout after item 020, the Filters tab's note line, Master controls after the Sim checkbox re-cut (and, since R7-PG, its Test mode box), the note gaps, the region color tooltips' dependent-row tail (settings rework 2026-12-09), tab switches and window titles on LibKa0s v1.138.0 (#160, #140), the Enable label (settings review 2026-12-30) |
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
 | COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
@@ -139,6 +139,10 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
   the console narrow → the title shortens with an ellipsis and never runs under a mark. **Fail:** a
   blank or stale tab body, a lost value, a clipped or overlapping title, or a Lua error.
   Result: owner reported pass (2026-12-25)
+- **PANEL-10. The Enable label (settings review 2026-12-30, D-2, Retail).** Settings → General → *Master
+  controls* → the first box reads *Enable Premade Groups Filter Extension*, without Ka0s, on one line. Untick
+  it → the addon stands down as before; tick it → it is back. Fail: Ka0s in the label, a label that wraps
+  or is cut off, or a Lua error. Result:
 
 ## Test mode
 
@@ -1394,3 +1398,5 @@ Owed from the LibKa0s v1.148.0 re-vendor (`docs/revendor/2026-12-28-v1.148.0/`, 
 Owed from the LibKa0s v1.149.0 re-vendor (`docs/revendor/2026-12-29-v1.149.0/`, R2-PG of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`, 2026-12-29): FADE-13 (the windows Tool window scale's tooltip names), new.
 
 Owed from the save box run (Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`, SB-PGFE-01 and SB-PGFE-02, `docs/revendor/2026-12-31-v1.151.0/`, 2026-12-31): BLOCK-12 and BLOCK-13, new. No check of the library's own text rows: this addon draws none.
+
+Owed from the settings review (`docs/settings/2026-12-30/`, 2026-12-31): PANEL-10 (D-2), new.
