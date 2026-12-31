@@ -527,7 +527,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: Remove it. Nothing reads it, and the local value stays.",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEAD:core/SkinSetup.lua:NS.SkinPaintAce",

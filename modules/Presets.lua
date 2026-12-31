@@ -73,7 +73,6 @@ end
 -- options. A preset with no pgf key (saved before PGFE-27) leaves PGF untouched.
 
 local PGF_PART_VERSION = 1
-Presets.PGF_PART_VERSION = PGF_PART_VERSION
 
 -- The note key (a NS.L key) and its format argument when PGF's part cannot be read or written now.
 local function pgfBlocked(loading)
