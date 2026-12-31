@@ -54,7 +54,7 @@ core\Constants.lua
 core\WidgetsSetup.lua
 # LOAD-BEARING: publishes NS.MediaFont, which core\PGFE.lua resolves NS.FONT_MONO from at load.
 core\MediaSetup.lua
-# Conventional: NS.Compat is read inside functions only.
+# LOAD-BEARING: publishes NS.Compat, whose IsAddOnLoaded settings\Panel.lua takes at file scope.
 core\Compat.lua
 # Conventional: NS.Meta / NS.Version are read inside functions only.
 core\EnvSetup.lua
@@ -134,8 +134,10 @@ settings\Panel.lua
 # LOAD-BEARING: captures NS.SchemaRuntime.Get/Set/FindRow/ApplyDefault (settings\Schema.lua) and
 # NS.Version (core\EnvSetup.lua) at load.
 settings\Slash.lua
-# Conventional: the Blocked Leaders page (PGFE-3); registers after General's and before Profiles',
-# reading NS.Blocklist (modules\Blocklist.lua) at render time.
+# LOAD-BEARING: reads NS.addon, NS.C (defaults\Profile.lua) and Settings.Helpers
+# (settings\OptionsSetup.lua) and calls NS.SchemaRuntime.AddRows (settings\Schema.lua) at file scope.
+# Its RegisterOptionsPage call queues the Blocked Leaders page (PGFE-3) after General's
+# (settings\Panel.lua) and before Profiles'.
 settings\Blocklist.lua
 # LAST, so its RegisterOptionsPage call queues behind General's (options-ui-§3).
 settings\Profiles.lua
