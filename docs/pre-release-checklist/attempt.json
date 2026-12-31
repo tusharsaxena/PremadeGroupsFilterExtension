@@ -608,6 +608,38 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "PGE-60",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Low, standalone-windows MUST, new in standard v2.154.0 (plan step S8): may the filter panel's key level and maximum age boxes keep saving when you leave them, written down as an accepted exception to the new save box rule?",
+      "evidence": "modules/PanelRows.lua:316",
+      "before": "Both number boxes save on Enter and when you click elsewhere, with no Save button and no sign of what is saved. The new rule allows only Enter or a Save button, and no exception is written down.",
+      "after": "The boxes work as they do today, and the list of accepted deviations in docs/ARCHITECTURE.md says why: they hold two or three digits, the library's Save button is wider than the box, and a level typed just before Apply has to count.",
+      "recommendation": "Yes. One table row, and nothing changes in the game. The other choice is the library's save box on both rows, which needs more room and would ignore a number typed just before Apply.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "PGE-61",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Low, documentation-§5 MUST (plan step S9): should the docs stop counting a third number box, the minimum score, that the filter panel no longer has?",
+      "evidence": "docs/panel-chrome.md:65",
+      "before": "The tooltip table and smoke check APPLY-19 say three number boxes, and smoke check APPLY-15 names a min score box. The panel has two: key level and maximum age.",
+      "after": "All three places describe the two boxes the panel has. The results you marked stay as they are.",
+      "recommendation": "Yes. Three words in two documents.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
