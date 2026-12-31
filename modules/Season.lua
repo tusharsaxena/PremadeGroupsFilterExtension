@@ -38,7 +38,22 @@ function Season.RequestOnce()
     if C_MythicPlus and C_MythicPlus.RequestMapInfo then
         requested = true
         C_MythicPlus.RequestMapInfo()
+        -- Only while the data is missing: a resend after a loading screen with the data there is routine.
+        if not lastFull then NS.Debug("Season", "data requested") end
     end
+end
+
+-- One line when the data arrives, goes, or its best levels change. The gate is asked first, so the
+-- levels are compared only while logging is on.
+local function logSeason(list)
+    if not (NS.State and NS.State.debug) then return end
+    if not list then return NS.DebugChanged("season.data", "Season", "waiting for data") end
+    local low, high
+    for _, d in ipairs(list) do
+        low = math.min(low or d.bestTimed, d.bestTimed)
+        high = math.max(high or d.bestTimed, d.bestTimed)
+    end
+    NS.DebugChanged("season.data", "Season", "%s dungeons, best timed %s to %s", #list, low, high)
 end
 
 --- Re-arm the request: the next RequestOnce sends again. Called on a rollover and on every
@@ -59,7 +74,10 @@ function Season.GetDungeons()
         Season.ResetRequest()
     end
     Season.RequestOnce()
-    if not full then return nil end
+    if not full then
+        logSeason(nil)
+        return nil
+    end
     local list = {}
     for _, cmID in ipairs(ids) do
         local name, _, _, _, _, mapID = C_ChallengeMode.GetMapUIInfo(cmID)
@@ -70,5 +88,6 @@ function Season.GetDungeons()
             bestTimed = intime and intime.level or 0,
         }
     end
+    logSeason(list)
     return list
 end

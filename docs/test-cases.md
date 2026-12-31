@@ -129,7 +129,7 @@ Total.
 - targeting: SmartLevel is the lowest best timed level + 1
 - targeting: SmartLevel counts never-timed as 0, clamps to 2..40, nil without rows
 
-### test_season.lua (8)
+### test_season.lua (9)
 
 - season: the module publishes its namespace table
 - season: nil map table → nil (loading)
@@ -139,6 +139,7 @@ Total.
 - season: unknown mapID falls back to initials
 - season: Apply with no panel still requests season data
 - season: short names fall back to initials without PGF's keyword table
+- debug: the season data's request, its wait and its arrival each write one line, on change only
 
 ### test_expression.lua (22)
 
@@ -907,7 +908,7 @@ Total.
 | test_disabled.lua | 22 |
 | test_regions.lua | 14 |
 | test_targeting.lua | 9 |
-| test_season.lua | 8 |
+| test_season.lua | 9 |
 | test_expression.lua | 22 |
 | test_filters.lua | 15 |
 | test_presets.lua | 23 |
@@ -950,4 +951,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **740** |
+| **Total** | **741** |
