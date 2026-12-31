@@ -379,7 +379,7 @@ and `docs/superpowers/` (the design specs and implementation plans).
 | `scope.md` | What the addon is for, and what it deliberately leaves to PGF or does not do |
 | `module-map.md` | Every non-vendored file, its responsibility, and the TOC load order |
 | `schema.md` | The SavedVariables shape, every default, and the migration path |
-| `settings-panel.md` | The `Page \| Covers` table and the page → tab → row tree |
+| `settings-panel.md` | The `Page \| Covers` table, the page → tab → row tree, and what is fixed by design |
 | `data-flow.md` | Apply as a pipeline: options in, PGF state and expression out, search |
 | `common-tasks.md` | Recipes for the changes made most often here |
 
