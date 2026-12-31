@@ -78,7 +78,9 @@ corner of its control, and the addon's own Lua carries no `ANCHOR_*` owner but `
 - **The launcher's right-click menu** (`MenuUtil.CreateContextMenu`, launcher-§2) and a LibDataBroker
   display's bar: the client's menu and the display place those.
 - **PGF's dialog and Blizzard's Group Finder frames**, the listings' leader and group tooltips among
-  them: the client and PGF place them, and this addon writes no line onto them.
+  them: the client and PGF place them. This addon only adds one line, *Blocked by PGFE*, to a blocked
+  leader's listing tooltip (`Blocklist.OnSearchEntryTooltip`, `modules/Blocklist.lua`, PGFE-3), and
+  leaves the tooltip where it is.
 
 ## Frame layering
 

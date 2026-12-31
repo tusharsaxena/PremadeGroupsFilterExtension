@@ -48,7 +48,9 @@ re-render.
 - **Filters** (the second tab; its own group, `FILTER_ROWS` in `settings/Panel.lua`, rendered by the
   library's default tab body):
   - *Enable the extension's filters* → `filtersActive` (profile). The attached panel's first box
-    writes the same path. Off removes the managed block from PGF's expression; on writes it back.
+    writes the same path. With PGF's Dungeons panel open, off runs Clear (the managed
+    block goes and the dungeon checkboxes are put back) and on runs Apply without a search; otherwise
+    nothing is written, and `pgfe_on` keeps a block left there neutral while it is off.
     Separate from *Enable*: the addon stays up and the panel stays shown.
   - A schema `note` row, drawn dim at full width, with no path, so `/pgfe list` and both resets skip
     it: "The filter options are on the panel under Premade Groups Filter's window: open the Group

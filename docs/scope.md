@@ -28,7 +28,8 @@ Mythic+ conveniences on top of Premade Groups Filter (PGF), applied through PGF'
   (owner ruling 2026-12-13, PGFE-3). *Hide blocked leaders* shows them again without emptying the list.
 - **Tooltips** — every option, dropdown and button explains itself on hover; a dropdown's tooltip names its entries.
 - **Enable the extension's filters** — one switch (panel and settings page) that takes the addon's
-  block out of PGF's expression without turning the addon off, and puts it back.
+  block out of PGF's expression without turning the addon off, and puts it back. With PGF's Dungeons
+  panel open, off is a Clear and on is an Apply without the search, so the dungeon checkboxes follow too.
 - **Region tags** — the leader's colored server region in front of every Group Finder listing, and
   each applicant's in front of their name: the display half of PremadeRegions, which this addon
   replaces.
@@ -45,7 +46,8 @@ Mythic+ conveniences on top of Premade Groups Filter (PGF), applied through PGF'
   so it can be seen and skinned without the Group Finder; session-only, refused and ended in combat.
   No simulator ships ([`testing.md`](testing.md) → *Test mode and simulator* says why).
 - **Apply** writes PGF's dungeon checkboxes and a marked block in PGF's Advanced Filter Expression,
-  then runs PGF's search. **Clear** removes only the marked block.
+  then runs PGF's search. **Clear** removes the marked block, leaving the player's
+  own expression text, and puts the dungeon checkboxes back as they were before Apply changed them (PGE-50).
 
 ## What it deliberately does not do
 
