@@ -31,7 +31,7 @@ local function done(tag, ok, key, ...)
     if ok then
         NS.Debug(tag, "ok: %s", key)
     elseif key == "MSG_NO_PGF" then
-        NS.Debug(tag, "refused: %s (missing %s)", key, tostring((...)))
+        NS.Debug(tag, "refused: %s (missing %s)", key, (...))
     else
         NS.Debug(tag, "refused: %s", key)
     end
@@ -85,8 +85,8 @@ function Apply.Run(opts)
     NS.Bridge.SetExpression(text)
     NS.Bridge.Commit()
     Apply.LastRange = targets and NS.Targeting.RangeText(f.keyLevel) or nil
-    NS.Debug("Apply", "wrote %s dungeon rows, %d expr chars, range %s", tostring(ticked or "untouched"),
-        #text, tostring(Apply.LastRange))
+    NS.Debug("Apply", "wrote %s dungeon rows, %d expr chars, range %s", ticked or "untouched",
+        #text, Apply.LastRange)
     if opts and opts.search then
         NS.Debug("Apply", "search")
         NS.Bridge.Search()

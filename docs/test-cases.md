@@ -209,7 +209,7 @@ Total.
 - presets: a PGF part survives a reload
 - presets: on the panel alone in test mode, a preset saves and loads PGF's Dungeons part when the closed dialog was last on Dungeons, and says so once when it never was
 
-### test_envinject.lua (15)
+### test_envinject.lua (16)
 
 - envinject: the module publishes its namespace table
 - envinject: keywords follow PGF's formula
@@ -226,6 +226,7 @@ Total.
 - envinject: a protected leader name injects no region
 - envinject: a secret leader name injects no region and is never blocked, and nothing raises
 - envinject: a spec refresh logs the keywords once, and again only when they change
+- debug: with logging off the spec, Apply, blocklist and profile lines build and count nothing
 
 ### test_blocklist.lua (27)
 
@@ -909,7 +910,7 @@ Total.
 | test_expression.lua | 22 |
 | test_filters.lua | 15 |
 | test_presets.lua | 23 |
-| test_envinject.lua | 15 |
+| test_envinject.lua | 16 |
 | test_blocklist.lua | 27 |
 | test_save_boxes.lua | 12 |
 | test_regiontags.lua | 17 |
@@ -948,4 +949,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **738** |
+| **Total** | **739** |

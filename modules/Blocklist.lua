@@ -96,10 +96,17 @@ end
 local kept = { store = nil, list = nil }
 local function forget() kept.store, kept.list = nil, nil end
 
+-- The line of a block or unblock. The gate is asked first, so the list is counted only while logging
+-- is on.
+local function logChanged(what, display)
+    if not (NS.State and NS.State.debug) then return end
+    NS.Debug("Blocklist", "%s %s (%d listed)", what, display, Blocklist.Count())
+end
+
 -- After a change: PGF filters the shown results again, the settings page redraws.
 local function changed(what, display)
     forget()
-    NS.Debug("Blocklist", "%s %s (%d listed)", what, tostring(display), Blocklist.Count())
+    logChanged(what, display)
     NS.Bridge.Refilter()
     local S = NS.addon.Settings
     if S and S.RefreshBlocklistPage then S.RefreshBlocklistPage() end

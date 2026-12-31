@@ -170,3 +170,47 @@ test("envinject: a spec refresh logs the keywords once, and again only when they
     assertEqual(logged(NS, "[Env] spec=elemental_shamans classRole=dps_shamans"), 1)
     assertEqual(logged(NS, "[Env] spec="), 2)
 end)
+
+-- DC-1 of docs/debug-coverage/2026-12-30/ (debug-logging-§4). `tostring` is counted where an addon file
+-- calls it, through the environment its chunks read.
+test("debug: with logging off the spec, Apply, blocklist and profile lines build and count nothing", function()
+    -- red under: tostring() in the arguments of any of the five calls, or Blocklist.Count() ahead of the
+    -- debug check.
+    local NS, _, m = T.enableAddon{ specID = 253, role = "DAMAGER", classFile = "HUNTER" }
+    m.mapTable = { 586 }
+    m.mapUIInfo[586] = { name = "D586", mapID = 586 }
+    NS.Filters.Get().smartKeyLevel = false
+    local FILES = { ["modules/EnvInject.lua"] = true, ["modules/Apply.lua"] = true,
+        ["modules/Blocklist.lua"] = true, ["core/PGFE.lua"] = true }
+    local built, counted = {}, 0
+    local realCount = NS.Blocklist.Count
+    NS.Blocklist.Count = function(...) counted = counted + 1; return realCount(...) end
+    rawset(m, "tostring", function(v)
+        local at = debug.getinfo(2, "Sl")
+        local file = at.source:gsub("^@", ""):gsub("^%./", "")
+        if FILES[file] then built[#built + 1] = file .. ":" .. at.currentline end
+        return tostring(v)
+    end)
+    local function play()
+        for _ = 1, 100 do NS.EnvInject.RefreshPlayer() end
+        assertTrue((NS.Apply.Run{}), "an Apply that writes")
+        m.inCombat = true; NS.Apply.Run{}; m.inCombat = false
+        local refresh = m.pgf.dialog.RefreshButton
+        m.pgf.dialog.RefreshButton = nil; NS.Apply.Run{}; m.pgf.dialog.RefreshButton = refresh
+        NS.Blocklist.Add("Samplebob-Samplerealm"); NS.Blocklist.Remove("Samplebob-Samplerealm")
+        NS.addon.db:SetProfile("Alt"); NS.addon.db:SetProfile("Default")
+    end
+    NS.State.debug = false
+    play()
+    assertEqual(table.concat(built, " "), "", "no text is built while logging is off")
+    assertEqual(counted, 0, "the blocklist is not counted while logging is off")
+    assertEqual(#NS.DebugLog.buffer, 0, "no line is written while logging is off")
+    NS.State.debug = true
+    play()
+    -- The lines read as before.
+    assertEqual(logged(NS, "[Env] spec=beastmastery_hunters classRole=dps_hunters"), 1)
+    assertEqual(logged(NS, "[Apply] refused: MSG_NO_PGF (missing Dialog.RefreshButton)"), 1)
+    assertEqual(logged(NS, "[Blocklist] blocked Samplebob-Samplerealm (1 listed)"), 1)
+    assertEqual(logged(NS, "[Blocklist] unblocked Samplebob-Samplerealm (0 listed)"), 1)
+    assertEqual(logged(NS, "[Profile] switched to 'Alt'"), 1)
+end)

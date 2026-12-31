@@ -48,9 +48,9 @@ function EnvInject.RefreshPlayer()
     local _, classFile = UnitClass("player")
     player.spec, player.classRole = EnvInject.PlayerKeywords(specID, role, classFile,
         NS.Bridge.Specializations())
-    -- Written on a change only: the refresh runs on every spec event and every stand-up.
-    NS.DebugChanged("env.spec", "Env", "spec=%s classRole=%s", tostring(player.spec),
-        tostring(player.classRole))
+    -- Written on a change only: the refresh runs on every spec event and every stand-up. The values go
+    -- as they are; the console turns them into text, and only while logging is on.
+    NS.DebugChanged("env.spec", "Env", "spec=%s classRole=%s", player.spec, player.classRole)
 end
 
 local function injectRegions(env, leaderName)
