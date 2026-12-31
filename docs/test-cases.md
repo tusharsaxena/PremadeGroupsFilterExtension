@@ -357,7 +357,7 @@ Total.
 - apply: a second Apply keeps the first snapshot, so Clear still restores the player's picks
 - apply: a refused Apply takes no snapshot, and a Clear with none leaves the ticks alone
 
-### test_panel.lua (52)
+### test_panel.lua (53)
 
 - panel: the module publishes its namespace table
 - panel: anchored under PGF dialog, both edges
@@ -411,6 +411,7 @@ Total.
 - panel: visibility logs on change only, and again after a stand-down
 - panel: the flat dropdowns' pixel watch post-hooks no SetScale on PGF's dialog or PVEFrame
 - panel: a changed docked scale re-lays the pixel edges once, and an unchanged one not at all
+- debug: a hidden panel says why, before it was ever built too, and only when it changes
 
 ### test_panel_layout.lua (37)
 
@@ -916,7 +917,7 @@ Total.
 | test_regiontags.lua | 17 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 40 |
-| test_panel.lua | 52 |
+| test_panel.lua | 53 |
 | test_panel_layout.lua | 37 |
 | test_window_titles.lua | 3 |
 | test_layers.lua | 9 |
@@ -949,4 +950,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **739** |
+| **Total** | **740** |

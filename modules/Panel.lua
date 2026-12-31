@@ -635,9 +635,21 @@ local function keepDockedWidth(f, dialog)
     f.dockedWidth = positive(w) or f.dockedWidth
 end
 
-local function visibilityLine(alone, want)
-    if alone then return "shown alone (test mode)" end
-    return want and "shown" or "hidden"
+-- Why the panel is not shown: the checks of dialogShowsPanel, asked again for the debug line.
+local function hiddenLine()
+    if stoodDown() then return "hidden: the addon is off" end
+    if not NS.Bridge.IsDialogShown() then return "hidden: Premade Groups Filter's window is closed" end
+    if not NS.Bridge.IsDungeonCategory() then return "hidden: another category" end
+    return "hidden: minimized"
+end
+
+-- Written on a change only: the dialog hook and PLAYER_ENTERING_WORLD re-run this often. The gate is
+-- asked first, so nothing is looked up while logging is off.
+local function logVisibility(alone, want)
+    if not (NS.State and NS.State.debug) then return end
+    local line = want and "shown" or hiddenLine()
+    if alone then line = "shown alone (test mode)" end
+    NS.DebugChanged("panel.vis", "Panel", line)
 end
 
 -- The dialog's effective scale is above the pixel stop, so a change to it reaches no hook: re-lay the
@@ -662,6 +674,7 @@ function Panel.UpdateVisibility()
     if want and not Panel.frame then Panel.Create() end
     if not Panel.frame then
         if t then timing = nil end
+        logVisibility(alone, want)
         return
     end
     local f = Panel.frame
@@ -670,8 +683,7 @@ function Panel.UpdateVisibility()
     if docked then keepDockedWidth(f, dialog) end
     NS.FadeSetShown(f, want)
     if want then relayPixels(f, dialog) else dockOnceHidden(f, dialog) end
-    -- Written on a change only: the dialog hook and PLAYER_ENTERING_WORLD re-run this often.
-    NS.DebugChanged("panel.vis", "Panel", visibilityLine(alone, want))
+    logVisibility(alone, want)
     if want then Panel.Refresh() end
     doneTimer(t)
 end

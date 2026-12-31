@@ -708,3 +708,35 @@ test("panel: a changed docked scale re-lays the pixel edges once, and an unchang
     Core.RefreshPixels = orig
     m.UIParent.GetEffectiveScale = uiScale
 end)
+
+-- DC-2 of docs/debug-coverage/2026-12-30/ (debug-logging-§8, §9).
+test("debug: a hidden panel says why, before it was ever built too, and only when it changes", function()
+    -- red under: `hidden` with no reason, or a return ahead of the line while no panel is built.
+    local NS, _, m = T.enableAddon{}
+    local d, dungeons = m.pgf.dialog, m.pgf.panel
+    local CLOSED = "[Panel] hidden: Premade Groups Filter's window is closed"
+    local function look(shown, id, active)
+        d.shown, d.activeId, d.activePanel = shown, id, active
+        for _ = 1, 100 do NS.Panel.UpdateVisibility() end
+    end
+    d.shown = false
+    NS.State.debug = false
+    look(false, "c2f4", dungeons)
+    assertEqual(#NS.DebugLog.buffer, 0, "nothing with logging off")
+    NS.State.debug = true
+    look(false, "c2f4", dungeons)
+    assertEqual(NS.Panel.frame, nil, "no panel yet")
+    assertEqual(logged(NS, CLOSED), 1)
+    look(true, "c3f0", { name = "raid" })
+    assertEqual(logged(NS, "[Panel] hidden: another category"), 1)
+    look(true, "c2f4", { name = "mini" })
+    assertEqual(logged(NS, "[Panel] hidden: minimized"), 1)
+    assertEqual(NS.Panel.frame, nil, "still no panel")
+    look(true, "c2f4", dungeons)
+    assertEqual(logged(NS, "[Panel] shown"), 1)
+    look(true, "c2f4", { name = "mini" })
+    assertEqual(logged(NS, "[Panel] hidden: minimized"), 2, "and again once the panel exists")
+    look(false, "c2f4", dungeons)
+    assertEqual(logged(NS, CLOSED), 2)
+    assertEqual(logged(NS, "[Panel] "), 6, "one line per change, none for the repeats")
+end)
