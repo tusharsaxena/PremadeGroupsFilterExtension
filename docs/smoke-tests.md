@@ -528,7 +528,7 @@ substitute its numbers.
   return, the edge looks exactly as before folding, and the arrow flips back. Result: pass (owner-marked 2026-10-30)
   The metal-panel version passed, owner-marked 2026-10-10; expectation changed 2026-10-30 (the metal
   header strip and its arrows retired with the metal panel), re-check owed.
-- **APPLY-15. Layout.** Expanded, no label is covered by its input box (key level, min score, max
+- **APPLY-15. Layout.** Expanded, no label is covered by its input box (key level, max
   age) or by the Smart checkbox. The Smart checkbox sits about 60px right of the level box, and its
   text is as far from its box as every other row's text is from its own box; the readout (`AOF 13  RLP 13 …`) is one line, not cut off, and the
   gap from it to the Server regions row matches the gap between the other rows. The Server regions,
@@ -551,7 +551,7 @@ substitute its numbers.
 - **APPLY-19. Tooltips.** Hover each checkbox row, on the box and on its label → a tooltip names
   the option and says what it does (Untimed dungeons, Smart, Server regions, Playstyle,
   Composition, Experienced leader, Maximum group age); clicking the label
-  toggles the box. Hover the three number boxes, the four dropdown buttons, Save, Save
+  toggles the box. Hover the two number boxes, the four dropdown buttons, Save, Save
   as…, Delete, Apply, Clear and the copy field → each has a tooltip. Open the Server regions, Playstyle
   and Composition menus and hover each row, *Any* included → the row names the entry and says what it
   does (OCE: Oceanic realms, in the Sydney data center); the button's own tooltip no longer lists the
