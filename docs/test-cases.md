@@ -184,7 +184,7 @@ Total.
 - filters: Smart writes a line only when it moves the key level
 - filters: with logging off a change writes no line and builds no text
 
-### test_presets.lua (23)
+### test_presets.lua (24)
 
 - presets: save/load round-trip is a deep copy into the same table
 - presets: list sorted, delete, bad names, missing
@@ -209,6 +209,7 @@ Total.
 - presets: in combat a load skips the PGF part with one note; a save still reads it
 - presets: a PGF part survives a reload
 - presets: on the panel alone in test mode, a preset saves and loads PGF's Dungeons part when the closed dialog was last on Dungeons, and says so once when it never was
+- debug: a preset choice dropped at login, and a missing env hook, appear once logging is turned on
 
 ### test_envinject.lua (17)
 
@@ -917,7 +918,7 @@ Total.
 | test_season.lua | 9 |
 | test_expression.lua | 22 |
 | test_filters.lua | 15 |
-| test_presets.lua | 23 |
+| test_presets.lua | 24 |
 | test_envinject.lua | 17 |
 | test_blocklist.lua | 28 |
 | test_save_boxes.lua | 12 |
@@ -957,4 +958,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **747** |
+| **Total** | **748** |

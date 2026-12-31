@@ -105,6 +105,7 @@ if not EnvInject.hooked then
     -- Check() returns only `true` when every seam is truthy, yet InstallEnvHook also refuses a
     -- PutPremadeRegionInfo that is not a function; name that case rather than pass tostring() nothing.
     local ok, missing = NS.Bridge.Check()
-    NS.Debug("Env", "env hook not installed: %s",
-        ok and "PutPremadeRegionInfo not a function" or tostring(missing))
+    -- Held until logging is turned on: at load it is always off.
+    NS.DebugAtEnable("Env", "env hook not installed: %s",
+        ok and "PutPremadeRegionInfo not a function" or missing)
 end

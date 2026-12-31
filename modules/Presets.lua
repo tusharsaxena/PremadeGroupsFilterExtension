@@ -43,7 +43,8 @@ function Presets.PruneSelection()
     local name = char().selectedPreset
     if name ~= nil and store()[name] == nil then
         char().selectedPreset = nil
-        NS.Debug("Preset", "selection '%s' pruned: gone from the registry", name)
+        -- Held until logging is turned on: at login it is always off.
+        NS.DebugAtEnable("Preset", "selection '%s' pruned: gone from the registry", name)
     end
 end
 
