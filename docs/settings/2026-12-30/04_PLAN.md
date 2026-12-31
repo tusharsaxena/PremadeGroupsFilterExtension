@@ -36,5 +36,5 @@ All fixes keep every stored path. *Commit* is the subject's first word.
 | D-1 | SC-1 | fixed, all fifteen | `docs/settings-panel.md` | none, a document | none | done | `D-1` |
 | D-2 | SR-1 | fix | `settings/Panel.lua` | `test_settings_layout` | PANEL-10 | done | `D-2` |
 | D-3 | SR-2, SR-3, SR-4 | fix both | `locales/enUS.lua` | `test_settings_layout` | APPLY-34 | done | `D-3` |
-| D-4 | SR-5 | fix | `locales/enUS.lua` | `test_settings_layout` | PANEL-11 | open | |
+| D-4 | SR-5 | fix | `locales/enUS.lua` | `test_settings_layout` | PANEL-11 | done | `D-4` |
 | D-5 | SR-6, SR-7 | fix | `locales/enUS.lua`, `settings/Blocklist.lua` | `test_settings_layout` | BLOCK-14 | open | |

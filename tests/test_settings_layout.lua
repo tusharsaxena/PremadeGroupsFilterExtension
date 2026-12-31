@@ -194,7 +194,7 @@ test("layout: the filters switch reads true on both surfaces", function()
         .. "not turn the addon itself off. Default: on.")
     assertEqual(L.SHOW_REGION_TAGS_TOOLTIP, "Put the group leader's region tag (OCE, LA, CHI, ENG, GER, ...) "
         .. "in front of each Group Finder listing, and each applicant's tag in front of their name. Does "
-        .. "nothing while PremadeRegions is loaded, which shows the same tag.")
+        .. "nothing while PremadeRegions is loaded, which shows the same tag. Default: on.")
     assertEqual(L.REGIONS, "Server regions", "the panel's filter keeps its name")
 end)
 
