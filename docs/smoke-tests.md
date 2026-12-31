@@ -16,7 +16,7 @@ takes the next free number in its theme and a retired number is never reused.
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
 | COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
-| DIAG-1..10 | Diagnostics | The log and the report after the debug coverage check (DIAG-9, DIAG-10); Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0), the bare-name titles (WT-PGFE), the TIMING lines and the timing section (PL-R, 2026-12-20), diagnostics queued behind a filling report (LibKa0s#154) |
+| DIAG-1..11 | Diagnostics | The log and the report after the debug coverage check (DIAG-9 to DIAG-11); Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0), the bare-name titles (WT-PGFE), the TIMING lines and the timing section (PL-R, 2026-12-20), diagnostics queued behind a filling report (LibKa0s#154) |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | FADE-1..13 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0); the test mode's own paths with the fade (`docs/test-sim/2026-12-16/`); Tool window scale and a composed row's default sentence (RV-PG, LibKa0s v1.148.0); the windows Tool window scale's tooltip names (R2-PG, LibKa0s v1.149.0) |
 | TEST-1..9 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138), presets with PGF's part on the panel alone (TS-5 of the test-sim re-look, 2026-12-14) |
@@ -349,6 +349,11 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   shown=true` (the last two added for TS-2 of `docs/test-sim/2026-12-31/`). `/pgfe disable` and run it → the section is still there
   with `panel shown=false`. Fail: a value that is not what is on screen, a box that lost its text, or a Lua
   error. Result:
+- **DIAG-11. The versions of the addons this one reads (DC-1 of `docs/debug-coverage/2026-12-31/`, 2026-12-31,
+  Retail).** `/pgfe diagnostics` → `PremadeGroupsFilter version=` gives the version the AddOns list shows for
+  Premade Groups Filter, and `PremadeRegions loaded=true version=` the one for PremadeRegions. Without
+  PremadeRegions installed that line reads `loaded=false version=none`. Fail: a version that differs from the
+  AddOns list, `nil`, or a Lua error. Result:
 
 ## Window fade
 
@@ -1424,4 +1429,4 @@ Owed from the LibKa0s v1.149.0 re-vendor (`docs/revendor/2026-12-29-v1.149.0/`, 
 
 Owed from the settings review (`docs/settings/2026-12-30/`, 2026-12-31): PANEL-10 (D-2), APPLY-34 (D-3), PANEL-11 (D-4) and BLOCK-14 (D-5), new.
 
-Owed from the debug coverage check (`docs/debug-coverage/2026-12-30/`, 2026-12-31): DIAG-9 (DC-2 to DC-5), DIAG-10 (DC-10) and BLOCK-15 (DC-7), new.
+Owed from the debug coverage check (`docs/debug-coverage/2026-12-30/`, 2026-12-31): DIAG-9 (DC-2 to DC-5), DIAG-10 (DC-10) and BLOCK-15 (DC-7), new. From the check after it (`docs/debug-coverage/2026-12-31/`, 2026-12-31): DIAG-11 (DC-1), new.

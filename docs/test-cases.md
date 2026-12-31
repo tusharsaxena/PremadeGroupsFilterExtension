@@ -721,11 +721,13 @@ Total.
 - reset: the popup's accept, opened from the settings, is refused in combat
 - reset: /pgfe resetall's popup keeps the slash rule and resets in combat
 
-### test_diagnostics.lua (12)
+### test_diagnostics.lua (14)
 
 - diagnostics: dependencies reports the PGF seams as present
 - diagnostics: dependencies reports every hook as installed
 - diagnostics: a missing PGF seam is named
+- diagnostics: dependencies gives the versions of PGF and PremadeRegions
+- diagnostics: a version that cannot be read is none, never an error
 - diagnostics: the filters section prints a set's keys, not a table
 - diagnostics: an empty filter set reads Any
 - diagnostics: stood down, the feature events are declared but not registered
@@ -935,7 +937,7 @@ Total.
 | test_fade.lua | 18 |
 | test_sample_names.lua | 3 |
 | test_reset.lua | 10 |
-| test_diagnostics.lua | 12 |
+| test_diagnostics.lua | 14 |
 | test_glyphs.lua | 3 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
@@ -949,4 +951,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **743** |
+| **Total** | **745** |

@@ -60,6 +60,37 @@ test("diagnostics: a missing PGF seam is named", function()
     assertTrue(has(text, "PGF seams ok=false missing=PutPremadeRegionInfo"), text)
 end)
 
+-- red under: leave the versions out of dependencies(), or read this addon's own instead of theirs
+test("diagnostics: dependencies gives the versions of PGF and PremadeRegions", function()
+    local NS = T.enableAddon{ mock = function(m)
+        m.PremadeRegions = {}
+        local versions = { PremadeGroupsFilter = "7.6.6", PremadeRegions = "1.2.3" }
+        m.C_AddOns = { GetAddOnMetadata = function(name, field)
+            return field == "Version" and versions[name] or nil
+        end }
+    end }
+    local text = section(NS, "dependencies")
+    assertTrue(has(text, "PremadeGroupsFilter version=7.6.6 namespace=true"), text)
+    assertTrue(has(text, "PremadeRegions loaded=true version=1.2.3"), text)
+end)
+
+-- red under: print the reader's answer as it is (`version=nil`), or call it without the pcall
+test("diagnostics: a version that cannot be read is none, never an error", function()
+    local NS, _, m = T.enableAddon{}
+    m.PremadeRegions = nil
+    local readers = {
+        [1] = false,   -- no C_AddOns at all
+        [2] = { GetAddOnMetadata = function() return nil end },
+        [3] = { GetAddOnMetadata = function() error("no such addon") end },
+    }
+    for i, api in ipairs(readers) do
+        m.C_AddOns = api or nil
+        local text = section(NS, "dependencies")
+        assertTrue(has(text, "PremadeGroupsFilter version=none namespace=true"), i .. ": " .. text)
+        assertTrue(has(text, "PremadeRegions loaded=false version=none"), i .. ": " .. text)
+    end
+end)
+
 -- red under: out:add the regions set as a raw value instead of its sorted keys
 test("diagnostics: the filters section prints a set's keys, not a table", function()
     local NS = T.enableAddon{}

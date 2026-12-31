@@ -77,16 +77,23 @@ local function hooks(out)
         B and read(B.HidesBlocked), bh.menu == true, bh.tooltip == true)
 end
 
--- The two addons this one reads: PGF is a hard dependency, PremadeRegions optional.
+-- Another addon's TOC version, or "none" when it is not installed or its version cannot be read.
+local function versionOf(folder)
+    local ok, version = pcall(NS.MetaOf, folder, "Version")
+    return ok and version or "none"
+end
+
+-- The two addons this one reads: PGF is a hard dependency, PremadeRegions optional. This addon reads
+-- PGF's own files, so after a PGF update breaks something its version is the first thing to know.
 local function dependencies(out)
-    out:add(TAG, "PremadeGroupsFilter namespace=%s dialog=%s dungeonPanel=%s",
-        _G.PremadeGroupsFilter ~= nil, _G.PremadeGroupsFilterDialog ~= nil,
+    out:add(TAG, "PremadeGroupsFilter version=%s namespace=%s dialog=%s dungeonPanel=%s",
+        versionOf("PremadeGroupsFilter"), _G.PremadeGroupsFilter ~= nil, _G.PremadeGroupsFilterDialog ~= nil,
         _G.PremadeGroupsFilterDungeonPanel ~= nil)
     -- Bridge.Check walks the seams this addon reads and calls no PGF function.
     local ok, missing = NS.Bridge.Check()
     out:add(TAG, "PGF seams ok=%s missing=%s", ok, missing or "none")
     hooks(out)
-    out:add(TAG, "PremadeRegions loaded=%s", _G.PremadeRegions ~= nil)
+    out:add(TAG, "PremadeRegions loaded=%s version=%s", _G.PremadeRegions ~= nil, versionOf("PremadeRegions"))
 end
 
 local function yesNo(v) return v and "yes" or "no" end
