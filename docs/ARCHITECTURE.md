@@ -138,7 +138,9 @@ Three AceDB scopes on `PremadeGroupsFilterExtensionDB`; full shape and defaults 
     by the same writer: `Save` and `Load` set it, `Delete` clears it, and `PruneSelection` (login)
     drops a name gone from `global.presets`; `GetSelected` is pure.
   - `global.minimap` — LibDBIcon's own table (`hide`, position), handed to the launcher.
-  - `char.dungeonSnapshot` — the dungeon ticks Apply replaced; one writer, `modules/Apply.lua` (PGE-50).
+  - `char.dungeonSnapshot` — the dungeon ticks Apply replaced (PGE-50). Two writers: `modules/Apply.lua`
+    (`Apply.Run` stores them, `Apply.Clear` restores and clears them) and `modules/Presets.lua`
+    (`Presets.Load` clears them, after ticking the preset's own dungeons).
   - `global.blocklist` — the account's blocked leaders, keyed by normalized `name-realm`; one writer,
     `modules/Blocklist.lua` (`Add`, `Remove`, `RemoveKey`, `SetNote`; PGFE-3). No profile reset clears it.
 - **The attached panel's own state** (`char.filters`, the per-character filter options, and

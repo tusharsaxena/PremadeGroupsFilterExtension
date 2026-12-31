@@ -59,7 +59,8 @@ a name gone from `global.presets` as none, as a pure read. `Presets.PruneSelecti
 `char.dungeonSnapshot` (no default): `[cmID] = true` for each PGF dungeon row ticked before the
 first Apply that wrote the checkboxes. Owner `modules/Apply.lua`: `Apply.Run` stores it (through
 `Bridge.GetDungeons`) only while none is held, and `Apply.Clear` hands it back to
-`Bridge.SetDungeons` and clears it (PGE-50). Per character and saved, like PGF's own dungeon state.
+`Bridge.SetDungeons` and clears it (PGE-50). A second writer, `Presets.Load` (`modules/Presets.lua`),
+clears it too, after ticking the preset's own dungeons. Per character and saved, like PGF's own dungeon state.
 
 ## `global`
 
