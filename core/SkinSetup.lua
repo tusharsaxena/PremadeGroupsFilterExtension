@@ -363,6 +363,18 @@ local function inCombat()
     return type(_G.InCombatLockdown) == "function" and _G.InCombatLockdown() == true
 end
 
+-- One debug line per start that was held, shown or queued, for the first-run picker and the notice.
+local function logShow(what, frame, why)
+    if frame then
+        NS.Debug("Skin", what == "picker" and "picker shown (first run)" or "notice shown")
+    elseif why == "queued" then
+        NS.Debug("Skin", "%s queued behind another addon's", what)
+    elseif why == "combat" then
+        NS.Debug("Skin", "%s held: in combat", what)
+    end
+    return frame, why
+end
+
 --- Show the picker when this profile has not seen it: answers O.SkinPicker's frame, or nil, "queued"
 --- while another Ka0s addon's picker is up (it shows when that one closes), or nil.
 function NS.MaybeShowSkinPicker()
@@ -375,9 +387,10 @@ function NS.MaybeShowSkinPicker()
     if inCombat() then
         pickerHeld = true
         holdForCombatEnd()
+        logShow("picker", nil, "combat")
         return nil
     end
-    return O.SkinPicker(NS.SkinPickerSpec())
+    return logShow("picker", O.SkinPicker(NS.SkinPickerSpec()))
 end
 
 -- ── the one-time skin notice (LibKa0s OptionsSkinPicker minor 9, SG-L3) ────────────────────────
@@ -410,7 +423,7 @@ function NS.MaybeShowSkinNotice()
         noticeWaiting = true
         holdForCombatEnd()
     end
-    return frame, why
+    return logShow("notice", frame, why)
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker

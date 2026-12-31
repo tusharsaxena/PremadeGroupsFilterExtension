@@ -278,3 +278,43 @@ test("skin tools: the debug console is painted for this owner", function()
     assertTrue(rec ~= nil and rec.owner == OWNER, "the console window is recorded for " .. OWNER)
     NS.DebugLog:Hide()
 end)
+
+-- DC-9 of docs/debug-coverage/2026-12-30/ (debug-logging-§8): a start that is held, shown or queued.
+test("debug: the first-run picker and the skin notice each say held, shown or queued", function()
+    -- red under: a start with no line, so a picker that never came is unexplained.
+    local NS, _, m = T.bootAddon()
+    local answer, why = { spy = true }, nil
+    NS.addon.Settings.Helpers.SkinPicker = function() return answer, why end
+    T.settleSkinLogin(m)
+    local function said(act)
+        NS.DebugLog:Clear()
+        act()
+        local out = {}
+        for _, line in ipairs(NS.DebugLog.buffer) do
+            out[#out + 1] = line:match("%[Skin%] (.*)$")
+        end
+        return table.concat(out, " / ")
+    end
+    local function combatEnds() m.inCombat = false; m.__fire("PLAYER_REGEN_ENABLED") end
+    NS.db.global.skinNotice = 99                -- the notice was seen: only the first-run picker is due
+    NS.State.debug = true
+    m.inCombat = true
+    assertEqual(said(NS.MaybeShowSkinPicker), "picker held: in combat")
+    assertEqual(said(combatEnds), "picker shown (first run)")
+    answer, why = nil, "queued"
+    assertEqual(said(NS.MaybeShowSkinPicker), "picker queued behind another addon's")
+    set(NS, PATH, true)
+    assertEqual(said(NS.MaybeShowSkinPicker), "", "nothing due, nothing said")
+    NS.db.global.skinNotice = nil               -- now the notice is due, and the picker is not
+    m.LibStub("LibKa0s-Options-1.0").__noticeClaimed = nil
+    m.inCombat = true
+    assertEqual(said(NS.MaybeShowSkinPicker), "notice held: in combat")
+    assertEqual(said(combatEnds), "notice queued behind another addon's")
+    NS.db.global.skinNotice = nil
+    m.LibStub("LibKa0s-Options-1.0").__noticeClaimed = nil
+    answer, why = { spy = true }, nil
+    assertEqual(said(NS.MaybeShowSkinPicker), "notice shown")
+    NS.State.debug = false
+    set(NS, PATH, false)
+    assertEqual(said(NS.MaybeShowSkinPicker), "", "nothing with logging off")
+end)

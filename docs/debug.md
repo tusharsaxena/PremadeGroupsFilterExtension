@@ -7,8 +7,9 @@
 every `/reload`) and independent of the window, so a bug can be reproduced with the window closed.
 Lines are written with `NS.Debug(tag, fmt, ...)`; the library writes its own `[Cmd]`, `[Cfg]`,
 `[Launcher]` and `[Lifecycle]` lines. The skin, EllesmereUI's
-included, is LibKa0s-Skin-1.0's and writes nothing here of its own; `/pgfe diagnostics`' `skin`
-section reports it. The `[Init]` summary (name, version from `NS.Version()`, the TOC's
+included, is LibKa0s-Skin-1.0's and writes nothing here of its own; the addon writes only when its
+first-run picker or the skin notice is held, shown or queued, and `/pgfe diagnostics`' `skin`
+section reports the skin. The `[Init]` summary (name, version from `NS.Version()`, the TOC's
 `## Version` first, schema, profile, enabled, PremadeRegions) lands when logging is turned on.
 
 ## Tag vocabulary
@@ -28,6 +29,7 @@ env hook (`EnvInject.Apply`) and the Blizzard row painters write nothing.
 | `Migrate` | `core/Database.lua` `RunMigrations` | `v<from> -> v<to>`, only when the stored schema version moved (`DebugAtEnable`: held until logging is turned on) |
 | `Profile` | `core/PGFE.lua` `OnProfileChanged` | `switched to '<name>'` |
 | `Season` | `modules/Season.lua` `RequestOnce`, `GetDungeons` | `data requested` when the server is asked while the data is missing (a resend with the data there is routine and says nothing); `waiting for data`, then `<n> dungeons, best timed <lowest> to <highest>`, on a change only (`DebugChanged` key `season.data`) |
+| `Skin` | `core/SkinSetup.lua` `MaybeShowSkinPicker`, `MaybeShowSkinNotice` | `picker held: in combat`, `picker shown (first run)`, `picker queued behind another addon's`; the same for the one-time notice (`notice held: in combat`, `notice shown`, `notice queued behind another addon's`) |
 | `Set` | `modules/Filters.lua`, the functions that change a filter option | `filters.<key> = <value>`, on a change only, from the panel or from Smart moving the key level. `filters.regions` and `filters.playstyles` list the ticked keys, or `Any`; clearing Composition writes `filters.composition = Any`. A preset load writes its own `Preset` line instead |
 | `Set` | the write seam (`settings/Schema.lua`, LibKa0s-Schema-1.0) | `<path> = <value>` for every setting. A color reads as its three channels (`regionColors.oce = 1.00 0.00 0.00`), and a refused test mode start reads `state.testMode = true (refused, still false)` |
 | `Set` | `core/PGFE.lua` `OnProfileCopied` / `OnProfileReset`; `settings/Schema.lua` `Settings.ResetProfileCounted` | `copied profile '<src>' → '<dst>'`; `reset profile '<name>' to defaults (<n> rows)` (without the count when none was taken); `reset profile '<name>' to defaults (stopped by an error)` |

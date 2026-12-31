@@ -590,7 +590,7 @@ Total.
 - menu selected: the selected preset stands off a plain preset under every shipped skin
 - menu selected: a ticked multi-select entry stands off an unticked one, and wears no value color
 
-### test_skin_picker.lua (17)
+### test_skin_picker.lua (18)
 
 - skin picker: skin.pickerSeen defaults to false, a skip-render row on the Skin tab
 - skin picker: the spec names this owner, its seams, the General page's Skin tab, and the test-mode eye
@@ -609,6 +609,7 @@ Total.
 - skin tools: the Profiles page paints AceConfigDialog's tree for this owner
 - skin tools: a host release is chained onto the skin's restore, both run
 - skin tools: the debug console is painted for this owner
+- debug: the first-run picker and the skin notice each say held, shown or queued
 
 ### test_skin_eui.lua (24)
 
@@ -936,7 +937,7 @@ Total.
 | test_titlebar.lua | 13 |
 | test_tooltips.lua | 10 |
 | test_menu_selected.lua | 2 |
-| test_skin_picker.lua | 17 |
+| test_skin_picker.lua | 18 |
 | test_skin_eui.lua | 24 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
@@ -958,4 +959,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **748** |
+| **Total** | **749** |
