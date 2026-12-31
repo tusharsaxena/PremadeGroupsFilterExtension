@@ -1,8 +1,8 @@
 # Module map — Ka0s Premade Groups Filter Extension
 
 Every non-vendored file, in TOC load order, with its one responsibility. Vendored: `libs/` (Ace3,
-LibStub, CallbackHandler, LibSharedMedia, LibDataBroker, LibDBIcon, LibKa0s v1.151.1) and
-`tests/_kit/` (the LibKa0s test kit) — never edited here.
+LibStub, CallbackHandler, LibSharedMedia, LibDataBroker, LibDBIcon, LibKa0s; its version is the
+provenance line in `CLAUDE.md`) and `tests/_kit/` (the LibKa0s test kit) — never edited here.
 
 ## Load order and why
 
