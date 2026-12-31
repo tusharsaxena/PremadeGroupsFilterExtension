@@ -157,7 +157,7 @@ has no key bindings, so no tail.
   **The add line's two boxes are not save boxes**: the line is a form, and *Block* is its save. No schema
   row here draws a text box. `tests/test_save_boxes.lua` drives all of this on the built page.
 
-The header **Defaults** restores `hideBlockedLeaders` only (its tooltip says so). The list lives in
+The header **Defaults** restores `hideBlockedLeaders` on this profile only (its tooltip says so). The list lives in
 `global.blocklist`, not in a schema row, so neither this Defaults nor *Reset all settings* (a profile
 reset) clears it.
 

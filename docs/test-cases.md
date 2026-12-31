@@ -469,7 +469,7 @@ Total.
 - layers: every PGFE popup spec restores on hide
 - layers: no strata literal, no absolute level, no direct StaticPopup_Show
 
-### test_settings_layout.lua (18)
+### test_settings_layout.lua (19)
 
 - layout: every stored path, its type and its default are unchanged by item 020
 - layout: the region-tag switch leads the Region tags tab, unheaded, beside its colors
@@ -487,6 +487,7 @@ Total.
 - layout: the General strip ends at Skin, and the skin advice follows the library's rows there
 - layout: every region color's tooltip ends by naming the switch it needs
 - layout: the header Defaults describes the reset in Reset all settings' own words
+- layout: the Blocked Leaders page's tooltips say the default, the filters and the profile
 - layout: each portal's preview line takes the schema row gap, and each heading one top gap
 - layout: under EllesmereUI the missing-skin line sits one row gap above its link box
 
@@ -918,7 +919,7 @@ Total.
 | test_panel_layout.lua | 37 |
 | test_window_titles.lua | 3 |
 | test_layers.lua | 9 |
-| test_settings_layout.lua | 18 |
+| test_settings_layout.lua | 19 |
 | test_skinsetup.lua | 23 |
 | test_launcher_skin_entry.lua | 1 |
 | test_skin.lua | 24 |
@@ -947,4 +948,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **737** |
+| **Total** | **738** |

@@ -21,7 +21,7 @@ takes the next free number in its theme and a retired number is never reused.
 | FADE-1..13 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0); the test mode's own paths with the fade (`docs/test-sim/2026-12-16/`); Tool window scale and a composed row's default sentence (RV-PG, LibKa0s v1.148.0); the windows Tool window scale's tooltip names (R2-PG, LibKa0s v1.149.0) |
 | TEST-1..9 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138), presets with PGF's part on the panel alone (TS-5 of the test-sim re-look, 2026-12-14) |
 | APPLY-1..34 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27), the filters switch's new name and tooltip (settings review 2026-12-30) |
-| BLOCK-1..13 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2), an accented leader name (TS-4); the list in its scrolling ten-line window and a long `/pgfe blocklist` filling in steps (PL-R, 2026-12-20); a leader's note as a save box, and its unsaved text staying with its leader (SB-PGFE, 2026-12-31) |
+| BLOCK-1..14 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2), an accented leader name (TS-4); the list in its scrolling ten-line window and a long `/pgfe blocklist` filling in steps (PL-R, 2026-12-20); a leader's note as a save box, and its unsaved text staying with its leader (SB-PGFE, 2026-12-31); the General tab's two tooltips (settings review 2026-12-30) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -795,6 +795,13 @@ note their `Name-Realm`.
   reads what was saved and none is orange. Type again and `/reload` → the text is gone. Remove the
   made-up names and the *Spare* profile. Fail: unsaved text on another leader's line,
   kept after the profile switch, or a Lua error. Result:
+- **BLOCK-14. The Blocked Leaders page's two tooltips (settings review 2026-12-30, D-5, Retail).** Settings →
+  *Blocked Leaders* → *General*, hover *Hide blocked leaders* → the tooltip says blocked leaders' groups also
+  show while the filters are off on the General page > Filters, and ends *Default: on.* Hover the header
+  **Defaults** → *Restore every Blocked Leaders setting on this profile to its default: Hide blocked leaders.
+  The blocklist itself is kept.* Untick *Enable the extension's filters* on the filter panel → a blocked
+  leader's group shows again, marked in its tooltip; tick it and refresh the results → the group is gone. Fail: a sentence missing or
+  twice, a group that does not follow the filters, or a Lua error. Result:
 
 ## EllesmereUI skin
 
@@ -1409,4 +1416,4 @@ Owed from the LibKa0s v1.149.0 re-vendor (`docs/revendor/2026-12-29-v1.149.0/`, 
 
 Owed from the save box run (Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`, SB-PGFE-01 and SB-PGFE-02, `docs/revendor/2026-12-31-v1.151.0/`, 2026-12-31): BLOCK-12 and BLOCK-13, new. No check of the library's own text rows: this addon draws none.
 
-Owed from the settings review (`docs/settings/2026-12-30/`, 2026-12-31): PANEL-10 (D-2), APPLY-34 (D-3) and PANEL-11 (D-4), new.
+Owed from the settings review (`docs/settings/2026-12-30/`, 2026-12-31): PANEL-10 (D-2), APPLY-34 (D-3), PANEL-11 (D-4) and BLOCK-14 (D-5), new.

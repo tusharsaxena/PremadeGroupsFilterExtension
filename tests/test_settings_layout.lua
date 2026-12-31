@@ -378,6 +378,23 @@ test("layout: the header Defaults describes the reset in Reset all settings' own
     assertTrue(H.ResetAllTooltip() ~= "", "a real tooltip from the library")
 end)
 
+-- red under: the switch's tooltip without its default or the filters-off case, or the page's Defaults
+-- not saying which profile it resets (options-ui-§32, §33)
+test("layout: the Blocked Leaders page's tooltips say the default, the filters and the profile", function()
+    local NS, _, m = T.enableAddon{}
+    local H = NS.addon.Settings.Helpers
+    assertEqual(H.FindSchema("hideBlockedLeaders").tooltip, "Hide every group whose leader is on your "
+        .. "blocklist. The filter is part of this addon's block in Premade Groups Filter's Dungeons filter, "
+        .. "so Apply once on the Dungeons panel; after that, blocking or unblocking a leader takes effect at "
+        .. "once. Off: blocked leaders' groups show again, still marked Blocked by PGFE in their tooltip. "
+        .. "They also show while the filters are off on the General page > Filters. The list itself is kept. "
+        .. "Default: on.")
+    local p = m.__subcategories["Blocked Leaders"]
+    p:Show(); p:__fire("OnShow")
+    assertEqual(p.defaultsTooltip, "Restore every Blocked Leaders setting on this profile to its default: "
+        .. "Hide blocked leaders. The blocklist itself is kept.")
+end)
+
 -- ── the note gaps (LibKa0s#127, ISS-LK127) ──────────────────────────────────────────────────────
 
 -- The scroll's direct children after the one at `i`.

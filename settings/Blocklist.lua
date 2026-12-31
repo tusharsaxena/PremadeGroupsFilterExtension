@@ -319,7 +319,7 @@ local function build(parentCategory)
     local ctx = Helpers.CreatePanel("PremadeGroupsFilterExtensionBlocklistPanel", L["Blocked Leaders"], {
         pageKey         = PAGE_KEY,
         defaultsButton  = true,
-        defaultsTooltip = L["Restore Hide blocked leaders to its default (on). The blocklist itself is kept."],
+        defaultsTooltip = L["Restore every Blocked Leaders setting on this profile to its default: Hide blocked leaders. The blocklist itself is kept."],
     })
     ctx.panel.defaultsOnClick = function() Helpers.RestoreDefaults(PAGE_KEY, ctx) end
     Helpers.SetRenderer(ctx, function(c)
