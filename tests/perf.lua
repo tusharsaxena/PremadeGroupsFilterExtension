@@ -424,6 +424,8 @@ local CEIL = {
     tabBlocklistGeneral = { bytes = 92900, api = 5, frames = 0, widgets = 9 },
     -- The list at size (VIRT): the page's own widgets and one window of binds, whatever the length.
     -- Before the virtual list: 209 widgets at 50 leaders, 805-809 at 200, 2.1 MB and 7.3 MB a draw.
+    -- Measured 2026-12-31 on LibKa0s v1.152.0: a draw 103383 bytes at either length, a remove 153352,
+    -- an add 154115; plus about 2%, rounded up.
     blocklistList50     = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
     blocklistList200    = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
     blocklistRemove200  = { bytes = 156600, api = 36, frames = 0, widgets = 10, binds = 10 },
