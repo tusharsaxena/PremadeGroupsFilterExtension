@@ -315,7 +315,7 @@ Total.
 - bridge: env hook refuses when the seam is missing
 - bridge: HookDialog wires SwitchToPanel and both scripts
 
-### test_apply.lua (40)
+### test_apply.lua (41)
 
 - apply: the module publishes its namespace table
 - apply: N=14 ticks AOF/RLP/BV/KR, writes block, triggers, searches
@@ -347,8 +347,9 @@ Total.
 - apply: a MSG_DAMAGED refusal writes an [Apply] refused line
 - apply: a MSG_INLINE_COMMENT refusal writes an [Apply] refused line
 - apply: a MSG_TOOLONG refusal writes an [Apply] refused line
-- apply: a success writes the wrote and ok lines, and search only when searching
+- apply: a success writes one line with its rows, range, filters, length and search
 - apply: a targeting-off success says the dungeon rows were untouched
+- apply: with logging off neither Apply nor Clear joins or formats a line
 - apply: Clear refuses a wrapped block with its close marker deleted, and logs it
 - apply: a Clear refused in combat says it cannot clear, not apply (PGE-44)
 - apply: a Clear refusal and a Clear success each write one [Clear] line
@@ -917,7 +918,7 @@ Total.
 | test_save_boxes.lua | 12 |
 | test_regiontags.lua | 17 |
 | test_bridge.lua | 18 |
-| test_apply.lua | 40 |
+| test_apply.lua | 41 |
 | test_panel.lua | 53 |
 | test_panel_layout.lua | 37 |
 | test_window_titles.lua | 3 |
@@ -951,4 +952,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **741** |
+| **Total** | **742** |
