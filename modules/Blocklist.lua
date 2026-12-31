@@ -23,14 +23,14 @@ local _, NS = ...
 local Blocklist = NS.Blocklist or {}
 NS.Blocklist = Blocklist
 
--- The settings page's list and the CLI read entries through these; the store is the global scope.
+-- The saved list, in the global scope. Private: the settings page's list and the CLI read entries
+-- through the functions below.
 local function store()
     local g = NS.addon.db and NS.addon.db.global
     if not g then return nil end
     if type(g.blocklist) ~= "table" then g.blocklist = {} end
     return g.blocklist
 end
-Blocklist.Store = store
 
 local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 
