@@ -640,6 +640,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DOCS:settings/Blocklist.lua:Enter in the name box blocks too",
+      "asked_by": "docs",
+      "apply_in": "docs",
+      "kind": "docs",
+      "question": "May the comment above the Blocked Leaders page's add line say that Enter blocks from either box, not only from the name box?",
+      "evidence": "settings/Blocklist.lua:77",
+      "before": "The comment says \"Enter in the name box blocks too.\" The code blocks on Enter in the note box as well, and docs/settings-panel.md already says so.",
+      "after": "The comment says \"Enter in either box blocks too.\"",
+      "recommendation": "Yes. Correct the comment. No code runs differently.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
