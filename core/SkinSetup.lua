@@ -38,9 +38,9 @@ local addonName, NS = ...
 --   NS.SkinColor(name)      a color token as a call site writes it (three components when opaque).
 --   NS.SkinEscape(name)     a color token as a "|cffrrggbb" escape, rounded to the byte, so markup
 --                           written as a literal keeps its bytes on Ka0s Default (|cff808080).
---   NS.SkinPaintAce(w)      an AceGUI widget this addon acquired itself, painted for this owner:
---   NS.SkinPaintAceTree(c)  `Skin:PaintAce` / `Skin:PaintAceTree` with the owner bound (the facade
---                           carries neither). Nothing while the owner ignores its settings panel;
+--   NS.SkinPaintAceTree(c)  a container's AceGUI widgets, acquired any other way, painted for this
+--                           owner: `Skin:PaintAceTree` with the owner bound (the facade does not
+--                           carry it). Nothing while the owner ignores its settings panel;
 --                           release restores stock. A widget acquired through `Helpers.AceGUI` (the
 --                           Options instance's owner proxy) is painted on Create already.
 --   NS.SkinOnRelease(w, fn) host release work chained onto the widget's own OnRelease
@@ -549,7 +549,6 @@ if not Skin then
     function NS.ApplySkinOverride() return false end
     function NS.ApplySkinOutline() return false end
     -- Nothing to paint an AceGUI row with: stock AceGUI, as the client draws it.
-    function NS.SkinPaintAce() return false end
     function NS.SkinPaintAceTree() return 0 end
     NS.SkinOnRelease = releaseByCallback
     function NS.SkinEUIStatus() return nil end
@@ -573,15 +572,10 @@ Skin:RegisterOwner(addonName, {
 local RELOAD_LINE = NS.L["Reload your interface (/reload) to finish changing the skin."]
 
 -- The AceGUI rows (SkinAce.lua). Helpers.AceGUI is the Options instance's owner proxy, which paints
--- on Create already; PaintAce for the same owner repaints in place, so a host call after it is
+-- on Create already; PaintAceTree for the same owner repaints in place, so a host call after it is
 -- harmless, and it is what paints a widget acquired any other way (AceConfigDialog's, on the
 -- Profiles page). Each guards on the member, so a copy whose SkinAce secondary did not attach
 -- paints nothing.
-function NS.SkinPaintAce(widget)
-    if type(Skin.PaintAce) ~= "function" then return false end
-    return Skin:PaintAce(addonName, widget)
-end
-
 function NS.SkinPaintAceTree(container)
     if type(Skin.PaintAceTree) ~= "function" then return 0 end
     return Skin:PaintAceTree(addonName, container)
