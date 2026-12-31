@@ -170,6 +170,20 @@ test("diagnostics: the identity section says whether the test mode is on", funct
     assertTrue(has(section(NS, "identity"), "test mode=true"), section(NS, "identity"))
 end)
 
+-- TS-2 of docs/test-sim/2026-12-31/.
+test("diagnostics: with the test mode on, the pgf section says the panel shows and the window does not", function()
+    -- red under: the panel's state worked out from Premade Groups Filter's window, not from the panel.
+    local NS, _, m = T.enableAddon{}
+    NS.addon.Settings.Helpers.HideSkinPicker()
+    m.pgf.dialog.shown = false
+    NS.SchemaRuntime.Set("state.testMode", true)
+    local text = section(NS, "pgf")
+    assertTrue(has(text, "window shown=false") and has(text, "panel shown=true"), text)
+    NS.SchemaRuntime.Set("state.testMode", false)
+    text = section(NS, "pgf")
+    assertTrue(has(text, "window shown=false") and has(text, "panel shown=false"), text)
+end)
+
 test("diagnostics: the pgf section says what the window is on, whether our filter is in, and the season", function()
     -- red under: no `pgf` section, or one that reads a category or a filter that is not the current one.
     local NS, m = pgfReady()

@@ -333,7 +333,8 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   Finder on a category other than Dungeons → `[Panel] hidden: another category`. Go to Dungeons →
   `[Panel] shown` and `[Season] <n> dungeons, best timed <a> to <b>`, the levels matching the panel. Minimize
   Premade Groups Filter → `hidden: minimized`; close the Group Finder → `hidden: Premade Groups Filter's
-  window is closed`. Press **Apply** → one `[Apply] ok:` line naming the rows, the range and the filters you
+  window is closed`. With it closed, `/pgfe test` → `shown alone (test mode)`; `/pgfe test` again → the closed
+  line once more (added for TS-1 of `docs/test-sim/2026-12-31/`). Open Dungeons again and press **Apply** → one `[Apply] ok:` line naming the rows, the range and the filters you
   ticked, and not your own filter text; press **Clear** → one `[Clear] ok:` line. Run a dungeon with
   logging on and the Group Finder closed → the console gains no `[Panel]`, `[Season]` or `[Env]` lines
   while nothing changes. Fail: a wrong or missing reason, two lines for one press, your own text in a
@@ -344,7 +345,8 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   still in the box. The report says `window shown=true category=dungeons
   minimized=false; panel shown=true folded=false`, `our filter in PGF=no` before an Apply and `=yes` after
   one, each dungeon of the season with your best timed level, your region, your spec and the chosen preset.
-  `/pgfe test` and run it again → `test mode=true`. `/pgfe disable` and run it → the section is still there
+  Close the Group Finder, `/pgfe test` and run it again → `test mode=true`, `window shown=false` and `panel
+  shown=true` (the last two added for TS-2 of `docs/test-sim/2026-12-31/`). `/pgfe disable` and run it → the section is still there
   with `panel shown=false`. Fail: a value that is not what is on screen, a box that lost its text, or a Lua
   error. Result:
 

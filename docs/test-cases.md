@@ -662,7 +662,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_testmode.lua (30)
+### test_testmode.lua (31)
 
 - test mode: /pgfe test shows the panel alone, centered on UIParent, and again puts it away
 - test mode: /pgfe test on and off set it, and repeat calls change nothing
@@ -694,6 +694,7 @@ Total.
 - test mode: a refused start writes one line naming the guard that refused it
 - test mode: turning it on or off is one [Set] line, and combat ending it says so
 - test mode: a refused start's [Set] line says it is still off
+- test mode: the log says the panel stands alone, then docked, then why it is hidden
 
 ### test_fade.lua (18)
 
@@ -736,7 +737,7 @@ Total.
 - reset: the popup's accept, opened from the settings, is refused in combat
 - reset: /pgfe resetall's popup keeps the slash rule and resets in combat
 
-### test_diagnostics.lua (11)
+### test_diagnostics.lua (12)
 
 - diagnostics: dependencies reports the PGF seams as present
 - diagnostics: dependencies reports every hook as installed
@@ -747,6 +748,7 @@ Total.
 - timing: the panel's opens and transitions and the Blocked Leaders page are timed, and diagnostics lists them
 - diagnostics: a run during a filling report queues behind it and says what is to come
 - diagnostics: the identity section says whether the test mode is on
+- diagnostics: with the test mode on, the pgf section says the panel shows and the window does not
 - diagnostics: the pgf section says what the window is on, whether our filter is in, and the season
 - diagnostics: the pgf section only reads, stood down, without PGF and without season data too
 
@@ -946,11 +948,11 @@ Total.
 | test_skin_eui.lua | 24 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
-| test_testmode.lua | 30 |
+| test_testmode.lua | 31 |
 | test_fade.lua | 18 |
 | test_sample_names.lua | 3 |
 | test_reset.lua | 11 |
-| test_diagnostics.lua | 11 |
+| test_diagnostics.lua | 12 |
 | test_glyphs.lua | 3 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
@@ -964,4 +966,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **754** |
+| **Total** | **756** |

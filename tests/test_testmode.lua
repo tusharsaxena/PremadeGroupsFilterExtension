@@ -662,3 +662,28 @@ test("test mode: a refused start's [Set] line says it is still off", function()
     run(NS, m, "test off")
     assertEqual(setLine(), "[Set] state.testMode = false")
 end)
+
+-- TS-1 of docs/test-sim/2026-12-31/.
+test("test mode: the log says the panel stands alone, then docked, then why it is hidden", function()
+    -- red under: the hidden reason written while the test mode has the panel on screen.
+    local NS, m = closedDialog()
+    local d = m.pgf.dialog
+    local CLOSED = "hidden: Premade Groups Filter's window is closed"
+    local function said()
+        local out = {}
+        for _, line in ipairs(NS.DebugLog.buffer) do out[#out + 1] = line:match("%[Panel%] (.*)$") end
+        return table.concat(out, " / ")
+    end
+    NS.Panel.UpdateVisibility()
+    NS.State.debug = true
+    NS.DebugLog:Clear()
+    run(NS, m, "test on")
+    assertEqual(said(), "shown alone (test mode)")
+    d.shown = true; NS.Panel.UpdateVisibility()
+    d.activeId = "c3f0"; NS.Panel.UpdateVisibility()
+    d.activeId = "c2f4"; d.shown = false; NS.Panel.UpdateVisibility()
+    assertEqual(said(), "shown alone (test mode) / shown / shown alone (test mode)",
+        "another category and a closed window both leave it alone, said once")
+    run(NS, m, "test off")
+    assertEqual(said(), "shown alone (test mode) / shown / shown alone (test mode) / " .. CLOSED)
+end)
