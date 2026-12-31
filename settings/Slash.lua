@@ -186,7 +186,10 @@ end
 function PGFE:OpenSettings()
     if self.Settings and self.Settings.Register then self.Settings.Register() end
     local H = helpers()
-    if not (H and H.OpenOptionsPanel) then return NS.Print(L["Settings panel is not available."]) end
+    if not (H and H.OpenOptionsPanel) then
+        NS.Debug("Cmd", "refused config: the settings panel is not available")
+        return NS.Print(L["Settings panel is not available."])
+    end
     H.OpenOptionsPanel()
 end
 
@@ -209,6 +212,7 @@ function runReset(rest)
     if trim(rest) == "" then
         NS.Print(L["|cffFFFF00%s|r takes a setting path: |cffFFFF00%s|r (try |cffFFFF00%s|r). To reset everything: |cffFFFF00%s|r."]
             :format("/pgfe reset", "/pgfe reset <path>", "/pgfe list", "/pgfe resetall"))
+        NS.Debug("Cmd", "refused reset: no setting path")
         return
     end
     Sl:CliReset(rest)
@@ -241,6 +245,7 @@ function runTest(rest)
     elseif word == "off" then on = false
     elseif word == "" then on = not P.IsTestMode()
     else
+        NS.Debug("Cmd", "refused test: unknown word '%s'", word)
         return NS.Print(L["|cffFFFF00%s|r takes on, off or nothing: |cffFFFF00%s|r."]
             :format("/pgfe test", "/pgfe test on|off"))
     end
@@ -259,18 +264,19 @@ function runClear() NS.Apply.Report(NS.Apply.Clear()) end
 -- writes the realm without one), the rest of the line is the note. modules/Blocklist.lua prints the
 -- outcome. An empty argument prints the usage line and writes nothing.
 local function blockUsage(verb, shape)
-    NS.Print(L["|cffFFFF00%s|r takes a character name: |cffFFFF00%s|r."]:format(verb, shape))
+    NS.Debug("Cmd", "refused %s: no name", verb)
+    NS.Print(L["|cffFFFF00%s|r takes a character name: |cffFFFF00%s|r."]:format("/pgfe " .. verb, shape))
 end
 
 function runBlock(rest)
     local name, note = trim(rest):match("^(%S+)%s*(.*)$")
-    if not name then return blockUsage("/pgfe block", "/pgfe block Name-Realm [note]") end
+    if not name then return blockUsage("block", "/pgfe block Name-Realm [note]") end
     NS.Blocklist.Block(name, note)
 end
 
 function runUnblock(rest)
     local name = trim(rest):match("^(%S+)")
-    if not name then return blockUsage("/pgfe unblock", "/pgfe unblock Name-Realm") end
+    if not name then return blockUsage("unblock", "/pgfe unblock Name-Realm") end
     NS.Blocklist.Unblock(name)
 end
 
@@ -279,7 +285,10 @@ end
 function runBlocklist()
     local B = NS.Blocklist
     local entries = B.Entries()
-    if #entries == 0 then return NS.Print(L.MSG_BLOCKLIST_EMPTY) end
+    if #entries == 0 then
+        NS.Debug("Cmd", "refused blocklist: the list is empty")
+        return NS.Print(L.MSG_BLOCKLIST_EMPTY)
+    end
     NS.DebugLog:Report("Blocklist", "blocklist", function(out)
         out(L.BLOCKLIST_COUNT:format(#entries))
         for _, e in ipairs(entries) do

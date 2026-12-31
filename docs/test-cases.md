@@ -62,7 +62,7 @@ Total.
 - setup: the [Init] summary names the TOC version, not the in-code literal (PGE-45)
 - setup: the brand literal appears exactly once in the shipped Lua, as NS.BRAND
 
-### test_slash.lua (10)
+### test_slash.lua (11)
 
 - slash: NS.COMMANDS is ordered positional triples with every reserved verb
 - slash: /pgfe and /premadegroupsfilterextension are registered through AceConsole
@@ -74,6 +74,7 @@ Total.
 - slash: the library-absent stub refuses feature verbs while disabled (PGE-46)
 - slash: player-facing lines go through NS.L (LibKa0s absent, the stub paths)
 - slash: player-facing lines go through NS.L (LibKa0s present)
+- debug: a verb refused by the addon itself writes one [Cmd] line with its reason
 
 ### test_disabled.lua (22)
 
@@ -363,7 +364,7 @@ Total.
 - apply: a second Apply keeps the first snapshot, so Clear still restores the player's picks
 - apply: a refused Apply takes no snapshot, and a Clear with none leaves the ticks alone
 
-### test_panel.lua (53)
+### test_panel.lua (54)
 
 - panel: the module publishes its namespace table
 - panel: anchored under PGF dialog, both edges
@@ -418,6 +419,7 @@ Total.
 - panel: the flat dropdowns' pixel watch post-hooks no SetScale on PGF's dialog or PVEFrame
 - panel: a changed docked scale re-lays the pixel edges once, and an unchanged one not at all
 - debug: a hidden panel says why, before it was ever built too, and only when it changes
+- debug: a number the panel puts back, and a refused jump to the search box, each write one line
 
 ### test_panel_layout.lua (37)
 
@@ -915,7 +917,7 @@ Total.
 | test_harness.lua | 10 |
 | test_surface_parity.lua | 13 |
 | test_setup.lua | 22 |
-| test_slash.lua | 10 |
+| test_slash.lua | 11 |
 | test_disabled.lua | 22 |
 | test_regions.lua | 14 |
 | test_targeting.lua | 9 |
@@ -929,7 +931,7 @@ Total.
 | test_regiontags.lua | 18 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 41 |
-| test_panel.lua | 53 |
+| test_panel.lua | 54 |
 | test_panel_layout.lua | 37 |
 | test_window_titles.lua | 3 |
 | test_layers.lua | 9 |
@@ -962,4 +964,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **752** |
+| **Total** | **754** |

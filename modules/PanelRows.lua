@@ -287,6 +287,9 @@ local function checkRow(f, parent, key, text, y, tip)
     return cb, fs
 end
 
+-- What a number box's debug line calls it.
+local BOX_NAME = { keyLevel = "key level", maxAge = "max age" }
+
 -- A numeric box of `digits` digits over filter option `key`, INPUT_GAP right of `after` (its row's
 -- label). A value is committed only whole: on Enter or when the box loses focus, never per
 -- keystroke (typing `45` would otherwise store `4` first). `accept(n)` stores a valid number and
@@ -305,7 +308,9 @@ local function numberBox(parent, after, digits, key, accept, tip, locked)
         if stoodDown() then return end
         if locked and locked() then return resync(self) end
         local n = tonumber(self:GetText())
-        if not (n and accept(n)) then resync(self) end
+        if n and accept(n) then return end
+        NS.Debug("Panel", "%s '%s' refused: %s kept", BOX_NAME[key], self:GetText(), NS.Filters.Get()[key])
+        resync(self)
     end
     box:SetScript("OnEnterPressed", function(self) commit(self); self:ClearFocus() end)
     box:SetScript("OnEditFocusLost", commit)
@@ -724,7 +729,9 @@ end
 local function focusSearchBox()
     local panel = LFGListFrame and LFGListFrame.SearchPanel
     local box = panel and panel.SearchBox
-    if box and box.SetFocus and box:IsVisible() then pcall(box.SetFocus, box) end
+    if not (box and box.SetFocus and box:IsVisible()) then return end
+    local ok, err = pcall(box.SetFocus, box)
+    if not ok then NS.Debug("Panel", "search box focus refused: %s", err) end
 end
 
 local function reportResult(...)

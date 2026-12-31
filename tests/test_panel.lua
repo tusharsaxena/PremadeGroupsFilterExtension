@@ -740,3 +740,34 @@ test("debug: a hidden panel says why, before it was ever built too, and only whe
     assertEqual(logged(NS, CLOSED), 2)
     assertEqual(logged(NS, "[Panel] "), 6, "one line per change, none for the repeats")
 end)
+
+-- DC-11 of docs/debug-coverage/2026-12-30/ (debug-logging-§8).
+test("debug: a number the panel puts back, and a refused jump to the search box, each write one line", function()
+    -- red under: a value silently put back, or a pcall whose error is dropped.
+    local NS, _, m = T.enableAddon{}
+    NS.Filters.Get().smartKeyLevel = false
+    NS.Filters.Get().keyLevel, NS.Filters.Get().maxAge = 14, 30
+    local f = NS.Panel.Create(); NS.Panel.Refresh()
+    local function enter(box, text)
+        NS.DebugLog:Clear()
+        box:SetText(text)
+        box:__fire("OnEnterPressed")
+        box:__fire("OnEditFocusLost")
+        local out = {}
+        for _, line in ipairs(NS.DebugLog.buffer) do out[#out + 1] = line:match("%[Panel%] (.*)$") end
+        return table.concat(out, " / ")
+    end
+    NS.State.debug = true
+    assertEqual(enter(f.levelBox, "99"), "key level '99' refused: 14 kept")
+    assertEqual(enter(f.ageBox, ""), "max age '' refused: 30 kept")
+    assertEqual(enter(f.levelBox, "15"), "", "a level that is stored writes no refusal")
+    m.LFGListFrame = { SearchPanel = { SearchBox = {
+        IsVisible = function() return true end,
+        SetFocus = function() error("blocked by the client", 0) end,
+    } } }
+    NS.DebugLog:Clear()
+    f.rangeBox:__fire("OnEnterPressed")
+    assertEqual(logged(NS, "[Panel] search box focus refused: blocked by the client"), 1)
+    NS.State.debug = false
+    assertEqual(enter(f.levelBox, "99"), "", "nothing with logging off")
+end)
