@@ -542,6 +542,7 @@ local testMode = false
 
 local function endOnCombat()
     if not testMode then return end
+    NS.Debug("Panel", "test mode ended: combat started")
     NS.SchemaRuntime.Set("state.testMode", false)
     NS.Print(L.TEST_MODE_COMBAT_END)
 end
@@ -599,7 +600,6 @@ function Panel.SetTestMode(on)
     end
     testMode = on
     watchCombat(on)
-    NS.Debug("Panel", "test mode %s", on and "on" or "off")
     Panel.UpdateVisibility()
     doneTimer(t)
     return true

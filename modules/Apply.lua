@@ -141,9 +141,10 @@ end
 --- (`pgfe_on`, modules/EnvInject.lua) keeps a block left in PGF's state neutral while it is off.
 function Apply.OnFiltersToggled(on)
     if NS.IsStoodDown() then return end
-    NS.Debug("Apply", "filters toggled %s", on and "on" or "off")
     if NS.Bridge.IsDungeonPanelActive() then
         if on then Apply.Report(Apply.Run{}) else Apply.Report(Apply.Clear()) end
+    else
+        NS.Debug("Apply", "filters switch: nothing written, the Dungeons panel is not open")
     end
     if NS.Panel and NS.Panel.Refresh then NS.Panel.Refresh() end
 end

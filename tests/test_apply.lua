@@ -404,13 +404,20 @@ test("apply: a Clear refusal and a Clear success each write one [Clear] line", f
     assertEqual(logged(NS, "[Clear] ok: 0 expr chars, dungeon rows restored"), 1)
 end)
 
-test("apply: a filtersActive toggle writes one [Apply] toggled line", function()
-    local NS = debugReady()
-    NS.Apply.OnFiltersToggled(false)
-    -- red under: drop the OnFiltersToggled debug line
-    assertEqual(logged(NS, "[Apply] filters toggled off"), 1)
-    NS.Apply.OnFiltersToggled(true)
-    assertEqual(logged(NS, "[Apply] filters toggled on"), 1)
+-- DC-5 of docs/debug-coverage/2026-12-30/ (debug-logging-§10): the [Set] line already says the switch moved.
+test("apply: the filters switch is said once, and says when nothing was written", function()
+    -- red under: a line that repeats the [Set] line, or a closed dialog that leaves no reason.
+    local NS, m = debugReady()
+    local SKIPPED = "[Apply] filters switch: nothing written, the Dungeons panel is not open"
+    NS.Filters.SetActive(false)
+    assertEqual(logged(NS, "[Set] filtersActive = false"), 1)
+    assertEqual(logged(NS, "toggled"), 0, "the [Set] line is not said again")
+    assertEqual(logged(NS, SKIPPED), 0, "the block was removed")
+    assertEqual(logged(NS, "[Clear] ok:"), 1)
+    m.pgf.dialog.activePanel = nil
+    NS.Filters.SetActive(true)
+    assertEqual(logged(NS, SKIPPED), 1)
+    assertEqual(logged(NS, "[Apply] "), 1, "that reason is the only [Apply] line")
 end)
 
 -- PGE-50 (owner ruling: option (a)): Apply snapshots the dungeon ticks it replaces; Clear puts them

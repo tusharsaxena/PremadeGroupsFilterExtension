@@ -353,7 +353,7 @@ Total.
 - apply: Clear refuses a wrapped block with its close marker deleted, and logs it
 - apply: a Clear refused in combat says it cannot clear, not apply (PGE-44)
 - apply: a Clear refusal and a Clear success each write one [Clear] line
-- apply: a filtersActive toggle writes one [Apply] toggled line
+- apply: the filters switch is said once, and says when nothing was written
 - apply: Clear restores the dungeon ticks Apply replaced
 - apply: the Clear tooltip says the checkboxes go back to how they were before Apply
 - apply: a second Apply keeps the first snapshot, so Clear still restores the player's picks
@@ -655,7 +655,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_testmode.lua (28)
+### test_testmode.lua (29)
 
 - test mode: /pgfe test shows the panel alone, centered on UIParent, and again puts it away
 - test mode: /pgfe test on and off set it, and repeat calls change nothing
@@ -685,6 +685,7 @@ Total.
 - test mode: the eye toggles it, and a mode the player turned on stays after the close
 - test mode: nothing the mode draws names the player's real character or realm
 - test mode: a refused start writes one line naming the guard that refused it
+- test mode: turning it on or off is one [Set] line, and combat ending it says so
 
 ### test_fade.lua (18)
 
@@ -934,7 +935,7 @@ Total.
 | test_skin_eui.lua | 24 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
-| test_testmode.lua | 28 |
+| test_testmode.lua | 29 |
 | test_fade.lua | 18 |
 | test_sample_names.lua | 3 |
 | test_reset.lua | 11 |
@@ -952,4 +953,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **742** |
+| **Total** | **743** |

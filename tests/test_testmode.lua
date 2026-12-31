@@ -610,3 +610,31 @@ test("test mode: a refused start writes one line naming the guard that refused i
         function() NS.Panel.Create = create end)
     expect("stoodDown", function() NS.addon:OnSlashCommand("disable") end, function() end)
 end)
+
+-- DC-5 of docs/debug-coverage/2026-12-30/ (debug-logging-§10).
+test("test mode: turning it on or off is one [Set] line, and combat ending it says so", function()
+    -- red under: `test mode on` beside `[Set] state.testMode = true`, or an end by combat that reads
+    -- like the player's own.
+    local NS, m = closedDialog()
+    local function count(needle)
+        local n = 0
+        for _, line in ipairs(NS.DebugLog.buffer) do
+            if line:find(needle, 1, true) then n = n + 1 end
+        end
+        return n
+    end
+    NS.State.debug = true
+    NS.DebugLog:Clear()
+    run(NS, m, "test on")
+    run(NS, m, "test off")
+    assertEqual(count("[Set] state.testMode = true"), 1)
+    assertEqual(count("[Set] state.testMode = false"), 1)
+    assertEqual(count("[Panel] test mode"), 0, "not said twice")
+    run(NS, m, "test on")
+    NS.DebugLog:Clear()
+    m.inCombat = true
+    m.fireEvent("PLAYER_REGEN_DISABLED")
+    m.inCombat = false
+    assertFalse(NS.Panel.IsTestMode())
+    assertEqual(count("[Panel] test mode ended: combat started"), 1)
+end)
