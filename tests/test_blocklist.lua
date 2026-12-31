@@ -657,3 +657,31 @@ test("blocklist: diagnostics reports the list and both hooks", function()
     local text = table.concat(lines, "\n")
     assertTrue(text:find("blocklist: entries=1 hide=true menu=true tooltip=true", 1, true) ~= nil, text)
 end)
+
+-- ── debug lines (PGE-57) ────────────────────────────────────────────────────────────────────────
+
+test("blocklist: a changed note and each refused add or remove write one debug line", function()
+    -- red under: a note edit or a refusal that leaves nothing, or a line that quotes the note.
+    local NS = T.enableAddon{}
+    local B = NS.Blocklist
+    B.Add("Samplebob-Samplerealm", "first")
+    local KEY = "samplebob-samplerealm"
+    NS.State.debug = true
+    local function expect(want, act)
+        NS.DebugLog:Clear()
+        act()
+        local buffer = NS.DebugLog.buffer
+        assertEqual(#buffer, want and 1 or 0, want or "no line")
+        if want then assertTrue(buffer[1]:find("[Blocklist] " .. want, 1, true) ~= nil, buffer[1]) end
+        return buffer[1]
+    end
+    local line = expect("note changed for Samplebob-Samplerealm", function() B.SetNote(KEY, "my secret reason") end)
+    assertNil(line:find("reason", 1, true), "the note's text stays out of the log")
+    expect(nil, function() B.SetNote(KEY, "my secret reason") end)
+    expect("add refused: badName", function() B.Add("") end)
+    expect("add 'Samplebob-Samplerealm' refused: already", function() B.Add("samplebob-Samplerealm") end)
+    expect("remove refused: badName", function() B.Remove("") end)
+    expect("remove 'Mockamy-Samplerealm' refused: notListed", function() B.Remove("Mockamy-Samplerealm") end)
+    NS.State.debug = false
+    expect(nil, function() B.SetNote(KEY, "x"); B.Add(""); B.Remove("") end)
+end)

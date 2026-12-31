@@ -106,14 +106,27 @@ local function changed(what, display)
     if S and S.RefreshBlocklistPage then S.RefreshBlocklistPage() end
 end
 
+-- A refused add or remove: one line naming the reason, and the leader when the name could be read.
+local function refused(act, why, name)
+    if name then
+        NS.Debug("Blocklist", "%s '%s' refused: %s", act, name, why)
+    else
+        NS.Debug("Blocklist", "%s refused: %s", act, why)
+    end
+    return false, why
+end
+
 --- Add a leader. Answers ok, then the display name, or false and "badName" / "already".
 --- @param note string|nil  the reason, kept as typed (trimmed)
 function Blocklist.Add(raw, note)
     local key, display = Blocklist.Key(raw)
-    if not key then return false, "badName" end
+    if not key then return refused("add", "badName") end
     local s = store()
-    if not s then return false, "badName" end
-    if s[key] then return false, "already", s[key].name end
+    if not s then return refused("add", "badName") end
+    if s[key] then
+        refused("add", "already", s[key].name)
+        return false, "already", s[key].name
+    end
     s[key] = { name = display, note = type(note) == "string" and trim(note) or "", added = time() }
     changed("blocked", display)
     return true, display
@@ -121,11 +134,11 @@ end
 
 --- Remove a leader. Answers ok, then the display name, or false and "badName" / "notListed".
 function Blocklist.Remove(raw)
-    local key = Blocklist.Key(raw)
-    if not key then return false, "badName" end
+    local key, display = Blocklist.Key(raw)
+    if not key then return refused("remove", "badName") end
     local s = store()
     local entry = s and s[key]
-    if not entry then return false, "notListed" end
+    if not entry then return refused("remove", "notListed", display) end
     s[key] = nil
     changed("unblocked", entry.name)
     return true, entry.name
@@ -141,13 +154,17 @@ function Blocklist.RemoveKey(key)
     return true
 end
 
---- Replace the note of a stored key. No refilter: a note filters nothing.
+--- Replace the note of a stored key. No refilter: a note filters nothing. The debug line names the
+--- leader and never quotes the note.
 function Blocklist.SetNote(key, note)
     local s = store()
     local entry = s and s[key]
     if not entry then return false end
-    entry.note = type(note) == "string" and trim(note) or ""
+    note = type(note) == "string" and trim(note) or ""
+    if note == entry.note then return true end
+    entry.note = note
     forget()
+    NS.Debug("Blocklist", "note changed for %s", entry.name)
     return true
 end
 

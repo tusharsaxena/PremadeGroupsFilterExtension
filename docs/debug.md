@@ -20,13 +20,14 @@ env hook (`EnvInject.Apply`) and the Blizzard row painters write nothing.
 |---|---|---|
 | `Apply` | `modules/Apply.lua` `Run`, `OnFiltersToggled` | `refused: MSG_X` for every refusal (`MSG_NO_PGF` adds `(missing <seam>)`); on success `wrote <N\|untouched> dungeon rows, <n> expr chars, range <N-N\|nil>`, then `search` only with `opts.search`, then `ok: MSG_X`; `filters toggled on\|off` |
 | `Clear` | `modules/Apply.lua` `Clear` | `refused: MSG_X`; on success `wrote <n> expr chars, dungeon rows <restored\|untouched>`, then `ok: MSG_CLEARED` |
-| `Panel` | `modules/Panel.lua` `UpdateVisibility`, `SetTestMode` | `shown` / `shown alone (test mode)` / `hidden`, on a change only (`DebugChanged` key `panel.vis`); the stand-down re-arms the key, so the stand-up's `shown` is written; `test mode on\|off` |
+| `Panel` | `modules/Panel.lua` `UpdateVisibility`, `SetTestMode` | `shown` / `shown alone (test mode)` / `hidden`, on a change only (`DebugChanged` key `panel.vis`); the stand-down re-arms the key, so the stand-up's `shown` is written; `test mode on\|off`; `test mode refused: stoodDown\|inCombat\|noDialog` |
 | `Preset` | `modules/Presets.lua` | `saved '<name>' (pgf ok\|<MSG_PRESET_PGF_X>)`, `loaded '<name>' (pgf ok\|<MSG_PRESET_PGF_X>)`, `deleted '<name>'`, `delete '<name>': absent`, `save refused: badName`, `load '<name>' refused: missing` |
-| `Blocklist` | `modules/Blocklist.lua` | `blocked <Name-Realm> (<n> listed)`, `unblocked <Name-Realm> (<n> listed)` on every list change (PGFE-3); `/pgfe blocklist`'s report lands under this tag too |
+| `Blocklist` | `modules/Blocklist.lua` | `blocked <Name-Realm> (<n> listed)`, `unblocked <Name-Realm> (<n> listed)` on every list change (PGFE-3); `add refused: badName`, `add '<Name-Realm>' refused: already`, `remove refused: badName`, `remove '<Name-Realm>' refused: notListed`; `note changed for <Name-Realm>`, never the note's text; `/pgfe blocklist`'s report lands under this tag too |
 | `Env` | `modules/EnvInject.lua` `RefreshPlayer` | `spec=<keyword> classRole=<keyword>`, on a change only (`DebugChanged` key `env.spec`); `env hook not installed: <reason>` at load |
 | `Init` | `core/PGFE.lua` `OnEnable` | `PGF seams ok\|missing <seam>; PremadeRegions loaded\|absent; hooks env= dialog= searchRow= applicantRow=` (`DebugAtEnable`: held until logging is turned on), beside the library's session summary |
 | `Migrate` | `core/Database.lua` `RunMigrations` | `v<from> -> v<to>`, only when the stored schema version moved (`DebugAtEnable`: held until logging is turned on) |
 | `Profile` | `core/PGFE.lua` `OnProfileChanged` | `switched to '<name>'` |
+| `Set` | `modules/Filters.lua`, the functions that change a filter option | `filters.<key> = <value>`, on a change only, from the panel or from Smart moving the key level. `filters.regions` and `filters.playstyles` list the ticked keys, or `Any`; clearing Composition writes `filters.composition = Any`. A preset load writes its own `Preset` line instead |
 | `Set` | `core/PGFE.lua` `OnProfileCopied` / `OnProfileReset`; `settings/Schema.lua` `Settings.ResetProfileCounted` | `copied profile '<src>' → '<dst>'`; `reset profile '<name>' to defaults (<n> rows)` (without the count when none was taken); `reset profile '<name>' to defaults (stopped by an error)` |
 
 ## The diagnostics report (debug-logging-§14)

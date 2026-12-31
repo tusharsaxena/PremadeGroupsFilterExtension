@@ -586,3 +586,27 @@ test("test mode: nothing the mode draws names the player's real character or rea
     guard:restore()
     if not ok then error(err, 0) end
 end)
+
+-- ── debug lines (PGE-57) ────────────────────────────────────────────────────────────────────────
+
+test("test mode: a refused start writes one line naming the guard that refused it", function()
+    -- red under: a refusal said in chat only, or not at all (stood down).
+    local NS, m = closedDialog()
+    local function expect(guard, arrange, restore)
+        NS.State.debug = true
+        arrange()
+        NS.DebugLog:Clear()
+        assertFalse((NS.Panel.SetTestMode(true)), guard)
+        restore()
+        local n = 0
+        for _, line in ipairs(NS.DebugLog.buffer) do
+            if line:find("[Panel] test mode refused: " .. guard, 1, true) then n = n + 1 end
+        end
+        assertEqual(n, 1, guard)
+    end
+    expect("inCombat", function() m.inCombat = true end, function() m.inCombat = false end)
+    local create = NS.Panel.Create
+    expect("noDialog", function() NS.Panel.Create = function() return nil end end,
+        function() NS.Panel.Create = create end)
+    expect("stoodDown", function() NS.addon:OnSlashCommand("disable") end, function() end)
+end)

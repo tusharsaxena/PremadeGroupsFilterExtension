@@ -575,6 +575,12 @@ function Panel.IsShown()
     return Panel.frame ~= nil and NS.FadeShown(Panel.frame)
 end
 
+-- A refused start: the guard goes to the log, the line (or nil) to the caller.
+local function refuseTest(guard, line)
+    NS.Debug("Panel", "test mode refused: %s", guard)
+    return false, line
+end
+
 --- Turn the test mode on or off. Answers true, or false and the line saying why it is refused
 --- (stood down, in combat, or no PGF dialog to build the panel from). Reached through the schema
 --- seam's `state.testMode` row, never called by a surface directly.
@@ -583,12 +589,12 @@ function Panel.SetTestMode(on)
     if on == testMode then return true end
     local t
     if on then
-        if stoodDown() then return false, nil end
-        if InCombatLockdown() then return false, L.TEST_MODE_COMBAT end
+        if stoodDown() then return refuseTest("stoodDown", nil) end
+        if InCombatLockdown() then return refuseTest("inCombat", L.TEST_MODE_COMBAT) end
         t = startTimer("panel test mode", "transition")
         if not Panel.Create() then
             if t then timing = nil end
-            return false, L.TEST_MODE_NO_DIALOG
+            return refuseTest("noDialog", L.TEST_MODE_NO_DIALOG)
         end
     end
     testMode = on

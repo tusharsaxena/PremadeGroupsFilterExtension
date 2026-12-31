@@ -165,7 +165,7 @@ Total.
 - expression: the block passes everything when the env hook did not run
 - expression: without the hook, the user's own text still decides
 
-### test_filters.lua (12)
+### test_filters.lua (15)
 
 - filters: clause opts honor enable flags and portal order
 - filters: regions on with none selected for this portal filters on no region
@@ -179,6 +179,9 @@ Total.
 - filters: clearing empties this portal's regions and the playstyles
 - filters: ApplySmartLevel sets the level from the season only when Smart is on
 - filters: composition applies only while its box is on
+- filters: every option change writes one [Set] line, and a write that changes nothing writes none
+- filters: Smart writes a line only when it moves the key level
+- filters: with logging off a change writes no line and builds no text
 
 ### test_presets.lua (23)
 
@@ -224,7 +227,7 @@ Total.
 - envinject: a secret leader name injects no region and is never blocked, and nothing raises
 - envinject: a spec refresh logs the keywords once, and again only when they change
 
-### test_blocklist.lua (26)
+### test_blocklist.lua (27)
 
 - blocklist: names normalize like the Regions module, with the player's realm by default
 - blocklist: add, refuse a duplicate, remove; the list is account-wide with note and date
@@ -252,6 +255,7 @@ Total.
 - blocklist page: the list tab says when it is empty, and lists a long list sorted under its count
 - blocklist page: Defaults restores the switch and keeps the list
 - blocklist: diagnostics reports the list and both hooks
+- blocklist: a changed note and each refused add or remove write one debug line
 
 ### test_save_boxes.lua (12)
 
@@ -645,7 +649,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_testmode.lua (27)
+### test_testmode.lua (28)
 
 - test mode: /pgfe test shows the panel alone, centered on UIParent, and again puts it away
 - test mode: /pgfe test on and off set it, and repeat calls change nothing
@@ -674,6 +678,7 @@ Total.
 - test mode: with PGF's dialog open, /pgfe skin and its close change nothing
 - test mode: the eye toggles it, and a mode the player turned on stays after the close
 - test mode: nothing the mode draws names the player's real character or realm
+- test mode: a refused start writes one line naming the guard that refused it
 
 ### test_fade.lua (18)
 
@@ -900,10 +905,10 @@ Total.
 | test_targeting.lua | 9 |
 | test_season.lua | 8 |
 | test_expression.lua | 22 |
-| test_filters.lua | 12 |
+| test_filters.lua | 15 |
 | test_presets.lua | 23 |
 | test_envinject.lua | 15 |
-| test_blocklist.lua | 26 |
+| test_blocklist.lua | 27 |
 | test_save_boxes.lua | 12 |
 | test_regiontags.lua | 17 |
 | test_bridge.lua | 18 |
@@ -923,7 +928,7 @@ Total.
 | test_skin_eui.lua | 24 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
-| test_testmode.lua | 27 |
+| test_testmode.lua | 28 |
 | test_fade.lua | 18 |
 | test_sample_names.lua | 3 |
 | test_reset.lua | 11 |
@@ -941,4 +946,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **731** |
+| **Total** | **736** |
