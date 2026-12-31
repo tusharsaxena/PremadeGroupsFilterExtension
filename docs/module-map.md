@@ -83,7 +83,7 @@ Profiles page. The constraints that fix the order:
 | `settings/Schema.lua` | The write seam (`NS.SchemaRuntime`), the closure stamping for session and global rows (`Settings.StampClosureRows`), schema validation, defaults assembly and the reset. Declares no rows: `settings/Panel.lua` and `settings/Blocklist.lua` add theirs at load |
 | `settings/OptionsSetup.lua` | `LibKa0s-Options-1.0`: the settings panel descriptor, with the `getLSM` the Skin tab's pickers and the panel's font preload read |
 | `settings/Panel.lua` | Landing page body and the General page, in five tabs: Master controls, Filters (`filtersActive` and a line pointing at the attached panel), Region tags (`showRegionTags`, then `regionColors.<key>`, `REGION_ROWS`), Window (the library's fade rows and Tool window scale, `window.*`, `WINDOW_ROWS`, LibKa0s#98, #167) and Skin (the library's tab over the `skin.*` rows, its entry copied with the render wrapped so that, while EllesmereUI is loaded, a pointer to Premade Groups Filter's own EllesmereUI skin follows the library's rows) |
-| `settings/Blocklist.lua` | The Blocked Leaders page (PGFE-3): the `hideBlockedLeaders` row on its General tab and the list editor tab, whose notes are save boxes (options-ui-§36) |
+| `settings/Blocklist.lua` | The Blocked Leaders page (PGFE-3): the `hideBlockedLeaders` row on its General tab and the list editor tab |
 | `settings/Slash.lua` | `NS.COMMANDS` and `LibKa0s-Slash-1.0` |
 | `settings/Profiles.lua` | The Profiles page |
 | `tests/run.lua` | Suite list, factories, surface source, diagnostics facts |
@@ -92,7 +92,6 @@ Profiles page. The constraints that fix the order:
 | `tests/pgf_fake.lua` | Premade Groups Filter stand-in |
 | `tests/prose_waivers.lua` | Per-file, per-word waivers for the kit's prose gate (realm names) |
 | `tests/perf.lua` | The offline performance scenarios (`lua tests/perf.lua`): env hook, row painters, stood-down hook, `combatEvents`. Outside the green gate; ships under the performance-§12 exemption ([`performance.md`](performance.md)) |
-| `tests/save_box_bench.lua` | AceGUI EditBoxes that behave as the client's do (typing, Enter, Escape, the Save button, focus, release), for `test_save_boxes.lua`. Not a suite |
 | `tests/panel_helpers.lua` | What `test_panel.lua` and `test_panel_layout.lua` share: the season seed, a dropdown's menu entries, typing into a box. Not a suite |
 | `tests/skin_surfaces.lua` | The painted surfaces the kit's `test_skin_switch` flips, one instance of the addon of their own. Not a suite |
 | `tests/test_*.lua` | One suite per module plus the standard's named suites; the attached panel has two, `test_panel.lua` and `test_panel_layout.lua` |

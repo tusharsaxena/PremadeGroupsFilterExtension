@@ -21,7 +21,7 @@ takes the next free number in its theme and a retired number is never reused.
 | FADE-1..13 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0); the test mode's own paths with the fade (`docs/test-sim/2026-12-16/`); Tool window scale and a composed row's default sentence (RV-PG, LibKa0s v1.148.0); the windows Tool window scale's tooltip names (R2-PG, LibKa0s v1.149.0) |
 | TEST-1..9 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138), presets with PGF's part on the panel alone (TS-5 of the test-sim re-look, 2026-12-14) |
 | APPLY-1..34 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27), the filters switch's new name and tooltip (settings review 2026-12-30) |
-| BLOCK-1..15 | Leader blocklist | A block in combat (BLOCK-15); The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2), an accented leader name (TS-4); the list in its scrolling ten-line window and a long `/pgfe blocklist` filling in steps (PL-R, 2026-12-20); a leader's note as a save box, and its unsaved text staying with its leader (SB-PGFE, 2026-12-31); the General tab's two tooltips (settings review 2026-12-30) |
+| BLOCK-1..15 | Leader blocklist | A block in combat (BLOCK-15); The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2), an accented leader name (TS-4); the list in its scrolling ten-line window and a long `/pgfe blocklist` filling in steps (PL-R, 2026-12-20); the General tab's two tooltips (settings review 2026-12-30) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -796,26 +796,6 @@ note their `Name-Realm`.
   the debug console*). Remove the made-up names when done. Fail: a hitch on the verb, a line missing or
   out of order, lines still arriving after the disable, or a Lua error.
   Result: owner reported pass (2026-12-25)
-- **BLOCK-12. A leader's note is a save box (SB-PGFE, LibKa0s v1.151.0, Retail).** `/pgfe block
-  Zzfakea-Nowhererealm`, then Settings → *Blocked Leaders* → *Blocked leaders* → its empty note box has
-  a plain edge and a muted **Save** inside its right end. Type `left the key` → orange edge, **Save**
-  lit. Click elsewhere, click the *General* tab and back, close and open the window → the text is still
-  there, still orange. Press **Enter** → green edge for two seconds with a check mark and **Saved**, then
-  a plain edge and **Saved** stays. Change the text and click **Save** → the same. Change it and press
-  **Escape** → the saved note is back. Empty the box and save → the muted **Save** again. Enter combat (a
-  training dummy) with the page open, change the text and press **Enter** → the refusal in chat, and the text stays,
-  still orange. The *Name-Realm* and *Note* boxes of the add line show no **Save**: *Block* is their button. Fail: a
-  note stored or lost by clicking away, an edge and a word that disagree, text running under the button, or a Lua
-  error. Result:
-- **BLOCK-13. An unsaved note stays with its leader (SB-PGFE, LibKa0s v1.151.0, Retail).** Block 15
-  made-up leaders (`Zzfakea-Nowhererealm` to `Zzfakeo-Nowhererealm`) and open the *Blocked leaders* tab.
-  Type a note on *Zzfakeb* and do not save it. Scroll the list to the end and back → the text is on *Zzfakeb*, still
-  orange, and no other line showed it. *Remove* *Zzfakea* → the lines move up and the text went with *Zzfakeb*.
-  Switch skins on the Skin tab and come back → still there. *Remove* *Zzfakeb* and block it again → its note is
-  empty. Type on *Zzfakec* without saving, then create a *Spare* profile on the Profiles page and switch back → every note
-  reads what was saved and none is orange. Type again and `/reload` → the text is gone. Remove the
-  made-up names and the *Spare* profile. Fail: unsaved text on another leader's line,
-  kept after the profile switch, or a Lua error. Result:
 - **BLOCK-14. The Blocked Leaders page's two tooltips (settings review 2026-12-30, D-5, Retail).** Settings →
   *Blocked Leaders* → *General*, hover *Hide blocked leaders* → the tooltip says blocked leaders' groups also
   show while the filters are off on the General page > Filters, and ends *Default: on.* Hover the header
@@ -1441,8 +1421,6 @@ Owed from the Item Search redesign and LibKa0s #140+ run (Ka0sAddonsCommonTasks 
 Owed from the LibKa0s v1.148.0 re-vendor (`docs/revendor/2026-12-28-v1.148.0/`, RV-PG of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, 2026-12-28): FADE-11 (Tool window scale) and FADE-12 (a composed row's default sentence), new.
 
 Owed from the LibKa0s v1.149.0 re-vendor (`docs/revendor/2026-12-29-v1.149.0/`, R2-PG of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`, 2026-12-29): FADE-13 (the windows Tool window scale's tooltip names), new.
-
-Owed from the save box run (Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`, SB-PGFE-01 and SB-PGFE-02, `docs/revendor/2026-12-31-v1.151.0/`, 2026-12-31): BLOCK-12 and BLOCK-13, new. No check of the library's own text rows: this addon draws none.
 
 Owed from the settings review (`docs/settings/2026-12-30/`, 2026-12-31): PANEL-10 (D-2), APPLY-34 (D-3), PANEL-11 (D-4) and BLOCK-14 (D-5), new.
 

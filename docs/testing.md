@@ -95,7 +95,7 @@ addon an earlier suite stood up. A suite that moves process-wide library state (
 one) puts it back in the same case. Keep new suites that way.
 
 To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
-number of entries in the suite list (49 today) and I the suite's place in it. A sweep of every I is
+number of entries in the suite list (48 today) and I the suite's place in it. A sweep of every I is
 the full isolation check; the gate's `--jobs auto` line is what catches a new order dependency.
 
 ## Contracts later tasks build on
@@ -163,7 +163,6 @@ no scenario step drives it (preview-mode, *Kept current at every release*, *Cove
 | Hovering a blocked leader's listing adds *Blocked by PGFE* (PGFE-3) | The tooltip is Blizzard's, filled by `LFGListUtil_SetSearchEntryTooltip` over a real `resultID`. The Blocked Leaders page's General tab previews the line through the hook's own `Blocklist.TooltipLine()` (TS-1 of `docs/test-sim/2026-12-14/`, BLOCK-8) |
 | The right-click menu offers Block or Unblock (PGFE-3) | Blizzard's `Menu` over a real search entry. The `blocklist:` menu cases (a protected and a non-ASCII leader among them, TS-3 and TS-4) and BLOCK-1 cover it |
 | An EllesmereUI accent change recolors the rings (PGFE-28) | It needs EllesmereUI's own options; the test mode already shows the rings live where the gate holds. The `eui accent:` cases (the panel alone among them, TS-6) and SKIN-61 cover it |
-| A profile change drops an unsaved blocklist note | It is text in a settings box, which the test mode does not show, and a simulator changes no profile. The `leader note:` cases (`tests/test_save_boxes.lua`) and BLOCK-13 cover it |
 
 The deep re-look behind each release's `## Preview and simulation data` answer is recorded under
 `docs/test-sim/<date>/`.

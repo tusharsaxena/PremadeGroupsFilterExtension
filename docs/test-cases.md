@@ -263,21 +263,6 @@ Total.
 - blocklist: a changed note and each refused add or remove write one debug line
 - debug: a block says when the shown groups were not filtered again, and why
 
-### test_save_boxes.lua (12)
-
-- leader note: typing, leaving, a redraw and the page closing store nothing and keep the text
-- leader note: Enter stores the text, and so does the Save button
-- leader note: Escape puts the stored note back and lets go of the keys
-- leader note: emptied and saved, the note is gone
-- leader note: unsaved text stays with its leader through a scroll and through lines moving
-- leader note: a skin change, which makes the boxes anew, keeps the unsaved text
-- leader note: a note written elsewhere shows at the next redraw, or waits under unsaved text
-- leader note: a profile change drops the unsaved text
-- leader note: a leader taken off and blocked again starts with no leftover text
-- leader note: a save that cannot be made leaves the text there, unsaved
-- save boxes: every box on the tab is one but the add line's two, whose Block button is the save
-- save boxes: with no virtual list the note on each plain line is one too
-
 ### test_regiontags.lua (18)
 
 - regiontags: a search row gets the leader's colored region in front of its activity
@@ -723,10 +708,9 @@ Total.
 - sample names: every dated store under docs/ is skipped, and the living docs are not
 - sample names: no Sample*/Mock* name literal lives outside tests/, libs/ and the frozen bundles
 
-### test_reset.lua (11)
+### test_reset.lua (10)
 
 - reset: Reset all settings resets only the active profile
-- reset: a profile switch, copy and reset each drop the boxes' unsaved text, before anything else
 - reset: Reset all settings sweeps the debug console off
 - reset: Reset all settings leaves the minimap button hidden
 - reset: the General page's Defaults leaves the minimap button hidden
@@ -929,7 +913,6 @@ Total.
 | test_presets.lua | 24 |
 | test_envinject.lua | 17 |
 | test_blocklist.lua | 28 |
-| test_save_boxes.lua | 12 |
 | test_regiontags.lua | 18 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 41 |
@@ -951,7 +934,7 @@ Total.
 | test_testmode.lua | 31 |
 | test_fade.lua | 18 |
 | test_sample_names.lua | 3 |
-| test_reset.lua | 11 |
+| test_reset.lua | 10 |
 | test_diagnostics.lua | 12 |
 | test_glyphs.lua | 3 |
 | test_vendor_sync.lua | 3 |
@@ -966,4 +949,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **756** |
+| **Total** | **743** |

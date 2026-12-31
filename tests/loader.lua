@@ -130,7 +130,6 @@ local LIBKA0S = {
     "libs/LibKa0s/OptionsIconChooser.lua",
     "libs/LibKa0s/OptionsDefaultLine.lua",
     "libs/LibKa0s/OptionsWindowTab.lua",
-    "libs/LibKa0s/OptionsSaveBox.lua",
     "libs/LibKa0s/IconBrowserSources.lua",
     "libs/LibKa0s/IconBrowserWindow.lua",
     "libs/LibKa0s/IconBrowser.lua",

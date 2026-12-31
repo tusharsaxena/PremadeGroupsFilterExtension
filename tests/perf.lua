@@ -424,13 +424,10 @@ local CEIL = {
     tabBlocklistGeneral = { bytes = 92900, api = 5, frames = 0, widgets = 9 },
     -- The list at size (VIRT): the page's own widgets and one window of binds, whatever the length.
     -- Before the virtual list: 209 widgets at 50 leaders, 805-809 at 200, 2.1 MB and 7.3 MB a draw.
-    -- SB-PGFE-02 (LibKa0s v1.151.0, 2026-12-31): each bind hands its note box to O.SaveBox under the
-    -- leader's draft key, about 0.3 KB a line, ten lines a draw (a draw is 108698 bytes, a remove 158667, an
-    -- add 159532, the same over eight runs); no widget, call or frame more. Plus 2%, rounded up.
-    blocklistList50     = { bytes = 110900, api = 33, frames = 0, widgets = 10, binds = 10 },
-    blocklistList200    = { bytes = 110900, api = 33, frames = 0, widgets = 10, binds = 10 },
-    blocklistRemove200  = { bytes = 161900, api = 36, frames = 0, widgets = 10, binds = 10 },
-    blocklistAdd200     = { bytes = 162800, api = 37, frames = 0, widgets = 10, binds = 10 },
+    blocklistList50     = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
+    blocklistList200    = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
+    blocklistRemove200  = { bytes = 156600, api = 36, frames = 0, widgets = 10, binds = 10 },
+    blocklistAdd200     = { bytes = 157400, api = 37, frames = 0, widgets = 10, binds = 10 },
     reportList          = { bytes = 27900, api = 35, frames = 0, lines = 35, widgets = 0 },
     -- Re-measured 2026-12-31 for the report's test mode line and pgf section (DC-10): 272336 bytes,
     -- 129 api, 53 lines (263787, 114 and 48 before), so 265000, 117 and 49 move to these.

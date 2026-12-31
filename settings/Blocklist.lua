@@ -10,7 +10,7 @@ local addonName, NS = ...
 -- by its own group, so the preview sits between the two schema rows, which the flow engine still
 -- draws with their own gaps. `Blocked leaders` is a host tab (a
 -- list editor, U-06a): an add line (name, note, Block), then one line per blocked leader with the
--- date it was added, its note in a save box (noteBox, below) and Remove, drawn through a virtual
+-- date it was added, its note in an edit box (kept on Enter) and Remove, drawn through a virtual
 -- list of at most ten lines that scrolls (VIRT, below). The list is the account's
 -- `global.blocklist` (modules/Blocklist.lua), not a schema row: neither the page's Defaults nor
 -- Reset all settings (a profile reset, options-ui-§12) clears it.
@@ -74,9 +74,8 @@ local function flowLine(AceGUI)
     return line
 end
 
--- The add line: name, note and Block. A form, whose own Block button is the save for both boxes, so
--- neither is a save box (standalone-windows, *What is not a save box*). Enter in a box blocks too.
--- A refused name prints why and keeps what was typed; a block redraws the page, which clears both boxes.
+-- The add line: name, note and Block. Enter in the name box blocks too. A refused name prints why
+-- and keeps what was typed; a block redraws the page, which clears both boxes.
 local function renderAddLine(ctx, AceGUI, scroll)
     Helpers.Section(ctx, L["Block a leader"])
     local line = flowLine(AceGUI)
@@ -100,27 +99,7 @@ local function entryText(e)
     return e.name .. "\n" .. (gray and (gray .. added .. "|r") or added)
 end
 
--- An entry's note box, a save box (options-ui-§36, LibKa0s v1.151.0): stored on Enter or the Save
--- button inside it and by nothing else, and it shows whether its text is stored. Answers the widget
--- and `show(entry)`, which says whose note it is. Call `show` on every bind: a pooled row's box shows
--- one leader after another, and the library keeps unsaved text for the leader it was typed for. The
--- draft key carries the date added too, so a leader taken off and blocked again starts clean.
-local function noteBox(AceGUI)
-    local box = editBox(AceGUI, nil, "", W_NOTE, L["Note"],
-        L["Your note for this leader. Press Enter or click Save to keep it."])
-    local key
-    local opts = {
-        stored = function() return NS.Blocklist.Note(key) end,
-        onSave = function(text) return NS.Blocklist.SetNote(key, text) end,
-    }
-    return box, function(e)
-        key = e.key
-        opts.draftKey = ("blocklist note:%s:%s"):format(e.key, tostring(e.added))
-        Helpers.SaveBox(box, opts)
-    end
-end
-
--- One entry as a Flow line: the name and date, the note, Remove. The fallback for a
+-- One entry as a Flow line: the name and date, the note (kept on Enter), Remove. The fallback for a
 -- library copy with no virtual list (before LibKa0s v1.137.0).
 local function renderEntry(AceGUI, scroll, e)
     local line = flowLine(AceGUI)
@@ -128,8 +107,8 @@ local function renderEntry(AceGUI, scroll, e)
     label:SetText(entryText(e))
     label:SetRelativeWidth(W_NAME)
     line:AddChild(label)
-    local note, showNote = noteBox(AceGUI)
-    showNote(e)
+    local note = editBox(AceGUI, nil, e.note, W_NOTE, L["Note"], L["Your note for this leader. Press Enter to keep it."])
+    note:SetCallback("OnEnterPressed", function(_, _, text) NS.Blocklist.SetNote(e.key, text) end)
     line:AddChild(note)
     line:AddChild(button(AceGUI, L["Remove"], W_BUTTON,
         L["Take this leader off the blocklist. Their groups show again."],
@@ -182,7 +161,14 @@ local function dressRow(row)
         if row[k] then AceGUI:Release(row[k]); row[k] = nil end
     end
     local name = AceGUI:Create("Label")
-    local note, showNote = noteBox(AceGUI)
+    local note = editBox(AceGUI, nil, "", W_NOTE, L["Note"], L["Your note for this leader. Press Enter to keep it."])
+    note:SetCallback("OnEnterPressed", function(_, _, text)
+        -- SetNote redraws nothing (a note filters nothing), so the list re-reads the entries: a row
+        -- bound again later (a scroll, a resize) shows the kept note, not the last draw's copy.
+        if row.entryKey and NS.Blocklist.SetNote(row.entryKey, text) then
+            list.entries = NS.Blocklist.Entries()
+        end
+    end)
     local remove = button(AceGUI, L["Remove"], W_BUTTON,
         L["Take this leader off the blocklist. Their groups show again."],
         function() if row.entryKey then NS.Blocklist.RemoveKey(row.entryKey) end end)
@@ -192,7 +178,7 @@ local function dressRow(row)
     end
     name.frame:SetPoint("LEFT", row, "LEFT", 0, 0)
     remove.frame:SetPoint("RIGHT", row, "RIGHT", 0, 0)
-    row.nameW, row.noteW, row.removeW, row.showNote = name, note, remove, showNote
+    row.nameW, row.noteW, row.removeW = name, note, remove
     layoutRow(row)
 end
 
@@ -201,7 +187,7 @@ local function bindRow(row, index)
     row.entryKey = e and e.key or nil
     if not e then return end
     row.nameW:SetText(entryText(e))
-    row.showNote(e)   -- the stored note, or the text still to be saved for this leader
+    row.noteW:SetText(e.note)
 end
 
 -- The group's release: the holder leaves it, hidden, so the pooled group goes back empty.

@@ -135,7 +135,7 @@ has no key bindings, so no tail.
 - **Blocked leaders** (host tab, key `list`; a list editor, U-06a): a *Block a leader* heading over one
   line (a *Name-Realm* box, a *Note* box, *Block*; Enter in either box blocks too), then a heading with
   the count and one line per leader, sorted by name: the name over the date added (in the skin's
-  `text.disabled`), the note in a save box (`Blocklist.SetNote`; below), and *Remove*. An empty
+  `text.disabled`), the note in an edit box kept on Enter (`Blocklist.SetNote`), and *Remove*. An empty
   list draws one line saying how to add a leader. Every add or remove, from here, the Group Finder menu
   or a slash verb, redraws the page (`Settings.RefreshBlocklistPage`).
   Since 2026-12-20 (PL-R-PremadeGroupsFilterExtension, VIRT) the entries draw through
@@ -146,16 +146,6 @@ has no key bindings, so no tail.
   instance's AceGUI and are acquired again after a skin change. The list's bar follows the skin but
   not *Ignore settings panel* (`S.ScrollBar` has no `panel` option). Without a `VirtualList` (an
   older library copy) the Flow lines stay.
-  **The note is a save box** (options-ui-§36, LibKa0s v1.151.0; `noteBox`, over `Helpers.SaveBox`): stored
-  only on Enter or the *Save* button inside the box's right end. The edge is orange and *Save* lit while the text is
-  not stored, green for two seconds after a save, then a check mark and *Saved*; Escape puts the stored
-  note back. The rows are pooled, so every bind hands the box to the leader it now shows, and the draft
-  key names that leader and the date added: unsaved text comes back with its leader after a scroll, a
-  redraw, a tab click or the window closing, shows on no other line, and is gone when that leader is
-  removed. `/reload` ends it, and so does a profile switch, copy or reset. The settings' combat lock
-  refuses a save, and the text stays.
-  **The add line's two boxes are not save boxes**: the line is a form, and *Block* is its save. No schema
-  row here draws a text box. `tests/test_save_boxes.lua` drives all of this on the built page.
 
 The header **Defaults** restores `hideBlockedLeaders` on this profile only (its tooltip says so). The list lives in
 `global.blocklist`, not in a schema row, so neither this Defaults nor *Reset all settings* (a profile
