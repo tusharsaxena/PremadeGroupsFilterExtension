@@ -560,6 +560,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "PGE-59",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Low, performance-§13 MUST (plan step S7): should the memory limits of four Blocked Leaders list tests be tightened to what the list uses since LibKa0s v1.151.1?",
+      "evidence": "tests/perf.lua:430",
+      "before": "The four limits, and the comment above them, come from LibKa0s v1.151.0. They now allow 5.5% to 7.2% more memory than the list uses, instead of about 2%, so a small slowdown would pass unseen.",
+      "after": "Each limit is a fresh measurement plus about 2%, and the comment names the new figures, the date and the library version.",
+      "recommendation": "Yes. Test file only, nothing changes in the game.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
