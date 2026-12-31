@@ -35,6 +35,7 @@ takes the next free number in its theme and a retired number is never reused.
 | SKIN-57 | Skins | The LibKa0s v1.105.0 adoption run, wave B (AD-86-PGFE, LibKa0s#86): the panel's title-bar marks on `W.HeaderButtons`' strip, the collapse toggle and the new settings mark |
 | SKIN-58 | Skins | Round 2 of the feedback batch (Ka0sAddonsCommonTasks `docs/2026-11-24-FEEDBACK_BATCH/`, FB2-PGFE-01, LibKa0s v1.113.0): a clean load, and a dropdown's selected entry stands apart from the other rows in Ka0s Default's gold under every skin (amended for the owner's ruling of 2026-11-24, FB2-PGFE-02) |
 | SKIN-59..61 | Skins | SKIN-60: EllesmereUI's inset checkbox border (LibKa0s v1.132.0). SKIN-61: the checkboxes' accent ring and square beside Premade Groups Filter's EllesmereUI skin (PGFE-28), docked and on the panel alone (TS-6 of the test-sim re-look, 2026-12-14). The LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-PGFE): the collapse chevron swaps through the mark's own art (WidgetsHeader 3) and looks the same |
+| SKIN-62 | Skins | The standards audit of 2026-12-31 (PGE-56): the panel's four dropdowns draw the library's `chevron-down` |
 | SKIN-34..42 | Skins | The skin fonts and feedback run (2026-10-30, LibKa0s v1.82.0): the Font outline setting, the panel's text and the Font outline's default, the new faces, the attached panel's width parity across skins, the collapse button's chevron and place; the findings remediation's re-anchor check, the panel's flat dropdowns and the one media picker |
 
 ## Before you start
@@ -1252,6 +1253,14 @@ EllesmereUI read took a shorter path; nothing should look different.
   square that differs from the dialog's in size, color or position, a ring shown on an unchecked box,
   the old check glyph still drawn on a checked box beside the skin, a ring with the skin disabled, or
   a Lua error. Result: pass (owner-marked 2026-12-16)
+- **SKIN-62. The panel's dropdowns draw the Ka0s chevron (PGE-56).** Open PGF's dialog on Dungeons with
+  the panel showing, on Ka0s Default → Server regions, Playstyle, Composition and Presets each show one
+  small chevron pointing down at the right end, the same shape as the collapse mark's when the panel is
+  folded and as the dropdowns in `/pgfe skin`. It replaces the filled triangle SKIN-41 and SKIN-47
+  describe. Each chevron is centered on its row, clear of the edge, and no text runs under it. In
+  `/pgfe skin` pick Ember, then Glass → the chevrons take each skin's color at once. With EllesmereUI
+  painting the panel → one arrow only, EllesmereUI's. Fail: a sideways, blurred or missing chevron, two
+  arrows, text under a chevron, or a Lua error. Result:
 - **SKIN-56. A new profile wears the client's default skin (AD-DS-PGFE, skinning-§2).** Settings →
   Profiles: create a new profile and switch to it → the first-run skin picker shows with Ka0s Default
   selected, and `/pgfe get skin.skin` prints `ka0s`. Switch back to your own profile → its stored skin
