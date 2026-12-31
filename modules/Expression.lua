@@ -87,6 +87,11 @@ function Expression.Strip(text)
     return table.concat(out, "\n"), true
 end
 
+--- Does the text carry the managed block's begin marker?
+function Expression.HasBlock(text)
+    return (text or ""):find("-- [pgfe] begin", 1, true) ~= nil
+end
+
 -- True when a line that PGF keeps (not a whole-line comment) carries a `--` outside a quoted
 -- string. PGF joins the kept lines with spaces, so such a comment swallows everything after it,
 -- the wrapper's closing `)` included, and the joined expression no longer compiles.

@@ -40,6 +40,9 @@ function EnvInject.PlayerKeywords(specID, role, classFile, specTable)
     return spec, classRole
 end
 
+--- The two keywords as last read, for the diagnostics report.
+function EnvInject.Player() return player.spec, player.classRole end
+
 function EnvInject.RefreshPlayer()
     -- Through core/Compat.lua (compat): C_SpecializationInfo first, the deprecated globals after.
     local idx = NS.Compat.GetSpecialization()

@@ -26,6 +26,7 @@ local function identity(out)
         NS.SCHEMA_VERSION)
     out:add(TAG, "profile=%s", db and db.GetCurrentProfile and db:GetCurrentProfile())
     out:add(TAG, "enabled=%s stoodDown=%s", db and db.profile and db.profile.enabled, stoodDown())
+    out:add(TAG, "test mode=%s", NS.Panel and read(NS.Panel.IsTestMode))
     out:joined(TAG, "holds", LC and LC.Holds and LC:Holds() or {})
 end
 
@@ -88,6 +89,38 @@ local function dependencies(out)
     out:add(TAG, "PremadeRegions loaded=%s", _G.PremadeRegions ~= nil)
 end
 
+local function yesNo(v) return v and "yes" or "no" end
+
+-- Is the managed block in PGF's filter? "unknown" when there is no dungeon state to read.
+local function filterIn(expression)
+    if expression == nil then return "unknown" end
+    return yesNo(NS.Expression.HasBlock(expression))
+end
+
+-- What PGF's window is on, whether the panel shows, whether our filter is in it, and what the filter
+-- was built from. Quiet reads only: Season.GetDungeons asks the server, Bridge.GetExpression takes the
+-- focus from PGF's box and Bridge.GetDungeonState makes a missing table, so none of them is here.
+local function pgf(out)
+    local peek = read(NS.Bridge.Peek)
+    if type(peek) ~= "table" then return out:add(TAG, "window %s", peek) end
+    local frame = NS.Panel.frame
+    local profile, char = NS.addon.db.profile, NS.addon.db.char
+    out:add(TAG, "window shown=%s category=%s minimized=%s; panel shown=%s folded=%s", peek.shown,
+        peek.category, peek.minimized, frame ~= nil and read(NS.FadeShown, frame), profile.panelCollapsed == true)
+    out:add(TAG, "our filter in PGF=%s, own dungeon picks kept=%s, last range %s", filterIn(peek.expression),
+        yesNo(char.dungeonSnapshot), NS.Apply.LastRange or "none")
+    local season = read(NS.Season.Peek)
+    if type(season) == "table" then
+        for i, d in ipairs(season) do season[i] = ("%s=%s"):format(tostring(d.cmID), tostring(d.bestTimed)) end
+        out:joined(TAG, "season", season)
+    else
+        out:add(TAG, "season %s", season or "no data")
+    end
+    local spec, classRole = NS.EnvInject.Player()
+    out:add(TAG, "portal=%s spec=%s classRole=%s preset=%s", read(NS.Regions.GetPortal), spec, classRole,
+        read(NS.Presets.GetSelected) or "none")
+end
+
 -- The skin this addon wears, as the library applied it (core/SkinSetup.lua), and EllesmereUI as the
 -- library's provider sees it: the gate's four conditions, whether it painted, and why not. Read
 -- through LibKa0s-Skin-1.0 only; this addon never reads EllesmereUI's own state.
@@ -139,6 +172,7 @@ function NS.Diagnostics.Sections()
         { "settings",     settings },
         { "filters",      filters },
         { "dependencies", dependencies },
+        { "pgf",          pgf },
         { "skin",         skin },
         { "registration", registration },
         { "launcher",     launcher },

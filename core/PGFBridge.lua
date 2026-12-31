@@ -170,6 +170,30 @@ function Bridge.SetExpression(text)
     if st then st.expression = text end
 end
 
+-- The dungeon state as it stands, never made: the dialog's while it is on the category, else the table
+-- the panel last Init'd from.
+local function peekState(d, p)
+    if Bridge.IsDungeonCategory() then return type(d.activeState) == "table" and d.activeState.dungeon or nil end
+    return p and p.state
+end
+
+--- What PGF's dialog and dungeon panel hold now, for the diagnostics report. Reads only: no focus is
+--- taken from the edit box (GetExpression does) and no state table is made (GetDungeonState does).
+--- @return table peek  { shown, category, minimized, expression }: category "dungeons", another
+---   category's id or "none"; expression nil when there is no dungeon state
+function Bridge.Peek()
+    local d, p = Bridge.GetDialog(), panel()
+    local id = d and d.activeId
+    local active = id and d.panels and d.panels[id]
+    local st = peekState(d, p)
+    return {
+        shown = Bridge.IsDialogShown(),
+        category = Bridge.IsDungeonCategory() and "dungeons" or id or "none",
+        minimized = active ~= nil and d.activePanel ~= active,
+        expression = type(st) == "table" and (st.expression or "") or nil,
+    }
+end
+
 -- The dungeon panel's own filter rows, by state key: six min/max (or act/val) tables that Init
 -- defaults to {} (UI/DungeonPanel.lua:220-225) and four plain booleans (UI/DungeonPanel.lua:246-249).
 -- Read against PGF v7.6.6. The dungeon ticks (GetDungeons) and the expression (GetExpression) are

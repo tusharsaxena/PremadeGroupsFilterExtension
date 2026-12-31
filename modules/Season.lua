@@ -91,3 +91,16 @@ function Season.GetDungeons()
     logSeason(list)
     return list
 end
+
+--- The season's best timed levels as they stand, for the diagnostics report: `{ cmID, bestTimed }` in
+--- GetMapTable() order, or nil with no data. It never asks the server and writes no line.
+function Season.Peek()
+    local ids = C_ChallengeMode.GetMapTable()
+    if not ids or #ids == 0 then return nil end
+    local list = {}
+    for i, cmID in ipairs(ids) do
+        local intime = C_MythicPlus.GetSeasonBestForMap(cmID)
+        list[i] = { cmID = cmID, bestTimed = intime and intime.level or 0 }
+    end
+    return list
+end

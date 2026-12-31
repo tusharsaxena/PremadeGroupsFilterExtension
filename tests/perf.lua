@@ -432,7 +432,9 @@ local CEIL = {
     blocklistRemove200  = { bytes = 161900, api = 36, frames = 0, widgets = 10, binds = 10 },
     blocklistAdd200     = { bytes = 162800, api = 37, frames = 0, widgets = 10, binds = 10 },
     reportList          = { bytes = 27900, api = 35, frames = 0, lines = 35, widgets = 0 },
-    reportDiagnostics   = { bytes = 265000, api = 117, frames = 19, lines = 49, widgets = 0 },
+    -- Re-measured 2026-12-31 for the report's test mode line and pgf section (DC-10): 272336 bytes,
+    -- 129 api, 53 lines (263787, 114 and 48 before), so 265000, 117 and 49 move to these.
+    reportDiagnostics   = { bytes = 277800, api = 132, frames = 19, lines = 54, widgets = 0 },
     -- STEP (stepReports): the verb's frame writes the header (before: all 202 lines, 170 KB, 403
     -- api); the fill writes the rest in 5 steps of at most 50 lines (the 6th finds nothing left).
     reportBlocklistFill = { bytes = 88200, api = 439, steps = 6, written = 201 },

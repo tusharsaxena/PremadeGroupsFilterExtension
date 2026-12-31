@@ -734,7 +734,7 @@ Total.
 - reset: the popup's accept, opened from the settings, is refused in combat
 - reset: /pgfe resetall's popup keeps the slash rule and resets in combat
 
-### test_diagnostics.lua (8)
+### test_diagnostics.lua (11)
 
 - diagnostics: dependencies reports the PGF seams as present
 - diagnostics: dependencies reports every hook as installed
@@ -744,6 +744,9 @@ Total.
 - diagnostics: stood down, the feature events are declared but not registered
 - timing: the panel's opens and transitions and the Blocked Leaders page are timed, and diagnostics lists them
 - diagnostics: a run during a filling report queues behind it and says what is to come
+- diagnostics: the identity section says whether the test mode is on
+- diagnostics: the pgf section says what the window is on, whether our filter is in, and the season
+- diagnostics: the pgf section only reads, stood down, without PGF and without season data too
 
 ### test_glyphs.lua (3)
 
@@ -945,7 +948,7 @@ Total.
 | test_fade.lua | 18 |
 | test_sample_names.lua | 3 |
 | test_reset.lua | 11 |
-| test_diagnostics.lua | 8 |
+| test_diagnostics.lua | 11 |
 | test_glyphs.lua | 3 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
@@ -959,4 +962,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **749** |
+| **Total** | **752** |
