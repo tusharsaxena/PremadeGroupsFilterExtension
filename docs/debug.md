@@ -14,8 +14,8 @@ section reports the skin. The `[Init]` summary (name, version from `NS.Version()
 
 ## Tag vocabulary
 
-The addon's own feature lines, by tag. Each flow writes one line per outcome; the per-result PGF
-env hook (`EnvInject.Apply`) and the Blizzard row painters write nothing.
+The addon's own feature lines, by tag. Each flow writes one line per outcome; a flow that writes
+nothing on purpose is under [Not traced on purpose](#not-traced-on-purpose).
 
 | Tag | Written by | Lines |
 |---|---|---|
@@ -34,6 +34,17 @@ env hook (`EnvInject.Apply`) and the Blizzard row painters write nothing.
 | `Set` | `modules/Filters.lua`, the functions that change a filter option | `filters.<key> = <value>`, on a change only, from the panel or from Smart moving the key level. `filters.regions` and `filters.playstyles` list the ticked keys, or `Any`; clearing Composition writes `filters.composition = Any`. A preset load writes its own `Preset` line instead |
 | `Set` | the write seam (`settings/Schema.lua`, LibKa0s-Schema-1.0) | `<path> = <value>` for every setting. A color reads as its three channels (`regionColors.oce = 1.00 0.00 0.00`), and a refused test mode start reads `state.testMode = true (refused, still false)` |
 | `Set` | `core/PGFE.lua` `OnProfileCopied` / `OnProfileReset`; `settings/Schema.lua` `Settings.ResetProfileCounted` | `copied profile '<src>' → '<dst>'`; `reset profile '<name>' to defaults (<n> rows)` (without the count when none was taken); `reset profile '<name>' to defaults (stopped by an error)` |
+
+## Not traced on purpose
+
+Ruled by the owner on 2026-12-31 (DC-12 of `docs/debug-coverage/2026-12-30/`).
+
+| Flow | Why it writes no line | Ruled |
+|---|---|---|
+| What each search result is given for the filter (`modules/EnvInject.lua` `Apply`) | It runs for every group on every search. The spec line, the block line and the report give all its inputs, and Premade Groups Filter decides what is hidden. The one exception is a leader name the client protects, said once per logging session | 2026-12-31 |
+| The region tag drawn on a group or an applicant (`modules/RegionTags.lua`) | It runs on every repaint. The report gives the switch, the hooks, PremadeRegions and the portal | 2026-12-31 |
+| The *Blocked by PGFE* line in a tooltip, and the right-click entry (`modules/Blocklist.lua`) | Pointing at a group is not an event worth a line. A block or unblock has its line | 2026-12-31 |
+| A confirmation the player declines | Nothing happened, and the accepted one has its line | 2026-12-31 |
 
 ## The diagnostics report (debug-logging-§14)
 

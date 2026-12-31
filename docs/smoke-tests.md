@@ -16,12 +16,12 @@ takes the next free number in its theme and a retired number is never reused.
 | PROFILE-1..2 | Profiles | The Profiles page and `/pgfe profile` |
 | STATE-1..2 | Enable / disable | Stand-down and stand-up |
 | COMBAT-1..4 | Combat | Apply refusal, settings panel in combat, Clear refusal (PGE-44), the Reset all popup accepted in combat (LibKa0s v1.130.0) |
-| DIAG-1..8 | Diagnostics | Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0), the bare-name titles (WT-PGFE), the TIMING lines and the timing section (PL-R, 2026-12-20), diagnostics queued behind a filling report (LibKa0s#154) |
+| DIAG-1..10 | Diagnostics | The log and the report after the debug coverage check (DIAG-9, DIAG-10); Debug console, the diagnostics report, the console icons, the copy window's close-only title bar, the console's fold (LibKa0s v1.133.0), the bare-name titles (WT-PGFE), the TIMING lines and the timing section (PL-R, 2026-12-20), diagnostics queued behind a filling report (LibKa0s#154) |
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | FADE-1..13 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0); the test mode's own paths with the fade (`docs/test-sim/2026-12-16/`); Tool window scale and a composed row's default sentence (RV-PG, LibKa0s v1.148.0); the windows Tool window scale's tooltip names (R2-PG, LibKa0s v1.149.0) |
 | TEST-1..9 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138), presets with PGF's part on the panel alone (TS-5 of the test-sim re-look, 2026-12-14) |
 | APPLY-1..34 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27), the filters switch's new name and tooltip (settings review 2026-12-30) |
-| BLOCK-1..14 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2), an accented leader name (TS-4); the list in its scrolling ten-line window and a long `/pgfe blocklist` filling in steps (PL-R, 2026-12-20); a leader's note as a save box, and its unsaved text staying with its leader (SB-PGFE, 2026-12-31); the General tab's two tooltips (settings review 2026-12-30) |
+| BLOCK-1..15 | Leader blocklist | A block in combat (BLOCK-15); The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2), an accented leader name (TS-4); the list in its scrolling ten-line window and a long `/pgfe blocklist` filling in steps (PL-R, 2026-12-20); a leader's note as a save box, and its unsaved text staying with its leader (SB-PGFE, 2026-12-31); the General tab's two tooltips (settings review 2026-12-30) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
 | SKIN-1..10 | EllesmereUI skin (retired) | The record of the addon's own EllesmereUI bridge, retired by the skinning rollout's PG-06 (2026-10-29); EllesmereUI is now the library's `eui` skin source |
@@ -328,6 +328,25 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   lines. Use Copy to share it.* (DIAG-2). Remove the made-up leaders afterwards. **Fail:** interleaved
   lines, the library's English line, a frame hitch on the run, or a Lua error.
   Result: owner reported pass (2026-12-25)
+- **DIAG-9. The log explains the panel and the season data, and stays quiet (DC-2, DC-3, DC-4 and DC-5 of
+  `docs/debug-coverage/2026-12-30/`, 2026-12-31, Retail).** `/reload`, then `/pgfe debug on`. Open the Group
+  Finder on a category other than Dungeons → `[Panel] hidden: another category`. Go to Dungeons →
+  `[Panel] shown` and `[Season] <n> dungeons, best timed <a> to <b>`, the levels matching the panel. Minimize
+  Premade Groups Filter → `hidden: minimized`; close the Group Finder → `hidden: Premade Groups Filter's
+  window is closed`. Press **Apply** → one `[Apply] ok:` line naming the rows, the range and the filters you
+  ticked, and not your own filter text; press **Clear** → one `[Clear] ok:` line. Run a dungeon with
+  logging on and the Group Finder closed → the console gains no `[Panel]`, `[Season]` or `[Env]` lines
+  while nothing changes. Fail: a wrong or missing reason, two lines for one press, your own text in a
+  line, a line that keeps repeating, or a Lua error. Result:
+- **DIAG-10. The report's pgf section (DC-10 of `docs/debug-coverage/2026-12-30/`, 2026-12-31, Retail).** With the
+  Group Finder on Dungeons and the panel showing, click into Premade Groups Filter's advanced filter box
+  and type a word, leave the cursor in it, and click the debug console's **Diagnostics** link → the word is
+  still in the box. The report says `window shown=true category=dungeons
+  minimized=false; panel shown=true folded=false`, `our filter in PGF=no` before an Apply and `=yes` after
+  one, each dungeon of the season with your best timed level, your region, your spec and the chosen preset.
+  `/pgfe test` and run it again → `test mode=true`. `/pgfe disable` and run it → the section is still there
+  with `panel shown=false`. Fail: a value that is not what is on screen, a box that lost its text, or a Lua
+  error. Result:
 
 ## Window fade
 
@@ -802,6 +821,13 @@ note their `Name-Realm`.
   The blocklist itself is kept.* Untick *Enable the extension's filters* on the filter panel → a blocked
   leader's group shows again, marked in its tooltip; tick it and refresh the results → the group is gone. Fail: a sentence missing or
   twice, a group that does not follow the filters, or a Lua error. Result:
+- **BLOCK-15. A block in combat, and names the client protects (DC-7 of `docs/debug-coverage/2026-12-30/`,
+  2026-12-31, Retail).** `/pgfe debug on`, search on Dungeons, enter combat with a training dummy and `/pgfe
+  block` a leader who is on the list → the group stays, and the line ends `shown groups not filtered again:
+  in combat`. Leave combat and refresh → the group is gone. If the list was ever filled while the client
+  protects names (in combat, or in an instance) → at most one `[Env] a leader's name could not be read`
+  line, and no Lua error. Unblock the leader afterwards. Fail: no reason on the line, the protected-name
+  line repeating, or a Lua error. Result:
 
 ## EllesmereUI skin
 
@@ -1417,3 +1443,5 @@ Owed from the LibKa0s v1.149.0 re-vendor (`docs/revendor/2026-12-29-v1.149.0/`, 
 Owed from the save box run (Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`, SB-PGFE-01 and SB-PGFE-02, `docs/revendor/2026-12-31-v1.151.0/`, 2026-12-31): BLOCK-12 and BLOCK-13, new. No check of the library's own text rows: this addon draws none.
 
 Owed from the settings review (`docs/settings/2026-12-30/`, 2026-12-31): PANEL-10 (D-2), APPLY-34 (D-3), PANEL-11 (D-4) and BLOCK-14 (D-5), new.
+
+Owed from the debug coverage check (`docs/debug-coverage/2026-12-30/`, 2026-12-31): DIAG-9 (DC-2 to DC-5), DIAG-10 (DC-10) and BLOCK-15 (DC-7), new.
