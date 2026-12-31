@@ -685,3 +685,27 @@ test("blocklist: a changed note and each refused add or remove write one debug l
     NS.State.debug = false
     expect(nil, function() B.SetNote(KEY, "x"); B.Add(""); B.Remove("") end)
 end)
+
+-- DC-7 of docs/debug-coverage/2026-12-30/ (debug-logging-§8).
+test("debug: a block says when the shown groups were not filtered again, and why", function()
+    -- red under: a refused refilter that leaves no reason, so a group still on the list is unexplained.
+    local NS, _, m = T.enableAddon{}
+    local B = NS.Blocklist
+    NS.State.debug = true
+    local function line(act)
+        NS.DebugLog:Clear()
+        act()
+        assertEqual(#NS.DebugLog.buffer, 1, "one line")
+        return NS.DebugLog.buffer[1]:match("%[Blocklist%] .*$")
+    end
+    assertEqual(line(function() B.Add("Samplebob-Samplerealm") end),
+        "[Blocklist] blocked Samplebob-Samplerealm (1 listed)")
+    m.inCombat = true
+    assertEqual(line(function() B.Remove("Samplebob-Samplerealm") end),
+        "[Blocklist] unblocked Samplebob-Samplerealm (0 listed); shown groups not filtered again: in combat")
+    m.inCombat = false
+    m.pgf.PGF.FilterSearchResults = nil
+    assertEqual(line(function() B.Add("Samplebob-Samplerealm") end),
+        "[Blocklist] blocked Samplebob-Samplerealm (1 listed); shown groups not filtered again: "
+            .. "Premade Groups Filter's filter is missing")
+end)

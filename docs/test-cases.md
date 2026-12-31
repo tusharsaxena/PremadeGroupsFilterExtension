@@ -210,7 +210,7 @@ Total.
 - presets: a PGF part survives a reload
 - presets: on the panel alone in test mode, a preset saves and loads PGF's Dungeons part when the closed dialog was last on Dungeons, and says so once when it never was
 
-### test_envinject.lua (16)
+### test_envinject.lua (17)
 
 - envinject: the module publishes its namespace table
 - envinject: keywords follow PGF's formula
@@ -228,8 +228,9 @@ Total.
 - envinject: a secret leader name injects no region and is never blocked, and nothing raises
 - envinject: a spec refresh logs the keywords once, and again only when they change
 - debug: with logging off the spec, Apply, blocklist and profile lines build and count nothing
+- debug: a leader name the client protects writes one line however many results carry it
 
-### test_blocklist.lua (27)
+### test_blocklist.lua (28)
 
 - blocklist: names normalize like the Regions module, with the player's realm by default
 - blocklist: add, refuse a duplicate, remove; the list is account-wide with note and date
@@ -258,6 +259,7 @@ Total.
 - blocklist page: Defaults restores the switch and keeps the list
 - blocklist: diagnostics reports the list and both hooks
 - blocklist: a changed note and each refused add or remove write one debug line
+- debug: a block says when the shown groups were not filtered again, and why
 
 ### test_save_boxes.lua (12)
 
@@ -916,8 +918,8 @@ Total.
 | test_expression.lua | 22 |
 | test_filters.lua | 15 |
 | test_presets.lua | 23 |
-| test_envinject.lua | 16 |
-| test_blocklist.lua | 27 |
+| test_envinject.lua | 17 |
+| test_blocklist.lua | 28 |
 | test_save_boxes.lua | 12 |
 | test_regiontags.lua | 18 |
 | test_bridge.lua | 18 |
@@ -955,4 +957,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **745** |
+| **Total** | **747** |

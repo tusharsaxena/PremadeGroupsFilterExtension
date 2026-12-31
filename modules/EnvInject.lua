@@ -60,6 +60,14 @@ local function injectRegions(env, leaderName)
     if r then env[r] = true end
 end
 
+-- A name the client protects gets no region and never matches the blocklist. One line per logging
+-- session, however many results carry one; the name is probed for it only while logging is on.
+local function logUnreadable(leaderName)
+    if not (NS.State and NS.State.debug) then return end
+    if type(leaderName) ~= "string" or NS.IsConcatSafe(leaderName) then return end
+    NS.DebugOnce("env.leader", "Env", "a leader's name could not be read: no region, never blocked")
+end
+
 --- The hook body. Returns at once while stood down (hooksecurefunc has no un-hook).
 function EnvInject.Apply(env, leaderName)
     if NS.IsStoodDown() then return end
@@ -70,6 +78,7 @@ function EnvInject.Apply(env, leaderName)
     env.pgfe_samespec = player.spec and tonumber(env[player.spec]) or 0
     env.pgfe_sameclassrole = player.classRole and tonumber(env[player.classRole]) or 0
     env.pgfe_blocked = NS.Blocklist.EnvValue(leaderName)
+    logUnreadable(leaderName)
 end
 
 -- Spec changes: ACTIVE_PLAYER_SPECIALIZATION_CHANGED (no payload) and PLAYER_SPECIALIZATION_CHANGED

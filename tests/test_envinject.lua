@@ -214,3 +214,31 @@ test("debug: with logging off the spec, Apply, blocklist and profile lines build
     assertEqual(logged(NS, "[Blocklist] unblocked Samplebob-Samplerealm (0 listed)"), 1)
     assertEqual(logged(NS, "[Profile] switched to 'Alt'"), 1)
 end)
+
+-- DC-7 of docs/debug-coverage/2026-12-30/ (debug-logging-§9, events-frames-taint-§8).
+test("debug: a leader name the client protects writes one line however many results carry it", function()
+    -- red under: no line, a line per result, or a probe of the name while logging is off.
+    local NS, _, m = T.enableAddon{}
+    local LINE = "[Env] a leader's name could not be read: no region, never blocked"
+    local restore = T.installSecretType(m)
+    local ok, err = pcall(function()
+        local probes, real = 0, NS.IsConcatSafe
+        NS.IsConcatSafe = function(v) probes = probes + 1; return real(v) end
+        NS.State.debug = false
+        runHook(m, {}, T.secret("Samplebob-Samplerealm"))
+        assertEqual(#NS.DebugLog.buffer, 0, "nothing with logging off")
+        local off = probes
+        NS.State.debug = true
+        NS.DebugLog:Clear()
+        probes = 0
+        runHook(m, {}, T.secret("Samplebob-Samplerealm"))
+        assertEqual(probes, off + 1, "the line's own probe runs only while logging is on")
+        for _ = 1, 100 do runHook(m, {}, T.secret("Samplebob-Samplerealm")) end
+        for _ = 1, 100 do runHook(m, {}, "Mockamy-Samplerealm") end
+        runHook(m, {}, nil)
+        assertEqual(logged(NS, LINE), 1)
+        assertEqual(#NS.DebugLog.buffer, 1, "a readable name writes nothing")
+    end)
+    restore()
+    if not ok then error(err, 0) end
+end)

@@ -239,10 +239,19 @@ end
 --- and when the seam is missing: the next search applies the change anyway.
 --- @return boolean called
 function Bridge.Refilter()
-    local ns = pgf()
-    if not (ns and type(ns.FilterSearchResults) == "function") or InCombatLockdown() then return false end
-    ns.FilterSearchResults()
+    if Bridge.RefilterBlocked() then return false end
+    pgf().FilterSearchResults()
     return true
+end
+
+--- Why Refilter would do nothing now, in the words of the debug line, or nil when it would run.
+--- @return string|nil
+function Bridge.RefilterBlocked()
+    local ns = pgf()
+    if not (ns and type(ns.FilterSearchResults) == "function") then
+        return "Premade Groups Filter's filter is missing"
+    end
+    return InCombatLockdown() and "in combat" or nil
 end
 
 local envHooked = false
