@@ -95,7 +95,6 @@ end
 -- table it was built from, so a store replaced underneath (a reset of the global scope) is seen.
 local kept = { store = nil, list = nil }
 local function forget() kept.store, kept.list = nil, nil end
-Blocklist.ForgetEntries = forget
 
 -- After a change: PGF filters the shown results again, the settings page redraws.
 local function changed(what, display)

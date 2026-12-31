@@ -511,7 +511,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: Remove it. Nothing calls it, and the function behind it stays.",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/Presets.lua:Presets.PGF_PART_VERSION",
