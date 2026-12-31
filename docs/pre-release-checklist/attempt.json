@@ -592,6 +592,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEBUG:missing:diagnostics:dependency versions",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "DC-1 of 2026-12-31: should /pgfe diagnostics give the versions of Premade Groups Filter and PremadeRegions?",
+      "evidence": "modules/Diagnostics.lua:82",
+      "before": "PremadeGroupsFilter namespace=true dialog=true dungeonPanel=true, with no version, and PremadeRegions loaded=false.",
+      "after": "PremadeGroupsFilter version=7.6.6 namespace=true dialog=true dungeonPanel=true, and PremadeRegions loaded=true version=1.2.3. No line more.",
+      "recommendation": "Yes. This addon reads Premade Groups Filter's own files, so after an update breaks something its version is the first thing to ask for.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
