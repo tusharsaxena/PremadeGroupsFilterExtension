@@ -220,7 +220,7 @@ Total.
 - envinject: PLAYER_SPECIALIZATION_CHANGED refreshes for the player only
 - envinject: regions injected only without PremadeRegions
 - envinject: stood down → hook is a no-op
-- envinject: the block's guard is off while Use the extension's filters is off
+- envinject: the block's guard is off while Enable the extension's filters is off
 - envinject: the env hook's install result is stored
 - envinject: a non-function PutPremadeRegionInfo leaves the hook off without raising
 - envinject: a protected leader name injects no region
@@ -331,7 +331,7 @@ Total.
 - apply: the message counts the rows ticked, and says so when targeting is off
 - apply: the targeting-off message prints no key range
 - apply: with Smart on, Run sets the key level from the season bests first
-- apply: refuses while Use the extension's filters is off, writing nothing
+- apply: refuses while Enable the extension's filters is off, writing nothing
 - apply: the filtersActive setting is a schema row, and its writes remove / rewrite the block
 - apply: a MSG_COMBAT refusal writes an [Apply] refused line
 - apply: a MSG_NO_PGF refusal writes an [Apply] refused line
@@ -441,8 +441,8 @@ Total.
 - panel: a fresh character sees the owner's default panel
 - panel: the presets row has the same extra space above as below, buttons as tall as the dropdown
 - panel: Composition is one dropdown; Any clears, both ticked stays both (not Any)
-- panel: Use the extension's filters is the first row, on by default
-- panel: unticking Use the extension's filters removes the block; ticking writes it back
+- panel: Enable the extension's filters is the first row, on by default
+- panel: unticking Enable the extension's filters removes the block; ticking writes it back
 - panel: presets never switch the extension on or off
 - panel: the title is centered on the whole header
 - panel: without the library the title and the arrow share Ka0s Default's band middle

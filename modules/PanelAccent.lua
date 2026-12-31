@@ -18,7 +18,7 @@ local _, NS = ...
 -- a session where either is false asks again on the next Refresh (each read is cheap when false).
 --
 -- Accent.Sync(f) runs at the end of every Panel.Refresh, which already runs after every click (the
--- filter rows' and the Use box's OnClick write through and refresh), after every SetChecked, on each
+-- filter rows' and the Enable box's OnClick write through and refresh), after every SetChecked, on each
 -- show, and after the library's OnLooksChanged (a live EllesmereUI accent change reaches it as the
 -- library's own looks change). So no hook on the check buttons is needed. The accent is read from
 -- the owner's facade (`S.GetAccentColor()`, `text.accent`, which the provider derives from

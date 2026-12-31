@@ -9,7 +9,7 @@ A companion addon to **Premade Groups Filter** (PGF) that adds Mythic+ convenien
 have: target every dungeon the player has not timed at a chosen key level (or let Smart pick the
 level), filter by the leader's server region and the listing's playstyle, exclude groups that already
 hold the player's spec or class-and-role, ask for an experienced leader,
-cap the listing age, hide groups led by a blocked leader, and keep named presets; a *Use the extension's filters* switch takes it all out
+cap the listing age, hide groups led by a blocked leader, and keep named presets; an *Enable the extension's filters* switch takes it all out
 of PGF again. It also replaces PremadeRegions: the leader's server region is tagged on every Group
 Finder row and applicant. It does **not** filter on its own: it writes PGF's dungeon checkboxes and
 PGF's Advanced Filter Expression, and injects its `pgfe_*` variables (and, without PremadeRegions,

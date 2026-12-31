@@ -20,7 +20,7 @@ takes the next free number in its theme and a retired number is never reused.
 | DEGRADED-1 | Degraded install | LibKa0s absent |
 | FADE-1..13 | Window fade | The General > Window tab, the filter panel fading in and out docked and alone, a reversal by a double toggle, 0 s and the switch off, the library's windows following the setting, the stand-down, profiles (FF-2, LibKa0s#98, LibKa0s v1.134.0); the test mode's own paths with the fade (`docs/test-sim/2026-12-16/`); Tool window scale and a composed row's default sentence (RV-PG, LibKa0s v1.148.0); the windows Tool window scale's tooltip names (R2-PG, LibKa0s v1.149.0) |
 | TEST-1..9 | Test mode | `/pgfe test` (R7-PG, smoke round 7): the panel alone, Apply and Clear disabled, the dialog docking it, the box and the launcher entry, combat and the off switch, the panel alone looking like the docked one (R7-PG2), *Reset all settings* through the library's reset (PGE-41), and the test strip the panel alone carries (TS-1 of the test-sim re-look, 2026-12-09), no real name in test mode (LibKa0s#138), presets with PGF's part on the panel alone (TS-5 of the test-sim re-look, 2026-12-14) |
-| APPLY-1..33 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27) |
+| APPLY-1..34 | Attached panel and Apply | The panel under PGF, targeting, regions, playstyle, composition, leader, age, presets, Clear, PGF minimized, collapse, layout, tooltips, Smart key level, filters toggle, row spacing, region tags, the season-data request, region colors, where the panel's tooltips open (AD-92-PGFE), the same tooltips through the library's PlaceOr and HideFor (RV124A-PGFE), Clear restoring the dungeon ticks (PGE-50), the panel's edges after a scale change, the Region tags preview line's unknown-realm mark (TS-2), Clear's tooltip (LibKa0s#135), presets carrying PGF's own Dungeons settings (PGFE-27), the filters switch's new name and tooltip (settings review 2026-12-30) |
 | BLOCK-1..13 | Leader blocklist | The search entry's *Block leader (PGFE)* entry and the group leaving the list at once, the *Blocked by PGFE* tooltip line, the three slash verbs, the Blocked Leaders page, realm normalization, sign-up and combat beside it, the diagnostics line (PGFE-3, GitHub #3); the General tab's preview of the tooltip line (TS-1 of the test-sim re-look, 2026-12-14), the list tab empty and long (TS-2), an accented leader name (TS-4); the list in its scrolling ten-line window and a long `/pgfe blocklist` filling in steps (PL-R, 2026-12-20); a leader's note as a save box, and its unsaved text staying with its leader (SB-PGFE, 2026-12-31) |
 | LAYER-1..3 | Frame layering | The panel layered with PGF's dialog, PGFE popups lifted over the panel and put back |
 | LOC-1..2 | Non-English client | Realm-name and dungeon-name seams on a deDE/frFR client |
@@ -74,17 +74,17 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
 - **PANEL-1. Landing page.** Settings → AddOns → Ka0s Premade Groups Filter Extension → the logo,
   the notes line and one row per slash command; no tab strip. Result: pass (owner-marked 2026-10-10)
 - **PANEL-2. General page.** General → four tabs. `Master controls`: Enable, Debug console,
-  Minimap button and a *Reset all settings* button. `Filters`: *Use the extension's filters* and a
+  Minimap button and a *Reset all settings* button. `Filters`: *Enable the extension's filters* and a
   line saying where the filter options are. `Region tags`: see APPLY-26. `EllesmereUI skin`: the
   skin's switch and status lines. No scale, alpha, lock, visibility or test-mode rows.
   Result: pass with three tabs (owner-marked 2026-10-10); Region colors tab re-check pass (owner-marked 2026-10-23). Labels and placement changed by item 020 (2026-10-24): re-checked under PANEL-4, pass (owner-marked 2026-10-24).
 - **PANEL-3. Defaults button.** Header **Defaults** → a confirmation popup; Yes → `/pgfe list` back
   at defaults; the minimap button keeps its shown/hidden state. Result: pass (owner-marked 2026-10-10)
 - **PANEL-4. General page layout (item 020).** Note `/pgfe list` first. Settings → General:
-  - *Filters* holds *Use the extension's filters* alone, then the line "The filter options are on
+  - *Filters* holds *Enable the extension's filters* alone, then the line "The filter options are on
     the panel under Premade Groups Filter's window: open the Group Finder, choose Dungeons, and it
-    appears below PGF's filters." Its tooltip says the same switch is on the filter panel and in
-    Settings (General > Filters). The attached panel's first box carries the same label.
+    appears below PGF's filters." Its tooltip says the same box is on the filter panel and on
+    the General page > Filters. The attached panel's first box carries the same label.
   - *Region tags* (renamed from *Region colors*) opens with *Show region tags in the Group Finder*,
     with no heading over it, then *Americas and Oceania (US realms)* and *Europe (EU realms)*, each
     with its preview line and pickers labeled *OCE — Oceanic* ... *RUS — Russian* (three to a
@@ -100,7 +100,7 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
   Result: pass (owner-marked 2026-10-24)
 - **PANEL-5. The Filters tab's note line (LibKa0s#59).** Settings → General → *Filters*, under each of
   Ka0s Default and one other skin: the line "The filter options are on the panel under Premade Groups
-  Filter's window: ..." sits under *Use the extension's filters* at full width, wrapped, in the smaller
+  Filter's window: ..." sits under *Enable the extension's filters* at full width, wrapped, in the smaller
   dim face rather than the old white text, and stays readable. With EllesmereUI loaded it is still the
   tab's last line: the skin advice is on *Skin* now (SKIN-28; settings rework 2026-12-09, D1).
   `/pgfe list` does not show the line; **Defaults** → Yes raises no error. Fail: the line missing,
@@ -540,10 +540,10 @@ substitute its numbers.
   the level moves up by itself. `/pgfe apply` with Smart on uses the same level. Untick *Smart* →
   the box is editable again and keeps the last level. Save a preset with Smart on, load another
   without it, load the first → Smart is ticked again. Result: pass (owner-marked 2026-10-10)
-- **APPLY-21. Use the extension's filters.** It is the first row, ticked on a new profile, with a
+- **APPLY-21. Enable the extension's filters.** It is the first row, ticked on a new profile, with a
   wider gap under it. Apply, then untick it → chat says the block was removed; PGF's advanced filter
-  holds only your own text, the dungeon ticks are unchanged, Apply is grayed out and `/pgfe apply`
-  refuses. Settings → General → Filters shows *Use the extension's filters* unticked as well (and *Enable*
+  holds only your own text, the dungeon ticks are back as before the Apply (Clear's doing since PGE-50; the wording corrected 2026-12-31), Apply is grayed out and `/pgfe apply`
+  refuses. Settings → General → Filters shows *Enable the extension's filters* unticked as well (and *Enable*
   still ticked). Load a preset → it stays unticked. Tick it on the settings page → the panel's box
   ticks and the block is written back (no search runs). Result: pass (owner-marked 2026-10-10). Labels and placement changed by item 020 (2026-10-24): re-checked under PANEL-4, pass (owner-marked 2026-10-24).
 - **APPLY-23. Row spacing.** Every row, from Untimed dungeons to Presets (the dungeon readout
@@ -651,10 +651,17 @@ substitute its numbers.
   rows stay as they were. `/reload` and pick `p27` → still restored. Fail: a PGF row not restored, a
   doubled `[pgfe]` block, Apply's ticks saved instead of yours, more than one chat line, Raids' rows
   changed, or a Lua error. Result: pass (owner-marked 2026-12-16)
+- **APPLY-34. The filters switch's new name and tooltip (settings review 2026-12-30, D-3, Retail).** Open
+  PGF's dialog on Dungeons with the panel showing → its first box reads *Enable the extension's filters* on
+  one line, and so does Settings → General → *Filters*. Hover each → the same tooltip, ending *Default: on.*
+  Note PGF's dungeon ticks, press Apply so they change, then untick the box → the ticks are back as you
+  noted them, as the tooltip says. `/pgfe apply` → the chat line says to tick *Enable the extension's
+  filters* first. Tick it → the filters are written again. Fail: the old name anywhere, a label cut off,
+  ticks that do not come back, or a Lua error. Result:
 
 ## Leader blocklist
 
-PGFE-3 (GitHub #3). Retail, PGF's dialog on Dungeons with the panel showing, *Use the extension's
+PGFE-3 (GitHub #3). Retail, PGF's dialog on Dungeons with the panel showing, *Enable the extension's
 filters* on, and Apply pressed once after this version loaded (the block then carries
 `not pgfe_blocked`; check PGF's advanced filter shows it). Pick a leader you do not mind hiding, and
 note their `Name-Realm`.
@@ -1236,7 +1243,7 @@ EllesmereUI read took a shorter path; nothing should look different.
 - **SKIN-60. Under EllesmereUI the panel's checkboxes wear EllesmereUI's border on the box (RV-PGFE,
   LibKa0s v1.132.0, SkinEUI 5).** With EllesmereUI and its Blizzard Skin installed, `/pgfe skin`, pick
   EllesmereUI, `/reload`, and open PGF's dialog on Dungeons with the panel showing. Each checkbox on the
-  panel (*Use the extension's filters* and each filter row's box) shows EllesmereUI's border around the box itself,
+  panel (*Enable the extension's filters* and each filter row's box) shows EllesmereUI's border around the box itself,
   inset from the button's edge. Hovering a box changes nothing: the panel passes EllesmereUI no
   `hover` wash, as Premade Groups Filter's own skinned dialog does not (PGFE-REV). Fail: the border
   drawn on the button's outer edge, or a Lua error. Result: pass (owner-marked 2026-12-16)
@@ -1244,7 +1251,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   (PGFE-28, GitHub #28).** With EllesmereUI, its Blizzard Skin and Premade Groups Filter - EllesmereUI
   Skin all enabled, `/pgfe skin`, pick EllesmereUI, `/reload`, and open PGF's dialog on Dungeons with
   the panel showing. Run `/pgfe diagnostics` and confirm the skin section says `EllesmereUI ok=true painted=true`. Then, side by
-  side with a checkbox in PGF's dialog above: each checked box on the panel (*Use the extension's
+  side with a checkbox in PGF's dialog above: each checked box on the panel (*Enable the extension's
   filters* and the filter rows) shows a thin ring in your EllesmereUI accent color around the box and a
   solid accent-colored square in its middle, the same size and color as the dialog's; an unchecked box
   shows neither, only EllesmereUI's gray border. Tick and untick a few boxes → the ring and square come
@@ -1399,4 +1406,4 @@ Owed from the LibKa0s v1.149.0 re-vendor (`docs/revendor/2026-12-29-v1.149.0/`, 
 
 Owed from the save box run (Ka0sAddonsCommonTasks `docs/2026-12-31-SAVE_BOXES/`, SB-PGFE-01 and SB-PGFE-02, `docs/revendor/2026-12-31-v1.151.0/`, 2026-12-31): BLOCK-12 and BLOCK-13, new. No check of the library's own text rows: this addon draws none.
 
-Owed from the settings review (`docs/settings/2026-12-30/`, 2026-12-31): PANEL-10 (D-2), new.
+Owed from the settings review (`docs/settings/2026-12-30/`, 2026-12-31): PANEL-10 (D-2) and APPLY-34 (D-3), new.

@@ -165,7 +165,7 @@ test("layout: the Filters tab holds the extension's switch and says where the fi
         if w.type == "Label" and type(w.text) == "string" and w.text ~= "" then texts[#texts + 1] = w.text end
     end
     -- red under: the old label, or showRegionTags still on the tab
-    assertEqual(table.concat(boxes, " | "), "Use the extension's filters")
+    assertEqual(table.concat(boxes, " | "), "Enable the extension's filters")
     -- red under: the note row dropped from FILTER_ROWS
     assertEqual(texts[#texts], "The filter options are on the panel under Premade Groups Filter's window: "
         .. "open the Group Finder, choose Dungeons, and it appears below PGF's filters.")
@@ -182,14 +182,16 @@ end)
 test("layout: the filters switch reads true on both surfaces", function()
     local NS = T.newAddon()
     local L = NS.L
-    -- red under: the old "Toggle PGF Extension Filters" strings
-    assertEqual(L.FILTERS_ACTIVE, "Use the extension's filters")
-    assertEqual(L.MSG_INACTIVE, "The extension's filters are off; tick Use the extension's filters first.")
-    assertEqual(L.FILTERS_ACTIVE_TOOLTIP, "Off: removes this addon's block from Premade Groups Filter's "
-        .. "advanced filter, and Apply does nothing until you tick it again. Your own filter text and the "
-        .. "dungeon ticks are left as they are. On: writes the block back from the filter panel's options. "
-        .. "The same switch is on the filter panel and in Settings (General > Filters). Separate from "
-        .. "Enable, which turns the whole addon off.")
+    -- red under: the old "Use the extension's filters" strings, a form the glossary rules out
+    -- (options-ui-§33), and a tooltip that said the dungeon checkboxes stay as they are
+    assertEqual(L.FILTERS_ACTIVE, "Enable the extension's filters")
+    assertEqual(L.MSG_INACTIVE, "The extension's filters are off; tick Enable the extension's filters first.")
+    assertEqual(L.FILTERS_ACTIVE_TOOLTIP, "Turn the extension's filters on. While they are off, Apply is "
+        .. "unavailable and this addon's block is out of Premade Groups Filter's advanced filter; your own "
+        .. "text there is kept. Turning them off with the Dungeons filters open also puts the dungeon "
+        .. "checkboxes back the way they were before you pressed Apply, and turning them on there writes the "
+        .. "filters again. The same box is on the filter panel and on the General page > Filters. It does "
+        .. "not turn the addon itself off. Default: on.")
     assertEqual(L.SHOW_REGION_TAGS_TOOLTIP, "Put the group leader's region tag (OCE, LA, CHI, ENG, GER, ...) "
         .. "in front of each Group Finder listing, and each applicant's tag in front of their name. Does "
         .. "nothing while PremadeRegions is loaded, which shows the same tag.")

@@ -27,7 +27,7 @@ Mythic+ conveniences on top of Premade Groups Filter (PGF), applied through PGF'
   PGFE*. Account-wide, with a note and the date added; leader only, no expiry, no import or export
   (owner ruling 2026-12-13, PGFE-3). *Hide blocked leaders* shows them again without emptying the list.
 - **Tooltips** — every option, dropdown and button explains itself on hover; a dropdown's tooltip names its entries.
-- **Use the extension's filters** — one switch (panel and settings page) that takes the addon's
+- **Enable the extension's filters** — one switch (panel and settings page) that takes the addon's
   block out of PGF's expression without turning the addon off, and puts it back.
 - **Region tags** — the leader's colored server region in front of every Group Finder listing, and
   each applicant's in front of their name: the display half of PremadeRegions, which this addon

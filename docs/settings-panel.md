@@ -8,7 +8,7 @@ they live on the panel attached under PGF's dialog (`modules/Panel.lua`, describ
 | Page | Covers |
 |---|---|
 | Ka0s Premade Groups Filter Extension (landing) | Logo, the TOC notes, and the slash command list from `NS.COMMANDS` |
-| General | Master controls: enable, debug console, minimap button, test mode, reset all settings. Filters: Use the extension's filters, and a line saying where the filter options are. Region tags: Show region tags in the Group Finder, then every region tag's color, with a picker each. Window: Fade windows and displays, Fade-in duration (s), Fade-out duration (s), Tool window scale. Skin: the library's Skin tab (source, skin, font and texture, font outline, scope, copy to every Ka0s addon), then, while EllesmereUI is loaded, a line on Premade Groups Filter's own EllesmereUI skin |
+| General | Master controls: enable, debug console, minimap button, test mode, reset all settings. Filters: Enable the extension's filters, and a line saying where the filter options are. Region tags: Show region tags in the Group Finder, then every region tag's color, with a picker each. Window: Fade windows and displays, Fade-in duration (s), Fade-out duration (s), Tool window scale. Skin: the library's Skin tab (source, skin, font and texture, font outline, scope, copy to every Ka0s addon), then, while EllesmereUI is loaded, a line on Premade Groups Filter's own EllesmereUI skin |
 | Blocked Leaders | General: Hide blocked leaders, a preview of the *Blocked by PGFE* tooltip line, and a note. Blocked leaders: add a leader with a note, and the list with each name's date, note and Remove |
 | Profiles | AceDB profiles: switch, copy, delete, reset |
 
@@ -47,7 +47,7 @@ re-render.
 
 - **Filters** (the second tab; its own group, `FILTER_ROWS` in `settings/Panel.lua`, rendered by the
   library's default tab body):
-  - *Use the extension's filters* → `filtersActive` (profile). The attached panel's first box
+  - *Enable the extension's filters* → `filtersActive` (profile). The attached panel's first box
     writes the same path. Off removes the managed block from PGF's expression; on writes it back.
     Separate from *Enable*: the addon stays up and the panel stays shown.
   - A schema `note` row, drawn dim at full width, with no path, so `/pgfe list` and both resets skip

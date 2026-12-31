@@ -41,7 +41,7 @@ The env post-hook (`modules/EnvInject.lua`, installed at file load through
 
 | Variable | Value | When |
 |---|---|---|
-| `pgfe_on` | `true` — the managed block's guard (`not pgfe_on or ( … )`); `false` while *Use the extension's filters* (`filtersActive`) is off | Always (while not stood down) |
+| `pgfe_on` | `true` — the managed block's guard (`not pgfe_on or ( … )`); `false` while *Enable the extension's filters* (`filtersActive`) is off | Always (while not stood down) |
 | `pgfe_samespec` | `env[<player spec keyword>]` or 0 — members with the player's spec | Always (while not stood down) |
 | `pgfe_sameclassrole` | `env[<role prefix>_<class>s]` or 0 — members of the player's class in the player's role | Always (while not stood down) |
 | `pgfe_blocked` | `true` when the leader (`Name-Realm`, normalized) is on the account's blocklist and *Hide blocked leaders* (`hideBlockedLeaders`) is on; `false` otherwise, and for a nil or protected leader name (PGFE-3, `modules/Blocklist.lua`) | Always (while not stood down) |

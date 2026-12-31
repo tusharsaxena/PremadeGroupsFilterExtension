@@ -67,8 +67,8 @@ buttons, so they work in a macro. Addons can't type into the Group Finder's sear
 shows the key range (`14-14`, say) in **Copy into search box**. Click it, press Ctrl+C, then Enter to
 jump to the search box, then Ctrl+V and Enter.
 
-**Use the extension's filters**, the panel's first box, switches the filtering off without turning
-the addon off. `/pgfe disable` turns the whole addon off, and `/pgfe enable` turns it back on.
+Untick **Enable the extension's filters**, the panel's first box, to switch the filtering off without
+turning the addon off. `/pgfe disable` turns the whole addon off, and `/pgfe enable` turns it back on.
 
 ### Presets
 
@@ -159,7 +159,7 @@ Everything else is on this addon's page under Settings → AddOns, which `/pgfe`
 | Apply or Clear says it can't run in combat | Wait until combat ends and press it again. |
 | Apply asks you to open Premade Groups Filter on the Dungeons category | Switch Premade Groups Filter's dialog to Dungeons, then press Apply again. |
 | `/pgfe apply` asks you to maximize Premade Groups Filter | Maximize Premade Groups Filter's dialog, then run it again. |
-| The Apply button is grayed out, or `/pgfe apply` says the extension's filters are off | Apply stays off while the filters are off. Tick **Use the extension's filters** (the panel's first box), then apply again. |
+| The Apply button is grayed out, or `/pgfe apply` says the extension's filters are off | Apply stays off while the filters are off. Tick **Enable the extension's filters** (the panel's first box), then apply again. |
 | Apply and Clear are grayed out and the panel has an amber strip | The panel is in test mode. Right-click the strip, or type `/pgfe test`, then open Premade Groups Filter on Dungeons. |
 | `/pgfe test` says test mode is not available in combat | Try again once combat ends. |
 | Apply says the advanced filter would exceed 2000 characters | Shorten your own text in Premade Groups Filter's advanced filter, then press Apply again. |

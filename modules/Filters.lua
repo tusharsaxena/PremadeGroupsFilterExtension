@@ -32,7 +32,7 @@ function Filters.Set(key, value)
     logChange(key, value)
 end
 
--- "Use the extension's filters": the `filtersActive` profile setting (a schema row,
+-- "Enable the extension's filters": the `filtersActive` profile setting (a schema row,
 -- settings/Panel.lua), not a filter option, so presets never carry it.
 function Filters.IsActive()
     local p = NS.addon.db and NS.addon.db.profile

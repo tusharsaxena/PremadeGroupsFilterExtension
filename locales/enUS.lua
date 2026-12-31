@@ -78,7 +78,7 @@ L.MSG_TOOLONG      = "The Advanced Filter Expression would exceed 2000 character
 L.MSG_APPLIED      = "Applied: %d dungeon(s) targeted, key range %s."
 L.MSG_APPLIED_NO_TARGETING = "Applied (dungeon checkboxes left as they were)."
 L.MSG_CLEARED      = "Removed this addon's block from the Advanced Filter Expression."
-L.MSG_INACTIVE     = "The extension's filters are off; tick Use the extension's filters first."
+L.MSG_INACTIVE     = "The extension's filters are off; tick Enable the extension's filters first."
 
 -- The leader blocklist (modules/Blocklist.lua, settings/Blocklist.lua, settings/Slash.lua; PGFE-3)
 L.MENU_BLOCK_LEADER    = "Block leader (PGFE)"
@@ -147,8 +147,8 @@ L.TEST_STRIP            = "Test mode: the panel on its own, with your current fi
 L.TEST_STRIP_END        = "End test mode"
 L.PANEL_TITLE_TEST      = "Test mode: %s"
 L.PGF_UNSUPPORTED       = "This Premade Groups Filter version is not supported (%s not found)."
-L.FILTERS_ACTIVE        = "Use the extension's filters"
-L.FILTERS_ACTIVE_TOOLTIP = "Off: removes this addon's block from Premade Groups Filter's advanced filter, and Apply does nothing until you tick it again. Your own filter text and the dungeon ticks are left as they are. On: writes the block back from the filter panel's options. The same switch is on the filter panel and in Settings (General > Filters). Separate from Enable, which turns the whole addon off."
+L.FILTERS_ACTIVE        = "Enable the extension's filters"
+L.FILTERS_ACTIVE_TOOLTIP = "Turn the extension's filters on. While they are off, Apply is unavailable and this addon's block is out of Premade Groups Filter's advanced filter; your own text there is kept. Turning them off with the Dungeons filters open also puts the dungeon checkboxes back the way they were before you pressed Apply, and turning them on there writes the filters again. The same box is on the filter panel and on the General page > Filters. It does not turn the addon itself off. Default: on."
 L.COMPOSITION           = "Composition"
 L.SHOW_REGION_TAGS      = "Show region tags in the Group Finder"
 L.SHOW_REGION_TAGS_TOOLTIP = "Put the group leader's region tag (OCE, LA, CHI, ENG, GER, ...) in front of each Group Finder listing, and each applicant's tag in front of their name. Does nothing while PremadeRegions is loaded, which shows the same tag."
