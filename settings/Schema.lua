@@ -91,6 +91,19 @@ function Settings.StampClosureRows(rows)
     end
 end
 
+-- The [Set] line's value where its plain text would mislead: a color as its three channels, and a
+-- test mode start that was refused. nil leaves the value to the seam, which calls this only while
+-- logging is on.
+local function formatForLog(row, value)
+    if row.type == "color" and type(value) == "table" then
+        return string.format("%.2f %.2f %.2f", tonumber(value.r) or 0, tonumber(value.g) or 0,
+            tonumber(value.b) or 0)
+    end
+    if row.path == "state.testMode" and value and not TEST_MODE.get() then
+        return "true (refused, still false)"
+    end
+end
+
 -- THE WRITE SEAM. The panel checkbox, the CLI and the resets all land in S.Set.
 local S = Settings.SchemaLib:New{
     rows         = Schema,
@@ -98,6 +111,7 @@ local S = Settings.SchemaLib:New{
     announce     = function() Helpers.RefreshAll() end,
     debug        = function(tag, fmt, ...) NS.Debug(tag, fmt, ...) end,
     debugEnabled = function() return NS.State.debug == true end,
+    format       = formatForLog,
     print        = pout,
     -- The minimap button is a per-installation display preference: neither reset may touch it.
     resetExempt  = { [MINIMAP_PATH] = true },

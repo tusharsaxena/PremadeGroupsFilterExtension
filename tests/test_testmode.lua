@@ -638,3 +638,27 @@ test("test mode: turning it on or off is one [Set] line, and combat ending it sa
     assertFalse(NS.Panel.IsTestMode())
     assertEqual(count("[Panel] test mode ended: combat started"), 1)
 end)
+
+-- DC-6 of docs/debug-coverage/2026-12-30/ (debug-logging-§10).
+test("test mode: a refused start's [Set] line says it is still off", function()
+    -- red under: `state.testMode = true` for a mode that never started.
+    local NS, m = closedDialog()
+    local function setLine()
+        for _, line in ipairs(NS.DebugLog.buffer) do
+            local text = line:match("%[Set%] .*$")
+            if text then return text end
+        end
+    end
+    NS.State.debug = true
+    NS.DebugLog:Clear()
+    m.inCombat = true
+    run(NS, m, "test on")
+    m.inCombat = false
+    assertEqual(setLine(), "[Set] state.testMode = true (refused, still false)")
+    NS.DebugLog:Clear()
+    run(NS, m, "test on")
+    assertEqual(setLine(), "[Set] state.testMode = true")
+    NS.DebugLog:Clear()
+    run(NS, m, "test off")
+    assertEqual(setLine(), "[Set] state.testMode = false")
+end)

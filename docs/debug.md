@@ -29,6 +29,7 @@ env hook (`EnvInject.Apply`) and the Blizzard row painters write nothing.
 | `Profile` | `core/PGFE.lua` `OnProfileChanged` | `switched to '<name>'` |
 | `Season` | `modules/Season.lua` `RequestOnce`, `GetDungeons` | `data requested` when the server is asked while the data is missing (a resend with the data there is routine and says nothing); `waiting for data`, then `<n> dungeons, best timed <lowest> to <highest>`, on a change only (`DebugChanged` key `season.data`) |
 | `Set` | `modules/Filters.lua`, the functions that change a filter option | `filters.<key> = <value>`, on a change only, from the panel or from Smart moving the key level. `filters.regions` and `filters.playstyles` list the ticked keys, or `Any`; clearing Composition writes `filters.composition = Any`. A preset load writes its own `Preset` line instead |
+| `Set` | the write seam (`settings/Schema.lua`, LibKa0s-Schema-1.0) | `<path> = <value>` for every setting. A color reads as its three channels (`regionColors.oce = 1.00 0.00 0.00`), and a refused test mode start reads `state.testMode = true (refused, still false)` |
 | `Set` | `core/PGFE.lua` `OnProfileCopied` / `OnProfileReset`; `settings/Schema.lua` `Settings.ResetProfileCounted` | `copied profile '<src>' → '<dst>'`; `reset profile '<name>' to defaults (<n> rows)` (without the count when none was taken); `reset profile '<name>' to defaults (stopped by an error)` |
 
 ## The diagnostics report (debug-logging-§14)

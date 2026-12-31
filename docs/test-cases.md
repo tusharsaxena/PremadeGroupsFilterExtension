@@ -274,7 +274,7 @@ Total.
 - save boxes: every box on the tab is one but the add line's two, whose Block button is the save
 - save boxes: with no virtual list the note on each plain line is one too
 
-### test_regiontags.lua (17)
+### test_regiontags.lua (18)
 
 - regiontags: a search row gets the leader's colored region in front of its activity
 - regiontags: a leader on the player's own realm, an unknown realm, an unsupported portal
@@ -293,6 +293,7 @@ Total.
 - regiontags: the Region tags tab shows each portal's tags and a picker per region
 - regiontags: the Region tags tab's preview line ends in the unknown realm's mark, in the skin's color
 - regiontags: a row paint reads the portal once and probes the name once
+- debug: a region color's [Set] line reads its channels, by command and by picker, and costs nothing while off
 
 ### test_bridge.lua (18)
 
@@ -655,7 +656,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_testmode.lua (29)
+### test_testmode.lua (30)
 
 - test mode: /pgfe test shows the panel alone, centered on UIParent, and again puts it away
 - test mode: /pgfe test on and off set it, and repeat calls change nothing
@@ -686,6 +687,7 @@ Total.
 - test mode: nothing the mode draws names the player's real character or realm
 - test mode: a refused start writes one line naming the guard that refused it
 - test mode: turning it on or off is one [Set] line, and combat ending it says so
+- test mode: a refused start's [Set] line says it is still off
 
 ### test_fade.lua (18)
 
@@ -917,7 +919,7 @@ Total.
 | test_envinject.lua | 16 |
 | test_blocklist.lua | 27 |
 | test_save_boxes.lua | 12 |
-| test_regiontags.lua | 17 |
+| test_regiontags.lua | 18 |
 | test_bridge.lua | 18 |
 | test_apply.lua | 41 |
 | test_panel.lua | 53 |
@@ -935,7 +937,7 @@ Total.
 | test_skin_eui.lua | 24 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
-| test_testmode.lua | 29 |
+| test_testmode.lua | 30 |
 | test_fade.lua | 18 |
 | test_sample_names.lua | 3 |
 | test_reset.lua | 11 |
@@ -953,4 +955,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **743** |
+| **Total** | **745** |
