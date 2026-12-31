@@ -576,6 +576,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEAD:modules/Blocklist.lua:Blocklist.Store:followup",
+      "asked_by": "fixes",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Blocklist.Store is no longer unused, because the new save box tests read the stored notes through it: remove it anyway and change those tests?",
+      "evidence": "tests/test_save_boxes.lua:32",
+      "before": "You said yes to removing it when nothing used it. Two lines in the tests now do (32 and 182), so it was left in place and that answer is still waiting. The addon itself still does not use it.",
+      "after": "Blocklist.Store is gone, and the two test lines read the saved list directly.",
+      "recommendation": "Yes. It changes two test lines and nothing in the game, and it closes the earlier answer as well.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
