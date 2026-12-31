@@ -37,6 +37,10 @@ Profiles page. The constraints that fix the order:
   `settings/Panel.lua`: each consumes what the previous publishes at file scope.
 - `settings/Schema.lua` before `settings/Slash.lua`: Slash captures `NS.SchemaRuntime.Get` / `Set`
   / `FindRow` / `ApplyDefault` into its descriptor at load.
+- `core/Compat.lua` before `settings/Panel.lua`, which takes `NS.Compat.IsAddOnLoaded` at file scope.
+- `settings/Blocklist.lua` after `settings/Schema.lua`, `settings/OptionsSetup.lua` and
+  `settings/Panel.lua`: it adds its row and takes `Settings.Helpers` at file scope, and its page queues
+  after General's and before Profiles'.
 - `settings/Profiles.lua` last, so the Profiles page is the last subcategory.
 
 ## Files
@@ -76,7 +80,7 @@ Profiles page. The constraints that fix the order:
 | `modules/Panel.lua` | The panel attached under PGF's dialog, one frame painted through the skin under every skin and EllesmereUI; the session-only test mode that shows it alone (`Panel.SetTestMode`, R7-PG); every show and hide through the fader (`NS.FadeSetShown`, LibKa0s#98), an alone panel docking once its fade-out has hidden it; installs the dialog hook at load |
 | `modules/Diagnostics.lua` | The sections of `/pgfe diagnostics` (`NS.Diagnostics.Sections()`, wired as the DebugLog descriptor's `diagnostics` hook in `core/DebugLogSetup.lua`) |
 | `settings/SchemaSetup.lua` | `LibKa0s-Schema-1.0` or its host stub |
-| `settings/Schema.lua` | The write seam (`NS.SchemaRuntime`), the closure stamping for session and global rows (`Settings.StampClosureRows`), schema validation, defaults assembly and the reset. Declares no rows: `settings/Panel.lua` adds every row at load |
+| `settings/Schema.lua` | The write seam (`NS.SchemaRuntime`), the closure stamping for session and global rows (`Settings.StampClosureRows`), schema validation, defaults assembly and the reset. Declares no rows: `settings/Panel.lua` and `settings/Blocklist.lua` add theirs at load |
 | `settings/OptionsSetup.lua` | `LibKa0s-Options-1.0`: the settings panel descriptor, with the `getLSM` the Skin tab's pickers and the panel's font preload read |
 | `settings/Panel.lua` | Landing page body and the General page, in five tabs: Master controls, Filters (`filtersActive` and a line pointing at the attached panel), Region tags (`showRegionTags`, then `regionColors.<key>`, `REGION_ROWS`), Window (the library's fade rows and Tool window scale, `window.*`, `WINDOW_ROWS`, LibKa0s#98, #167) and Skin (the library's tab over the `skin.*` rows, its entry copied with the render wrapped so that, while EllesmereUI is loaded, a pointer to Premade Groups Filter's own EllesmereUI skin follows the library's rows) |
 | `settings/Blocklist.lua` | The Blocked Leaders page (PGFE-3): the `hideBlockedLeaders` row on its General tab and the list editor tab, whose notes are save boxes (options-ui-§36) |

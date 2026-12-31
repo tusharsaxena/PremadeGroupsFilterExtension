@@ -415,7 +415,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: Correct the comment. No code runs differently.",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DOCS:PremadeGroupsFilterExtension.toc:modules\\Panel.lua calls NS.MakeDropdown",
@@ -431,7 +431,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: Correct the comment. No code runs differently.",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DOCS:settings/Schema.lua:EllesmereUI skin row",
@@ -447,7 +447,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: Correct the comment. No code runs differently.",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DOCS:settings/Panel.lua:four tabs",
@@ -463,7 +463,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: Correct the comment. No code runs differently.",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DOCS:core/SkinSetup.lua:ONE-SHOT PRIVATE FRAME",
@@ -479,7 +479,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended: Correct the comment. No code runs differently.",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEAD:modules/Blocklist.lua:Blocklist.Store",

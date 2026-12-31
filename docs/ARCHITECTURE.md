@@ -158,6 +158,7 @@ each other directly through `NS`, because each cross-module reaction has one sen
 order that CallbackHandler's fan-out does not promise. There are three reaction sites:
 
 - **`reloadProfile`** (`core/PGFE.lua`, on the three AceDB profile callbacks) runs, in order,
+  `Settings.Helpers.DropSaveDrafts` (text typed into a settings box and not saved, options-ui-§36),
   `HideSkinPicker`, `RunMigrations`, `ApplySkinChoice` (the incoming profile's skin, which the
   library repaints and announces itself), `Settings.Helpers.RefreshAll` / `RefreshProfilesPage`,
   `Panel.Refresh`, the `enabled` latch re-read (`Lifecycle:Set` + `Reevaluate`) and
@@ -396,7 +397,7 @@ and `docs/superpowers/` (the design specs and implementation plans).
 | `compat-layer.md` | Not applicable | `core/Compat.lua` publishes its shims (as measured on 2026-12-16: `GetSpecialization`, `GetSpecializationInfo`, `RegionalNames`, `UnitCharacterName`, `CharacterKey`, `RealmKey`, supplied by `LibKa0s-Compat-1.0`, and `IsAddOnLoaded`, the one addon-specific shim, PGFE-28), under the trigger's three addon-specific shims |
 | `message-bus.md` | Not applicable | No AceEvent messages are defined |
 | `known-limitations.md` | Not applicable | [Known Limitations](#known-limitations) is about 33 lines, under the ~60-line spill trigger |
-| `taint.md` | Not applicable | [Taint Notes](#taint-notes) is about 44 lines, under the ~60-line spill trigger |
+| `taint.md` | Not applicable | [Taint Notes](#taint-notes) is about 45 lines, under the ~60-line spill trigger |
 | `forever-probes.md` | Not applicable | Clients value `Retail`: the addon does not ship on WoW Forever and has never carried a Forever probe |
 
 ### Verification and record (documentation-§3)

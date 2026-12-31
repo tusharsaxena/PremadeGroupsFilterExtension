@@ -13,7 +13,7 @@ local addonName, NS = ...
 -- it. Every non-click close path calls NS.CloseMenu(): the panel's OnHide (which the stand-down
 -- runs) and the collapse, which hides the row the menu dropped from.
 --
--- DEGRADED (the library absent): NS.MakeDropdown answers nil and modules/Panel.lua builds the
+-- DEGRADED (the library absent): NS.MakeDropdown answers nil and modules/PanelRows.lua builds the
 -- client's WowStyle1DropdownTemplate instead, because the filters are unusable without their
 -- lists. NS.CloseMenu is a no-op: there is no menu of ours that could be open.
 --

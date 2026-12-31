@@ -236,12 +236,12 @@ end
 -- `skin.pickerSeen` (O3: false on every profile, old and new). Never while the addon stands down
 -- (D10), and never in combat: a start in combat is held for the PLAYER_REGEN_ENABLED edge.
 --
--- THE COMBAT RETRY IS A ONE-SHOT PRIVATE FRAME, NOT A FEATURE EVENT (D11). Every event the addon
--- reacts to lives in NS.FEATURE_EVENTS (core/PGFE.lua), registered for as long as the addon stands
--- up. This one is not a reaction the addon has while it runs: it exists only while a start is held,
--- is unregistered and let go of when it fires, and NS.HideSkinPicker (a stand-down step) drops it
--- the same way, so a stood-down addon is registered for nothing and keeps no retry frame
--- (tests/test_disabled.lua, tests/test_skin_picker.lua); the next held start makes its own.
+-- THE COMBAT RETRY IS NOT A FEATURE EVENT (D11). Every event the addon reacts to lives in
+-- NS.FEATURE_EVENTS (core/PGFE.lua), registered for as long as the addon stands up. This one is not:
+-- the addon registers PLAYER_REGEN_ENABLED on itself (OnSkinCombatEnd) only while the picker or the
+-- skin notice waits, and lets go of it after. The stand-down drops both waits and the registration,
+-- so a stood-down addon is registered for nothing (tests/test_disabled.lua,
+-- tests/test_skin_picker.lua); the next held start registers it again.
 --
 -- SEEN. The library calls `onClose` once per showing, by any route the player takes (Apply, its
 -- close control, the gear, Escape), and once for a picker still queued behind another Ka0s addon's
