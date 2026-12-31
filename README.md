@@ -123,7 +123,9 @@ the bottom of the Skin tab says whether you have it. With both on, the panel's c
 window's: a checked box gets the same accent-colored ring and square.
 
 The panel and the debug console fade in and out; Settings → General → **Window** turns that off or
-sets how long each fade takes.
+sets how long each fade takes. **Tool window scale** on the same tab makes the debug console, its
+copy window and the skin picker larger or smaller, from half to double size. The filter panel keeps
+its own size.
 
 Everything else is on this addon's page under Settings → AddOns, which `/pgfe` (or `/pgfe config`) opens; `/pgfe help`
 (or `/premadegroupsfilterextension help`) lists the commands.
@@ -198,5 +200,6 @@ by Bernhard Saumweber. PremadeRegions was the reference for the realm-to-region 
 
 The addon's icons come from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury (MIT):
 the debug console's clear, copy, minimize, expand and close buttons, the skin picker's settings gear
-and preview eye, the panel's collapse and expand chevrons and its settings gear, and the small marks
-drawn beside skinned controls. Only the icons the addon draws are shipped, with their license text beside them.
+and preview eye, the panel's collapse and expand chevrons, its dropdown arrows and its settings gear,
+and the small marks drawn beside skinned controls. Only the icons the addon draws are shipped, with
+their license text beside them.
