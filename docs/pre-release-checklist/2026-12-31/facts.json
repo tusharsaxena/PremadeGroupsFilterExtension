@@ -1,0 +1,680 @@
+{
+  "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PremadeGroupsFilterExtension",
+  "addon": "PremadeGroupsFilterExtension",
+  "head": "980a0849e28d8e9583d4ae5ef6a7106780535b9c",
+  "roster": {
+    "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
+    "clients": "retail",
+    "slug": "tusharsaxena/PremadeGroupsFilterExtension"
+  },
+  "branch": {
+    "current": "feat/2026-12-30-pre-release",
+    "default": "master",
+    "dirty": [],
+    "record": [],
+    "upstream": null,
+    "ahead": null,
+    "behind": null,
+    "note": "ahead/behind are as of the last fetch; the command fetches first"
+  },
+  "tag": {
+    "name": "2.2.0-release",
+    "version": "2.2.0",
+    "commit": "d2dd4d69451c6e1035e850d5677d9ddc5ef66856",
+    "date": "2026-12-26",
+    "ancestor_of_head": true
+  },
+  "commits_since_tag": 17,
+  "smoke": {
+    "file": "docs/smoke-tests.md",
+    "checks": 165,
+    "since_tag": [
+      {
+        "id": "FADE-11",
+        "line": 408,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-29)",
+            "state": "cleared",
+            "date": "2026-12-29"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FADE-12",
+        "line": 416,
+        "state": "cleared",
+        "results": [
+          {
+            "label": null,
+            "value": "pass (owner-marked 2026-12-29)",
+            "state": "cleared",
+            "date": "2026-12-29"
+          }
+        ],
+        "why": "new since tag"
+      },
+      {
+        "id": "FADE-13",
+        "line": 421,
+        "state": "blank",
+        "results": [
+          {
+            "label": null,
+            "value": "",
+            "state": "blank",
+            "date": null
+          }
+        ],
+        "why": "new since tag"
+      }
+    ],
+    "blocking": [
+      "FADE-13"
+    ],
+    "older_open": [
+      "PANEL-6",
+      "APPLY-27",
+      "APPLY-28",
+      "APPLY-29",
+      "APPLY-30"
+    ],
+    "note": "States are releasing-§2's (cleared, failed, retired, blank) read from each Result line's opening words. B8 blocks on blocking (every Result line cleared or retired); W1 lists older_open. A check with no Result line is no-result-line; retired_mark says its id line marks it retired, which counts only once a `Result: retired` line records it."
+  },
+  "libka0s": {
+    "vendored": "1.150.0",
+    "line": "CLAUDE.md:74",
+    "newest": "1.150.0",
+    "current": true
+  },
+  "standard": {
+    "places": {
+      "toc_x_standard": true,
+      "readme_badge": true,
+      "claude_md": true
+    },
+    "quirks": [
+      {
+        "file": "docs/midnight-quirks.md",
+        "present": true,
+        "expected": true,
+        "stamp": "2.153.1"
+      },
+      {
+        "file": "docs/forever-quirks.md",
+        "present": false,
+        "expected": false,
+        "stamp": null
+      }
+    ],
+    "current": "2.153.1",
+    "stamps_current": true
+  },
+  "interface": {
+    "tocs": [
+      {
+        "file": "PremadeGroupsFilterExtension.toc",
+        "numbers": [
+          120107
+        ],
+        "clients": [
+          "retail"
+        ]
+      }
+    ],
+    "readme_badges": [
+      {
+        "label": "Midnight",
+        "version": "12.1.7",
+        "client": "retail"
+      }
+    ],
+    "badges_match": true,
+    "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
+  },
+  "version": {
+    "toc": "2.2.0",
+    "at_tag": "2.2.0",
+    "readme_top": "2.2.0",
+    "readme_top_date": "2026-12-26"
+  },
+  "proposal": {
+    "base": "2.2.0",
+    "level": "minor",
+    "version": "2.3.0",
+    "set_by": [
+      {
+        "sha": "b31f2b6650",
+        "subject": "RV-PG: re-vendor LibKa0s v1.148.0 and add Tool window scale",
+        "level": "minor",
+        "why": "adds default key(s) fade, toolScale"
+      }
+    ],
+    "commits": [
+      {
+        "sha": "980a0849e2",
+        "subject": "README check 2026-12-30: one question, README unchanged",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "12c5182871",
+        "subject": "Docs sync 2026-12-30: seven docs match the code, nine questions",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "910a80625d",
+        "subject": "TS-1 + TS-2: test and sim re-look 2026-12-30, secret-name cases",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "7fad0026ae",
+        "subject": "Debug coverage 2026-12-30: thirteen questions, no code changed",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "aaec964dca",
+        "subject": "Settings review 2026-12-30: five questions, no code changed",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "6666313db7",
+        "subject": "Audit against standard v2.153.1: six low findings",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "122eb06d2f",
+        "subject": "Re-vendor LibKa0s v1.150.0",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "d928bff536",
+        "subject": "Docs: quirks catalog at standard v2.153.1, with the right AbbreviateNumbers call",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "0a098aa39f",
+        "subject": "R2-PG: re-vendor LibKa0s v1.149.0 and name this addon's own tool windows",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "c384428e2c",
+        "subject": "Smoke: the owner passed the 2 checks of the 2026-12-28 issue batch",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "b31f2b6650",
+        "subject": "RV-PG: re-vendor LibKa0s v1.148.0 and add Tool window scale",
+        "level": "minor",
+        "why": "adds default key(s) fade, toolScale"
+      },
+      {
+        "sha": "603b4a3b04",
+        "subject": "Link the README's License, Standard and Tests badges (LibKa0s#174)",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "432f234248",
+        "subject": "Re-vendor LibKa0s v1.145.0: no change in game",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      },
+      {
+        "sha": "9c18d41776",
+        "subject": "Re-vendor LibKa0s v1.144.0: WebP is binary, no change in game",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "d94b1dc68b",
+        "subject": "Showcase: publish to CurseForge",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "8c41d826a5",
+        "subject": "Showcase: render the deck",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "464bacc284",
+        "subject": "Re-vendor LibKa0s v1.143.0: no visible change",
+        "level": "patch",
+        "why": "reads as a fix, re-vendor or wording change"
+      }
+    ],
+    "flags": [],
+    "note": "a heuristic over commit words and defaults diffs; the command reads the diffs and may raise or lower it with a reason (releasing-§3)"
+  },
+  "hot_paths": {
+    "newest_bundle": null,
+    "base": {
+      "kind": "tag",
+      "ref": "2.2.0-release"
+    },
+    "files": [
+      {
+        "path": "core/PGFE.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/WidgetsSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "defaults/Profile.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/CalloutSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Charts.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ChartsHeatmap.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ChartsRender.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLog.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/DebugLogWindow.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/ExportWindow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/IconBrowser.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsAppearance.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsCompose.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsComposeMaster.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsDefaultLine.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsSkinPicker.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": [
+          "OnUpdate"
+        ]
+      },
+      {
+        "path": "libs/LibKa0s/OptionsWidgets.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/OptionsWindowTab.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/PerfPanel.lua",
+        "vendored": true,
+        "debug_named": true,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SimPanel.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/SimPanelRender.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/StepperIndex.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/TooltipBlockRoles.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/Verdict.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictCollect.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictConstants.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictFacts.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictScore.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/VerdictSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WaypointArrowSettings.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsCopyWindow.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsMarker.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "libs/LibKa0s/WidgetsToolScale.lua",
+        "vendored": true,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/OptionsSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "settings/Panel.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      }
+    ],
+    "note": "files changed since base, vendored libraries (libs/, shipped in the package) flagged vendored, files named for a debug or diagnostic mode flagged debug_named; whether a change touches a hot path is judged from the diff, and a handler that runs only while a debug or diagnostic mode is on is not one (releasing-§2.B11)"
+  },
+  "schema": {
+    "changed": false,
+    "head": {
+      "value": "3",
+      "at": "core/Database.lua:10",
+      "file": "core/Database.lua"
+    },
+    "at_tag": {
+      "value": "3",
+      "at": "core/Database.lua:10",
+      "file": "core/Database.lua"
+    },
+    "files_changed": [],
+    "evidence": [],
+    "note": "changed=null means migration or database files changed with no clear step; the command reads the diff (releasing-§2.B10)"
+  },
+  "screenshots": {
+    "last_commit_date": "2026-12-27",
+    "visual_candidates": [
+      {
+        "sha": "910a80625d",
+        "date": "2026-12-30",
+        "subject": "TS-1 + TS-2: test and sim re-look 2026-12-30, secret-name cases"
+      },
+      {
+        "sha": "0a098aa39f",
+        "date": "2026-12-29",
+        "subject": "R2-PG: re-vendor LibKa0s v1.149.0 and name this addon's own tool windows"
+      },
+      {
+        "sha": "b31f2b6650",
+        "date": "2026-12-28",
+        "subject": "RV-PG: re-vendor LibKa0s v1.148.0 and add Tool window scale"
+      },
+      {
+        "sha": "603b4a3b04",
+        "date": "2026-12-28",
+        "subject": "Link the README's License, Standard and Tests badges (LibKa0s#174)"
+      }
+    ],
+    "note": "player-file commits newer than the newest screenshot commit; which change what a player sees is judged by the command (releasing-§2.W3)"
+  },
+  "pkgmeta": {
+    "ignore": [
+      ".luacheckrc",
+      ".pkgmeta",
+      ".gitignore",
+      ".gitattributes",
+      "docs",
+      "tests",
+      "tools",
+      "CLAUDE.md",
+      "DEPENDENCIES.md",
+      "media/logos/*.png",
+      "media/logos/*.jpg",
+      "media/screenshots",
+      "_dev",
+      "*.bak"
+    ],
+    "player_files_changed": [
+      "README.md",
+      "core/PGFE.lua",
+      "core/WidgetsSetup.lua",
+      "defaults/Profile.lua",
+      "libs/LibKa0s/CalloutSettings.lua",
+      "libs/LibKa0s/Charts.lua",
+      "libs/LibKa0s/ChartsHeatmap.lua",
+      "libs/LibKa0s/ChartsRender.lua",
+      "libs/LibKa0s/DebugLog.lua",
+      "libs/LibKa0s/DebugLogWindow.lua",
+      "libs/LibKa0s/ExportWindow.lua",
+      "libs/LibKa0s/IconBrowser.lua",
+      "libs/LibKa0s/LibKa0s.xml",
+      "libs/LibKa0s/OptionsAppearance.lua",
+      "libs/LibKa0s/OptionsCompose.lua",
+      "libs/LibKa0s/OptionsComposeMaster.lua",
+      "libs/LibKa0s/OptionsDefaultLine.lua",
+      "libs/LibKa0s/OptionsSkinPicker.lua",
+      "libs/LibKa0s/OptionsWidgets.lua",
+      "libs/LibKa0s/OptionsWindowTab.lua",
+      "libs/LibKa0s/PerfPanel.lua",
+      "libs/LibKa0s/SimPanel.lua",
+      "libs/LibKa0s/SimPanelRender.lua",
+      "libs/LibKa0s/StepperIndex.lua",
+      "libs/LibKa0s/TooltipBlockRoles.lua",
+      "libs/LibKa0s/Verdict.lua",
+      "libs/LibKa0s/VerdictCollect.lua",
+      "libs/LibKa0s/VerdictConstants.lua",
+      "libs/LibKa0s/VerdictFacts.lua",
+      "libs/LibKa0s/VerdictScore.lua",
+      "libs/LibKa0s/VerdictSettings.lua",
+      "libs/LibKa0s/WaypointArrowSettings.lua",
+      "libs/LibKa0s/WidgetsCopyWindow.lua",
+      "libs/LibKa0s/WidgetsMarker.lua",
+      "libs/LibKa0s/WidgetsToolScale.lua",
+      "settings/OptionsSetup.lua",
+      "settings/Panel.lua"
+    ],
+    "nothing_for_players": false
+  },
+  "curseforge": {
+    "project_ids": {
+      "PremadeGroupsFilterExtension.toc": "1736636"
+    },
+    "comments": {
+      "PremadeGroupsFilterExtension.toc": null
+    },
+    "published": true,
+    "note": "published = a TOC carries ## X-Curse-Project-ID (toc-file-§1); not published: releasing-§2.B14 is n/a, citing the TOC's comment"
+  },
+  "audit": {
+    "bundle": "docs/audits/2026-12-30",
+    "commit": "6666313db76e05ee35e37b73ecb017fe908c5b35",
+    "standard_version": "2.153.1",
+    "claimed": [],
+    "note": "claimed = a commit after the audit starts with the id. That alone never closes a deviation: read its cited lines at HEAD and find the rule met (releasing-§2.B17)"
+  },
+  "attempt": {
+    "file": "docs/pre-release-checklist/attempt.json",
+    "version": null,
+    "interface": null,
+    "waivers": [],
+    "open_questions": [
+      "PGE-53",
+      "PGE-54",
+      "PGE-55",
+      "PGE-56",
+      "PGE-57",
+      "PGE-58",
+      "SETTINGS:gap:docs/settings-panel.md:fixed-by-design",
+      "SETTINGS:words:General/Master controls",
+      "SETTINGS:words:General/Filters",
+      "SETTINGS:words:General/Region tags",
+      "SETTINGS:words:Blocked Leaders/General",
+      "DEBUG:unsafe:modules/EnvInject.lua:RefreshPlayer",
+      "DEBUG:missing:modules/Panel.lua:UpdateVisibility",
+      "DEBUG:missing:modules/Season.lua:GetDungeons",
+      "DEBUG:missing:modules/Apply.lua:Run",
+      "DEBUG:noise:modules/Apply.lua:OnFiltersToggled",
+      "DEBUG:missing:settings/Schema.lua:New:regionColors",
+      "DEBUG:missing:core/PGFBridge.lua:Refilter",
+      "DEBUG:missing:modules/Presets.lua:PruneSelection",
+      "DEBUG:missing:core/SkinSetup.lua:MaybeShowSkinPicker",
+      "DEBUG:missing:diagnostics:pgf",
+      "DEBUG:missing:settings/Slash.lua:runTest",
+      "DEBUG:missing:modules/EnvInject.lua:Apply",
+      "DEBUG:unsafe:LibKa0s/Schema.lua:ResetCounted",
+      "SIM:2026-12-14:TS-9",
+      "DOCS:core/WidgetsSetup.lua:modules/Panel.lua",
+      "DOCS:PremadeGroupsFilterExtension.toc:modules\\Panel.lua calls NS.MakeDropdown",
+      "DOCS:settings/Schema.lua:EllesmereUI skin row",
+      "DOCS:settings/Panel.lua:four tabs",
+      "DOCS:core/SkinSetup.lua:ONE-SHOT PRIVATE FRAME",
+      "DEAD:modules/Blocklist.lua:Blocklist.Store",
+      "DEAD:modules/Blocklist.lua:Blocklist.ForgetEntries",
+      "DEAD:modules/Presets.lua:Presets.PGF_PART_VERSION",
+      "DEAD:core/SkinSetup.lua:NS.SkinPaintAce",
+      "README:Tool window scale"
+    ]
+  }
+}

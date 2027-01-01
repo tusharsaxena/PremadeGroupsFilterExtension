@@ -21,27 +21,11 @@ two things it is:
 2. **A change to the standard itself** — the standard's definition should evolve; the update
    belongs upstream in the WowAddonStandards repo, after which this addon conforms to the new rule.
 
-The newest compliance snapshot is `docs/audits/2026-12-08/` (standard v2.127.0), with the review
-bundle `docs/reviews/2026-12-08/`; their findings were fixed in the `PGE-` commits merged from
-`feat/2026-12-08-collection-sweep`. Since then the addon was refreshed to standard v2.129.0 and
-re-vendored to LibKa0s v1.130.0 (`docs/revendor/2026-12-09-v1.130.0/`), then v1.130.1
-(`docs/revendor/2026-12-10-v1.130.1/`), v1.131.0 (`docs/revendor/2026-12-10-v1.131.0/`) and the
-v1.131.1 hotfix (commit `RV-1311`, back-filled by `docs/revendor/2026-12-13-v1.131.1-v1.131.1/`), then
-v1.132.0 (`docs/revendor/2026-12-13-v1.132.0/`), v1.133.0 (`docs/revendor/2026-12-14-v1.133.0/`), v1.134.0
-(`docs/revendor/2026-12-15-v1.134.0/`, with the standard refreshed to v2.133.0) and v1.135.0
-(`docs/revendor/2026-12-16-v1.135.0/`, with the standard refreshed to v2.134.0) and v1.137.0
-(`docs/revendor/2026-12-20-v1.137.0/`, with the standard refreshed to v2.136.0) and v1.138.0
-(`docs/revendor/2026-12-22-v1.138.0/`, with the standard refreshed to v2.137.0) and v1.139.0
-(`docs/revendor/2026-12-22-v1.139.0/`) and the v1.139.1 fix (`docs/revendor/2026-12-22-v1.139.1/`), then v1.140.0, v1.140.1 and v1.141.0
-(`docs/revendor/2026-12-24-v1.141.0/`, with the standard refreshed to v2.138.0), then v1.142.0
-(`docs/revendor/2026-12-25-v1.142.0/`), with the standard reference later moved to v2.139.0 and then
-v2.140.1 (the vendored quirks catalogs), and the
-settings-rework and test and sim mode passes ran
-(`docs/settings-rework/2026-12-09/`, `docs/test-sim/2026-12-09/`), and the test and sim re-look of
-the 2026-12-13 batch features (`docs/test-sim/2026-12-14/`) and the pre-release re-look with the fade live
-(`docs/test-sim/2026-12-16/`). The
-newest automated-test record is `docs/automated-tests/20261226-134107/`, the green release run for
-2.2.0.
+The newest compliance snapshot is the last folder under `docs/audits/`, and each earlier folder is
+frozen as it was written. The other records are kept the same way, one dated folder per run:
+`docs/revendor/` for every LibKa0s re-vendor (the version vendored now is the provenance line at the
+end of this file), `docs/automated-tests/` for the recorded test runs (`RESULTS.md` lists them) and
+`docs/pre-release-checklist/` for the release checks.
 
 When in doubt, treat standard conformance as a hard requirement and ask.
 
@@ -70,6 +54,6 @@ stands on its own; `docs/testing.md`, *Suite order and `--jobs`*) and
 `tests/_kit/` (vendored; re-vendor instead). Never auto-stage/commit/push and never bump the version
 without an explicit instruction.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.149.0 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.152.0 (MIT).
 LibKa0s icons: chevron-down, chevron-up, clear, close, confirm, copy, expand, eye, info, minimise, move, reset, settings, volume-high.
 LibKa0s forever: no.

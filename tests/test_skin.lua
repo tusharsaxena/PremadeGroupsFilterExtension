@@ -482,8 +482,6 @@ end)
 
 -- ── the dropdowns: the skin picker's look (PG-D1) ───────────────────────────────────────────────
 
-local ARROW_ART = "Interface\\ChatFrame\\ChatFrameExpandArrow"
-
 local function dropdowns(f)
     return { f.regionSelect, f.playstyleSelect, f.compositionSelect, f.presetDropdown }
 end
@@ -499,8 +497,9 @@ test("skin: every panel dropdown is the library's, owned by this addon, with its
         assertEqual(dd.__height, 26, "the row pitch")
         local c = dd.arrow.__vertexColor
         assertTrue(close(c[1], r) and close(c[2], g) and close(c[3], b), "the arrow wears icon.arrow")
-        assertEqual(dd.arrow.__texture, ARROW_ART, "the arrow's shape is left alone (L10)")
-        assertTrue(close(dd.arrow.__rotation, -math.pi / 2), "turned to point down")
+        assertEqual(dd.arrow.__texture, NS.Icon("chevron-down"), "the Ka0s chevron (PGE-56)")
+        assertEqual(dd.arrow.__rotation, nil, "drawn as it is, not turned")
+        assertEqual(dd.arrow.__width, 12, "the arrow's size")
         assertEqual(dd.arrow.__points[1][4], -8, "8px in from the right end")
         assertEqual(dd.text.__wordWrap, false, "a long name stays on one line")
         assertEqual(dd.text.__points[#dd.text.__points][4], -20, "and stops at the arrow")
@@ -518,7 +517,7 @@ test("skin: a dropdown follows a live switch and stays under Ignore settings pan
     assertTrue(close(c[1], r) and close(c[2], g) and close(c[3], b), "Ember's arrow color replayed")
     NS.ApplySkinIgnore(true, false)
     assertTrue(dd.arrow:IsShown(), "the panel is a window: the Scope toggle leaves it skinned")
-    assertEqual(dd.arrow.__texture, ARROW_ART)
+    assertEqual(dd.arrow.__texture, NS.Icon("chevron-down"))
 end)
 
 test("skin: without the library the dropdowns are the client's template and its art", function()

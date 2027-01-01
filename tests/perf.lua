@@ -424,12 +424,16 @@ local CEIL = {
     tabBlocklistGeneral = { bytes = 92900, api = 5, frames = 0, widgets = 9 },
     -- The list at size (VIRT): the page's own widgets and one window of binds, whatever the length.
     -- Before the virtual list: 209 widgets at 50 leaders, 805-809 at 200, 2.1 MB and 7.3 MB a draw.
+    -- Measured 2026-12-31 on LibKa0s v1.152.0: a draw 103383 bytes at either length, a remove 153352,
+    -- an add 154115; plus about 2%, rounded up.
     blocklistList50     = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
     blocklistList200    = { bytes = 105500, api = 33, frames = 0, widgets = 10, binds = 10 },
     blocklistRemove200  = { bytes = 156600, api = 36, frames = 0, widgets = 10, binds = 10 },
     blocklistAdd200     = { bytes = 157400, api = 37, frames = 0, widgets = 10, binds = 10 },
     reportList          = { bytes = 27900, api = 35, frames = 0, lines = 35, widgets = 0 },
-    reportDiagnostics   = { bytes = 265000, api = 117, frames = 19, lines = 49, widgets = 0 },
+    -- Re-measured 2026-12-31 for the report's test mode line and pgf section (DC-10): 272336 bytes,
+    -- 129 api, 53 lines (263787, 114 and 48 before), so 265000, 117 and 49 move to these.
+    reportDiagnostics   = { bytes = 277800, api = 132, frames = 19, lines = 54, widgets = 0 },
     -- STEP (stepReports): the verb's frame writes the header (before: all 202 lines, 170 KB, 403
     -- api); the fill writes the rest in 5 steps of at most 50 lines (the 6th finds nothing left).
     reportBlocklistFill = { bytes = 88200, api = 439, steps = 6, written = 201 },

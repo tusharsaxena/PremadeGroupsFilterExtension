@@ -171,3 +171,64 @@ test("filters: composition applies only while its box is on", function()
     -- red under: pass f.noSameSpec through regardless of compositionEnabled
     assertTrue(NS.Filters.ToClauseOpts("US").noSameSpec)
 end)
+
+-- ── debug lines (PGE-57) ────────────────────────────────────────────────────────────────────────
+
+-- What `act` wrote to the console, each line cut to its text from the tag on.
+local function written(NS, act)
+    NS.DebugLog:Clear()
+    act()
+    local out = {}
+    for _, line in ipairs(NS.DebugLog.buffer) do out[#out + 1] = line:match("%[%a+%] .*$") or line end
+    return out
+end
+
+local function assertOne(NS, want, act)
+    local lines = written(NS, act)
+    assertEqual(#lines, 1, "one line: " .. want .. " (got " .. table.concat(lines, " / ") .. ")")
+    assertEqual(lines[1], want)
+end
+
+test("filters: every option change writes one [Set] line, and a write that changes nothing writes none", function()
+    -- red under: a writer with no line, or one that logs a repeat (the number boxes commit twice,
+    -- on Enter and on the focus they then lose).
+    local NS = T.enableAddon{}
+    local F = NS.Filters
+    local f = F.Get()
+    f.keyLevel, f.noSameSpec, f.noSameClassRole = 10, false, false
+    f.regions, f.playstyles = {}, {}
+    NS.State.debug = true
+    assertOne(NS, "[Set] filters.keyLevel = 16", function() F.Set("keyLevel", 16); F.Set("keyLevel", 16) end)
+    assertOne(NS, "[Set] filters.noSameSpec = true", function() F.ToggleComposition("noSameSpec") end)
+    assertOne(NS, "[Set] filters.composition = Any", function() F.ClearComposition(); F.ClearComposition() end)
+    assertOne(NS, "[Set] filters.regions = oce", function() F.ToggleRegion("oce", "US") end)
+    assertOne(NS, "[Set] filters.regions = chi,oce", function() F.ToggleRegion("chi", "US") end)
+    assertOne(NS, "[Set] filters.regions = Any", function() F.ClearRegions("US"); F.ClearRegions("US") end)
+    assertOne(NS, "[Set] filters.playstyles = carry", function() F.TogglePlaystyle("carry") end)
+    assertOne(NS, "[Set] filters.playstyles = Any", function() F.ClearPlaystyles(); F.ClearPlaystyles() end)
+end)
+
+test("filters: Smart writes a line only when it moves the key level", function()
+    -- red under: a line on every season event, or none when the addon rewrote the player's level.
+    local NS = T.enableAddon{}
+    local F = NS.Filters
+    local f = F.Get()
+    f.smartKeyLevel, f.keyLevel = true, 10
+    NS.Targeting.SmartLevel = function() return 14 end
+    NS.State.debug = true
+    assertOne(NS, "[Set] filters.keyLevel = 14", function() F.ApplySmartLevel({}); F.ApplySmartLevel({}) end)
+end)
+
+test("filters: with logging off a change writes no line and builds no text", function()
+    -- red under: the ticked regions joined before the gate is asked.
+    local NS = T.enableAddon{}
+    local F = NS.Filters
+    F.Get().regions = {}
+    NS.State.debug = false
+    assertEqual(#written(NS, function() F.ToggleRegion("oce", "US"); F.Set("keyLevel", 17) end), 0)
+    local real, calls = NS.Debug, 0
+    NS.Debug = function() calls = calls + 1 end
+    F.ToggleRegion("chi", "US")
+    NS.Debug = real
+    assertEqual(calls, 0, "the ticked keys are never joined while logging is off")
+end)

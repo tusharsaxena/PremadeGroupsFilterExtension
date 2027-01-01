@@ -104,6 +104,25 @@ test("regiontags: a name that is not a plain string gets no tag and raises nothi
     NS.IsConcatSafe = real
 end)
 
+-- TS-1 of docs/test-sim/2026-12-30/: the case above stubs the probe's answer. Here the kit's secret
+-- stands in for the name, its type() answering "string" as the client's does, so the library's own
+-- probe must catch it, and any read of the name raises.
+test("regiontags: a secret name reaching either painter leaves the row as Blizzard wrote it", function()
+    -- red under: drop the IsConcatSafe check in RegionTags.Tag (the realm match raises on the secret).
+    local NS, _, m = T.enableAddon{}
+    local restore = T.installSecretType(m)
+    local ok, err = pcall(function()
+        assertNil(NS.RegionTags.Tag(T.secret("Bob-Barthilas")))
+        assertEqual(searchRow(m, 1, T.secret("Bob-Barthilas"), "X").ActivityName.text, "X")
+        m.applicants[7] = { T.secret("Zed-Barthilas") }
+        local member = { Name = fontString("Zed") }
+        m.LFGListApplicationViewer_UpdateApplicantMember(member, 7, 1, "applied", false)
+        assertEqual(member.Name.text, "Zed")
+    end)
+    restore()
+    if not ok then error(err, 0) end
+end)
+
 test("regiontags: every region bucket has a default color and a color row", function()
     local NS = T.newAddon()
     local H = NS.addon.Settings.Helpers
@@ -208,4 +227,25 @@ test("regiontags: a row paint reads the portal once and probes the name once", f
     assertEqual(row.ActivityName.text, "|cffa330c9OCE|r X")
     assertEqual(regionCalls, 1)
     assertEqual(probes, 1)
+end)
+
+-- DC-6 of docs/debug-coverage/2026-12-30/ (debug-logging-§10): the [Set] line's value.
+test("debug: a region color's [Set] line reads its channels, by command and by picker, and costs nothing while off", function()
+    -- red under: the seam's bare tostring, which prints a table address.
+    local NS, _, m = T.enableAddon{}
+    local lines = NS.DebugLog.buffer
+    local seen = 0
+    rawset(m, "string", setmetatable({ format = function(...) seen = seen + 1; return string.format(...) end },
+        { __index = string }))
+    NS.State.debug = false
+    NS.SchemaRuntime.Set("regionColors.oce", { r = 0, g = 1, b = 0 })
+    assertEqual(#lines, 0, "nothing with logging off")
+    local off = seen
+    NS.State.debug = true
+    NS.addon:OnSlashCommand("set regionColors.oce 1 0 0")
+    assertTrue(lines[#lines]:find("[Set] regionColors.oce = 1.00 0.00 0.00", 1, true) ~= nil, lines[#lines])
+    NS.SchemaRuntime.Set("regionColors.oce", { r = 0.5, g = 0.25, b = 1 })
+    assertTrue(lines[#lines]:find("[Set] regionColors.oce = 0.50 0.25 1.00", 1, true) ~= nil, lines[#lines])
+    assertEqual(off, 0, "no value is formatted while logging is off")
+    assertTrue(seen > 0, "the counter sees the seam's formatter")
 end)

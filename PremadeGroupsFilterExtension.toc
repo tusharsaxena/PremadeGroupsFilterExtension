@@ -4,7 +4,7 @@
 ## Title: Ka0s Premade Groups Filter Extension
 ## Notes: Mythic+ conveniences for Premade Groups Filter: untimed-dungeon targeting, server regions, composition and leader filters, presets
 ## Author: add1kted2ka0s
-## Version: 2.2.0
+## Version: 2.3.0
 ## IconTexture: Interface\AddOns\PremadeGroupsFilterExtension\media\logos\premadegroupsfilterextension.logo.128.tga
 ## SavedVariables: PremadeGroupsFilterExtensionDB
 ## Dependencies: PremadeGroupsFilter
@@ -50,11 +50,12 @@ core\CoreSetup.lua
 core\SkinSetup.lua
 # LOAD-BEARING: publishes NS.Constants.LAYERS, which modules\Panel.lua takes as a file-scope upvalue.
 core\Constants.lua
-# LOAD-BEARING: publishes NS.MakeDropdown and NS.CloseMenu, which modules\Panel.lua calls at build.
+# LOAD-BEARING: publishes NS.MakeDropdown, which modules\PanelRows.lua calls when the panel is
+# built, and NS.CloseMenu, which modules\Panel.lua calls.
 core\WidgetsSetup.lua
 # LOAD-BEARING: publishes NS.MediaFont, which core\PGFE.lua resolves NS.FONT_MONO from at load.
 core\MediaSetup.lua
-# Conventional: NS.Compat is read inside functions only.
+# LOAD-BEARING: publishes NS.Compat, whose IsAddOnLoaded settings\Panel.lua takes at file scope.
 core\Compat.lua
 # Conventional: NS.Meta / NS.Version are read inside functions only.
 core\EnvSetup.lua
@@ -134,8 +135,10 @@ settings\Panel.lua
 # LOAD-BEARING: captures NS.SchemaRuntime.Get/Set/FindRow/ApplyDefault (settings\Schema.lua) and
 # NS.Version (core\EnvSetup.lua) at load.
 settings\Slash.lua
-# Conventional: the Blocked Leaders page (PGFE-3); registers after General's and before Profiles',
-# reading NS.Blocklist (modules\Blocklist.lua) at render time.
+# LOAD-BEARING: reads NS.addon, NS.C (defaults\Profile.lua) and Settings.Helpers
+# (settings\OptionsSetup.lua) and calls NS.SchemaRuntime.AddRows (settings\Schema.lua) at file scope.
+# Its RegisterOptionsPage call queues the Blocked Leaders page (PGFE-3) after General's
+# (settings\Panel.lua) and before Profiles'.
 settings\Blocklist.lua
 # LAST, so its RegisterOptionsPage call queues behind General's (options-ui-§3).
 settings\Profiles.lua

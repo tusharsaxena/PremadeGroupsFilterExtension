@@ -223,7 +223,7 @@ test("apply: with Smart on, Run sets the key level from the season bests first",
     assertEqual(f.keyLevel, 14)
 end)
 
-test("apply: refuses while Use the extension's filters is off, writing nothing", function()
+test("apply: refuses while Enable the extension's filters is off, writing nothing", function()
     local NS, _, m = T.enableAddon{}
     seasonFromScreenshot(m)
     NS.Filters.SetActive(false) -- its own Clear commits once
@@ -283,10 +283,10 @@ local REFUSALS = {
     { "MSG_NOT_DUNGEONS", function(_, m) m.pgf.dialog.activeId = "c3f0" end },
     { "MSG_MINIMIZED",    function(_, m) m.pgf.dialog.activePanel = { name = "mini" } end },
     { "MSG_INACTIVE",     function(NS) NS.Filters.SetActive(false) end },
-    { "MSG_BAD_LEVEL",    function(_, _, f) f.keyLevel = 99 end },
-    { "MSG_BAD_AGE",      function(_, _, f) f.maxAgeEnabled = true; f.maxAge = 0 end },
+    { "MSG_BAD_LEVEL",    function(_, _, f) f.keyLevel = 99 end, "(level 99)" },
+    { "MSG_BAD_AGE",      function(_, _, f) f.maxAgeEnabled = true; f.maxAge = 0 end, "(age 0)" },
     { "MSG_LOADING",      function(_, m) m.mapTable = nil end },
-    { "MSG_ALL_TIMED",    function(_, _, f) f.keyLevel = 2 end },
+    { "MSG_ALL_TIMED",    function(_, _, f) f.keyLevel = 2 end, "(level 2)" },
     { "MSG_DAMAGED",      function(NS, m)
         m.pgf.panel.state.expression = NS.Expression.MARK_BEGIN .. "\n( age <= 5 )" end },
     { "MSG_INLINE_COMMENT", function(_, m, f)
@@ -306,30 +306,51 @@ for _, row in ipairs(REFUSALS) do
         assertFalse(ok); assertEqual(got, key)
         -- red under: drop the done() logging
         assertEqual(logged(NS, "[Apply] refused: " .. key), 1)
-        if extra then assertEqual(logged(NS, extra), 1, "the missing seam is named") end
+        -- red under: a refusal that names no missing seam, no key level or no age (DC-4)
+        if extra then assertEqual(logged(NS, extra), 1, extra) end
     end)
 end
 
-test("apply: a success writes the wrote and ok lines, and search only when searching", function()
-    local NS = debugReady()
+-- DC-4 of docs/debug-coverage/2026-12-30/: one line per press that names the addon's own conditions.
+test("apply: a success writes one line with its rows, range, filters, length and search", function()
+    -- red under: three lines for one press, no filters in the line, or the player's own text in it.
+    local NS, m, f = debugReady()
+    f.playstyleEnabled, f.playstyles = true, { learning = true }
+    m.pgf.panel.state.expression = "voice or mysecretword"
     assertTrue((NS.Apply.Run{}))
-    -- red under: drop the done() logging
-    assertEqual(logged(NS, "[Apply] wrote 4 dungeon rows"), 1)
-    assertEqual(logged(NS, "range 14-14"), 1)
-    assertEqual(logged(NS, "[Apply] ok: MSG_APPLIED"), 1)
-    assertEqual(logged(NS, "[Apply] search"), 0)
+    local n = #m.pgf.panel.state.expression
+    local WANT = "[Apply] ok: 4 dungeon rows, range 14-14, filters: ( learning ) and not pgfe_blocked, " .. n
+        .. " expr chars"
+    assertEqual(logged(NS, "[Apply] "), 1, "one press, one line")
+    local lines = NS.DebugLog.buffer
+    assertTrue(lines[#lines]:sub(-#WANT) == WANT, lines[#lines])
+    assertEqual(logged(NS, "mysecretword"), 0, "the player's own filter text stays out of the log")
     NS.DebugLog:Clear()
     assertTrue((NS.Apply.Run{ search = true }))
-    assertEqual(logged(NS, "[Apply] search"), 1)
+    assertEqual(logged(NS, "[Apply] "), 1)
+    assertEqual(logged(NS, WANT .. ", searched"), 1)
 end)
 
 test("apply: a targeting-off success says the dungeon rows were untouched", function()
     local NS, _, f = debugReady()
     f.keyTargeting = false
     assertTrue((NS.Apply.Run{}))
-    -- red under: drop the done() logging
-    assertEqual(logged(NS, "[Apply] wrote untouched dungeon rows"), 1)
-    assertEqual(logged(NS, "range nil"), 1)
+    -- red under: drop the line of Apply.Run, or a range of an Apply that targeted none
+    assertEqual(logged(NS, "[Apply] ok: dungeon rows untouched, filters: not pgfe_blocked, "), 1)
+    assertEqual(logged(NS, "range"), 0)
+end)
+
+test("apply: with logging off neither Apply nor Clear joins or formats a line", function()
+    -- red under: the conditions joined ahead of the debug check.
+    local NS = debugReady()
+    NS.State.debug = false
+    local real, calls = NS.Debug, 0
+    NS.Debug = function(...) calls = calls + 1; return real(...) end
+    assertTrue((NS.Apply.Run{ search = true }))
+    NS.Debug = real
+    assertTrue((NS.Apply.Clear()))
+    assertEqual(calls, 0, "the line of a success is never built")
+    assertEqual(#NS.DebugLog.buffer, 0)
 end)
 
 -- C-03 end to end: a wrapped block whose close marker was deleted is refused by Clear, through
@@ -374,16 +395,29 @@ test("apply: a Clear refusal and a Clear success each write one [Clear] line", f
     m.inCombat = false
     NS.DebugLog:Clear()
     assertTrue((NS.Apply.Clear()))
-    assertEqual(logged(NS, "[Clear] ok: MSG_CLEARED"), 1)
+    -- red under: two lines for one press (DC-4)
+    assertEqual(#NS.DebugLog.buffer, 1, "one press, one line")
+    assertEqual(logged(NS, "[Clear] ok: 0 expr chars, dungeon rows untouched"), 1)
+    assertTrue((NS.Apply.Run{}))
+    NS.DebugLog:Clear()
+    assertTrue((NS.Apply.Clear()))
+    assertEqual(logged(NS, "[Clear] ok: 0 expr chars, dungeon rows restored"), 1)
 end)
 
-test("apply: a filtersActive toggle writes one [Apply] toggled line", function()
-    local NS = debugReady()
-    NS.Apply.OnFiltersToggled(false)
-    -- red under: drop the OnFiltersToggled debug line
-    assertEqual(logged(NS, "[Apply] filters toggled off"), 1)
-    NS.Apply.OnFiltersToggled(true)
-    assertEqual(logged(NS, "[Apply] filters toggled on"), 1)
+-- DC-5 of docs/debug-coverage/2026-12-30/ (debug-logging-§10): the [Set] line already says the switch moved.
+test("apply: the filters switch is said once, and says when nothing was written", function()
+    -- red under: a line that repeats the [Set] line, or a closed dialog that leaves no reason.
+    local NS, m = debugReady()
+    local SKIPPED = "[Apply] filters switch: nothing written, the Dungeons panel is not open"
+    NS.Filters.SetActive(false)
+    assertEqual(logged(NS, "[Set] filtersActive = false"), 1)
+    assertEqual(logged(NS, "toggled"), 0, "the [Set] line is not said again")
+    assertEqual(logged(NS, SKIPPED), 0, "the block was removed")
+    assertEqual(logged(NS, "[Clear] ok:"), 1)
+    m.pgf.dialog.activePanel = nil
+    NS.Filters.SetActive(true)
+    assertEqual(logged(NS, SKIPPED), 1)
+    assertEqual(logged(NS, "[Apply] "), 1, "that reason is the only [Apply] line")
 end)
 
 -- PGE-50 (owner ruling: option (a)): Apply snapshots the dungeon ticks it replaces; Clear puts them

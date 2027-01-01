@@ -9,7 +9,7 @@ local addonName, NS = ...
 local PGFE = LibStub("AceAddon-3.0"):NewAddon(NS, addonName, "AceConsole-3.0", "AceEvent-3.0")
 NS.addon = PGFE
 
-NS.version = "2.2.0"
+NS.version = "2.3.0"
 
 -- Session-only runtime state, never persisted (debug-logging-§5).
 NS.State = NS.State or {}
@@ -77,7 +77,7 @@ end
 
 -- Logged here, once (debug-logging-§10): a profile switch rewrites no row through the write seam.
 function PGFE:OnProfileChanged(_, _, key)
-    NS.Debug("Profile", "switched to '%s'", tostring(key or self.db:GetCurrentProfile()))
+    NS.Debug("Profile", "switched to '%s'", key or self.db:GetCurrentProfile())
     reloadProfile(self)
 end
 

@@ -9,7 +9,7 @@ A companion addon to **Premade Groups Filter** (PGF) that adds Mythic+ convenien
 have: target every dungeon the player has not timed at a chosen key level (or let Smart pick the
 level), filter by the leader's server region and the listing's playstyle, exclude groups that already
 hold the player's spec or class-and-role, ask for an experienced leader,
-cap the listing age, hide groups led by a blocked leader, and keep named presets; a *Use the extension's filters* switch takes it all out
+cap the listing age, hide groups led by a blocked leader, and keep named presets; an *Enable the extension's filters* switch takes it all out
 of PGF again. It also replaces PremadeRegions: the leader's server region is tagged on every Group
 Finder row and applicant. It does **not** filter on its own: it writes PGF's dungeon checkboxes and
 PGF's Advanced Filter Expression, and injects its `pgfe_*` variables (and, without PremadeRegions,
@@ -31,14 +31,14 @@ child), its third-party skinning and this addon's Third-Party Addons entry are o
 ([`superpowers/plans/2026-10-09-eui-skin.md`](superpowers/plans/2026-10-09-eui-skin.md)) was
 retired by the skinning rollout (2026-10-29).
 
-Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` v1.145.0 (one setup file per adopted
-major), schema-driven master settings, the launcher, one stand-down latch, headless tests and
+Built to the Ka0s WoW Addon Standard: Ace3, vendored `LibKa0s` (its version is the
+provenance line in `CLAUDE.md`; one setup file per adopted major), schema-driven master settings, the launcher, one stand-down latch, headless tests and
 luacheck. Retail only (`## Interface: 120107`). The design is
 [`superpowers/specs/2026-10-09-m-plus-v0.1-design.md`](superpowers/specs/2026-10-09-m-plus-v0.1-design.md)
 and the build plan
 [`superpowers/plans/2026-10-09-m-plus-v0.1.md`](superpowers/plans/2026-10-09-m-plus-v0.1.md).
 
-**State at v2.2.0.** Every module the plan names is built and covered by the headless suite: the
+**State at v2.3.0.** Every module the plan names is built and covered by the headless suite: the
 realm map and region lookup, season data and targeting, the expression compiler, the per-character
 filter options and presets, the PGF bridge and env hook, Apply/Clear with the `apply` and `clear`
 verbs, the attached panel, and the region tags on Group Finder rows (`modules/RegionTags.lua`). What
@@ -98,7 +98,7 @@ The feature modules, one purpose each:
 | Apply | `modules/Apply.lua` | Apply and Clear: refusals first, then the bridge writes, then the search |
 | Region tags | `modules/RegionTags.lua` | The leader's / applicant's colored server region on Group Finder rows (replaces PremadeRegions' display) |
 | Panel | `modules/Panel.lua`, `modules/PanelRows.lua`, `modules/PanelAccent.lua` | The frame attached under PGF's dialog, its header, paint and events, and the session-only test mode that shows it alone (`Panel.IsTestMode`, `Panel.SetTestMode`, `Panel.IsShown`; R7-PG), marked alone by the library's amber test strip docked under the title band (`NS.TestStrip`, `core/WidgetsSetup.lua`; the body moves down clear of it) and, collapsed alone, by the mode word leading the title (preview-mode, *Where the strip sits*; TS-1 of `docs/test-sim/2026-12-09/`); its rows (widgets, tooltips, dropdowns, presets, the action row, the copy box) are `modules/PanelRows.lua`'s, published on `NS.PanelRows` and loaded first (split out under layout-§1's on-notice band, PGE-43); the checkboxes' accent ring and square beside `PremadeGroupsFilter_EllesmereUI` are `modules/PanelAccent.lua`'s (PGFE-28, [`ellesmereui-seams.md`](ellesmereui-seams.md)) |
-| Diagnostics | `modules/Diagnostics.lua` | The addon's sections of `/pgfe diagnostics` (identity, settings, filters, dependencies with the seam check and hook installs, skin with the library's EllesmereUI gate, registration, launcher, and the library's timing section); reads only, safe while stood down and in combat |
+| Diagnostics | `modules/Diagnostics.lua` | The addon's sections of `/pgfe diagnostics` (identity, settings, filters, dependencies with the seam check and hook installs, pgf with the window, the filter and the season, skin with the library's EllesmereUI gate, registration, launcher, and the library's timing section); reads only, safe while stood down and in combat |
 
 ## Settings Schema
 
@@ -138,7 +138,9 @@ Three AceDB scopes on `PremadeGroupsFilterExtensionDB`; full shape and defaults 
     by the same writer: `Save` and `Load` set it, `Delete` clears it, and `PruneSelection` (login)
     drops a name gone from `global.presets`; `GetSelected` is pure.
   - `global.minimap` — LibDBIcon's own table (`hide`, position), handed to the launcher.
-  - `char.dungeonSnapshot` — the dungeon ticks Apply replaced; one writer, `modules/Apply.lua` (PGE-50).
+  - `char.dungeonSnapshot` — the dungeon ticks Apply replaced (PGE-50). Two writers: `modules/Apply.lua`
+    (`Apply.Run` stores them, `Apply.Clear` restores and clears them) and `modules/Presets.lua`
+    (`Presets.Load` clears them, after ticking the preset's own dungeons).
   - `global.blocklist` — the account's blocked leaders, keyed by normalized `name-realm`; one writer,
     `modules/Blocklist.lua` (`Add`, `Remove`, `RemoveKey`, `SetNote`; PGFE-3). No profile reset clears it.
 - **The attached panel's own state** (`char.filters`, the per-character filter options, and
@@ -364,10 +366,11 @@ The env post-hook injects `pgfe_on`, `pgfe_samespec`, `pgfe_sameclassrole`, `pgf
 
 Every `.md` under `docs/` appears in exactly one table below. Out of scope and named once each as
 directories, never row by row: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`,
-`docs/revendor/<date>-v<tag>/`, `docs/settings-rework/<date>/` and `docs/test-sim/<date>/` (the
-settings-rework and the test and sim mode re-look bundles, each frozen once its run completes,
-documentation-§3 from v2.129.0; the kit's prose gate skips both from revision 73),
-`docs/superpowers/` (the design specs and implementation plans) and `docs/investigations/`.
+`docs/revendor/<date>-v<tag>/`, `docs/pre-release-checklist/<date>/`, `docs/debug-coverage/<date>/`, `docs/settings/<date>/`, `docs/settings-rework/<date>/` and
+`docs/test-sim/<date>/` (the debug coverage check, the settings review, the older settings-rework and the test and sim mode
+re-look bundles, each frozen once its run completes,
+documentation-§3 from v2.129.0; the kit's prose gate skips the last two from revision 73),
+and `docs/superpowers/` (the design specs and implementation plans).
 
 ### Required (documentation-§3, Tier 1)
 
@@ -376,7 +379,7 @@ documentation-§3 from v2.129.0; the kit's prose gate skips both from revision 7
 | `scope.md` | What the addon is for, and what it deliberately leaves to PGF or does not do |
 | `module-map.md` | Every non-vendored file, its responsibility, and the TOC load order |
 | `schema.md` | The SavedVariables shape, every default, and the migration path |
-| `settings-panel.md` | The `Page \| Covers` table and the page → tab → row tree |
+| `settings-panel.md` | The `Page \| Covers` table, the page → tab → row tree, and what is fixed by design |
 | `data-flow.md` | Apply as a pipeline: options in, PGF state and expression out, search |
 | `common-tasks.md` | Recipes for the changes made most often here |
 
@@ -393,7 +396,7 @@ documentation-§3 from v2.129.0; the kit's prose gate skips both from revision 7
 | `compat-layer.md` | Not applicable | `core/Compat.lua` publishes its shims (as measured on 2026-12-16: `GetSpecialization`, `GetSpecializationInfo`, `RegionalNames`, `UnitCharacterName`, `CharacterKey`, `RealmKey`, supplied by `LibKa0s-Compat-1.0`, and `IsAddOnLoaded`, the one addon-specific shim, PGFE-28), under the trigger's three addon-specific shims |
 | `message-bus.md` | Not applicable | No AceEvent messages are defined |
 | `known-limitations.md` | Not applicable | [Known Limitations](#known-limitations) is about 33 lines, under the ~60-line spill trigger |
-| `taint.md` | Not applicable | [Taint Notes](#taint-notes) is about 44 lines, under the ~60-line spill trigger |
+| `taint.md` | Not applicable | [Taint Notes](#taint-notes) is about 45 lines, under the ~60-line spill trigger |
 | `forever-probes.md` | Not applicable | Clients value `Retail`: the addon does not ship on WoW Forever and has never carried a Forever probe |
 
 ### Verification and record (documentation-§3)
@@ -433,6 +436,7 @@ deviation not in this table is not ratified.
 | `performance-§12` | No performance harness is wired: no `core/PerfSetup.lua`, no `PremadeGroupsFilterExtensionPerfDB` (the TOC declares one SavedVariables global), no `perf` verb registration (`perf` stays reserved; `/pgfe perf` answers with the library's unknown-command line and the index), no suspend/resume contract (production takes only the `disabled` hold), and no `docs/perf-analysis/`. `libs/LibKa0s/` stays vendored whole apart from the three declared carve-outs (`media/icons` and `media/sounds` pruned to their declarations, and the WoW Forever data files left out under `LibKa0s forever: no.`, library-stack-§7), `Perf.lua` included, and `docs/performance.md` stays as the one-screen page. The offline `tests/perf.lua` is shipped anyway (it suspends nothing, ships nothing to the client and adds no SavedVariable), so the runner's `perf` suite reads `pass` rather than this exemption's skip | **Criterion (a) plus (b).** (a): the committed whole-repo sweep of `RegisterEvent` / `SetScript("OnUpdate"` / `C_Timer`, with every `hooksecurefunc` / `HookScript` site, in [`performance.md`](./performance.md), sweep at `0440251`: no `OnUpdate` handler, no ticker, repeating timer or AceTimer (removed, C-35), one one-shot timer (the settings color picker's 50 ms drag throttle, a cancelable `C_Timer.NewTimer` per drag step on a player action, flushed and canceled at the stand-down, PGE-31), one feature registration site over the `NS.FEATURE_EVENTS` rows (as measured on 2026-12-08: `ACTIVE_PLAYER_SPECIALIZATION_CHANGED`, `PLAYER_SPECIALIZATION_CHANGED`, `CHALLENGE_MODE_MAPS_UPDATE`, `CHALLENGE_MODE_COMPLETED`, `MYTHIC_PLUS_CURRENT_AFFIX_UPDATE`, `PLAYER_ENTERING_WORLD`) that each do one small refresh, the first-run picker's and the skin notice's combat retry as an edge, not a timer (one `PLAYER_REGEN_ENABLED` registration on `NS.addon`, PGE-30), the test mode's combat watch (registered only while the session-only mode is on, its one act to end the mode), hooks that run on the player's own Group Finder actions, and `Apply` refusing in combat; `tests/perf.lua`'s `combatEvents` scenario measures the per-event cost. (b): the capture windows open on the player's combat state (performance-§7), so every declared bucket would read `0.000` by construction. Owner checkpoint D1 (C-09, issue #5; audit `docs/audits/2026-10-10/` PGE-09) | 2026-10-10 (owner) | The first `OnUpdate` handler, repeating ticker, or in-combat event handler doing real work re-arms the full wiring MUST (performance-§12): wire `core/PerfSetup.lua`, `PremadeGroupsFilterExtensionPerfDB`, the `perf` verb and the suspend contract, and retire this row |
 | standalone-windows (*Which marks a window owes*, v2.115.0) | The filter panel, a secondary window docked to Premade Groups Filter's dialog, carries no close mark in its header: `modules/Panel.lua` `buildMarks` hides the template's close and builds the header with `close = false`, so its marks are the collapse toggle and settings | It is a docked child of PGF's dialog, not a window of its own: closing PGF's dialog closes it, and the collapse toggle is how the player hides it while the dialog stays open. A close would hide it under a dialog that is still showing | Owner waiver of 2026-11-19 (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/`, its owner rulings; item AF-WVR-PGFE), named in the bullet's waiver list | The panel becomes a standalone window (undocked from PGF's dialog, or shown without it outside the session-only test mode (R7-PG), which `/pgfe test` ends; in that mode the panel is dismissed by ending the mode) |
 | standalone-windows (*The minimize mark*, v2.132.0) | The filter panel carries no stock minimize mark (`W.HeaderButtons`' `spec.minimize`) and no `W.Fold`: its collapse stays the chevron toggle (`modules/Panel.lua` `toggleCollapsed`, stored in `profile.panelCollapsed`), which folds the panel to its title band | The chevron mirrors Premade Groups Filter's own dialog, the host window the panel is docked under and matches; the standard's rule names this panel as the case that keeps its chevron. The collapse already meets the rule's substance: it folds to the band, its state is in the profile, and the panel has no saved size or position to disturb ([`panel-chrome.md` → The title-bar marks](panel-chrome.md#the-title-bar-marks)) | 2026-12-14 (owner ruling D1, B, Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`; item MIN-PGFE) | Premade Groups Filter's dialog drops its own minimize chevron, or the panel becomes a standalone window (undocked, movable, or storing geometry) |
+| standalone-windows (*Typed text is saved on Enter or Save, and the box shows whether it is*, v2.154.0); anti-patterns #151 | The filter panel's two number boxes, key level and maximum age (`modules/PanelRows.lua` `numberBox`), are not `W.SaveBox`. They store a whole number on Enter or on leaving the box, draw no Save button and no saved state, and show the stored number again when the panel refreshes | Each holds two or three digits in a box 28 or 36 px wide, and the library's Save button alone is at least 44 px. The number is a filter value for the next Apply, like the checkboxes beside it. Leaving the box has to keep it, or a player who types a level and clicks Apply would apply the old one. A number out of range goes back to the stored one (audit `docs/audits/2026-12-31-2/` PGE-60) | 2026-12-31 (owner) | The standard gains a rule for number boxes, `W.SaveBox` gains a compact or number form, or the panel gains a box that stores words |
 
 ### Files over the 1500-line cap
 

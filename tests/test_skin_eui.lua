@@ -277,7 +277,7 @@ test("eui accent: beside PGF's EllesmereUI skin every box gets the ring and the 
         assertEqual(mark.w, 10); assertEqual(mark.h, 10)
         assertEqual(cb.markRing:IsShown(), cb:GetChecked(), "the ring shows only while checked")
     end
-    assertTrue(n > 1, "the Use box and the filter rows")
+    assertTrue(n > 1, "the Enable box and the filter rows")
 end)
 
 test("eui accent: the ring follows the box's state on every refresh", function()

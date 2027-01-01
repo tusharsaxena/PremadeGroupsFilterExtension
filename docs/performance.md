@@ -119,7 +119,7 @@ counts carry the client cost.
 | `blocklistRemove200` | transition | 1.2-2.3 | 153436 | 35 | 0 | 10 (10 binds) | |
 | `blocklistAdd200` | transition | 1.2-1.7 | 154199 | 36 | 0 | 10 (10 binds) | |
 | `reportList` | frame | 0.3-0.6 | 26255 | 33 | 0 | 0 | 33 |
-| `reportDiagnostics` | frame | 1.7-3.2 | 259532 | 114 | 18 | 0 | 48 |
+| `reportDiagnostics` (2026-12-31, with the `pgf` section) | frame | 1.6-2.7 | 272336 | 129 | 18 | 0 | 53 |
 | `reportBlocklist` | frame | 1.5-2.8 | 100101 | 203 | 0 | 0 | 202 (1 written in the frame) |
 | `reportBlocklistFill` | step | 0.4-0.7 (largest step) | 86377 | 430 | 0 | 0 | 201 written in 6 steps |
 

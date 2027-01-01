@@ -74,6 +74,12 @@ client does on the fade-out's real Hide.
 [`test-cases.md`](test-cases.md), and its pass count is the README's `[tests]` badge. Regenerate both
 in the change that moves the count (testing-§5).
 
+A leader's or applicant's name can arrive as a secret value. `T.secret(name)` stands in for one, and
+`T.installSecretType(m)` makes `type()` answer "string" for it as the client does; it returns the
+restore function, which the case calls before it ends. The `secret` cases in `test_regiontags`,
+`test_envinject` and `test_blocklist` drive every guard on such a name with the library's own probe
+(TS-1 of `docs/test-sim/2026-12-30/`).
+
 ## Suite order and `--jobs`
 
 `lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs, each with
@@ -128,7 +134,8 @@ The release gate is evaluated by `/dev-copilot:bump-version` from the run's `man
 
 The test mode (`/pgfe test`, R7-PG) shows the attached panel alone, with the player's **live** filters
 drawn through the one render path (`Panel.Refresh`); there is no placeholder data set, no builder and no
-held state word, so nothing in it needs seeding. Alone it carries the library's amber test strip under
+held state word, so nothing in it needs seeding. The owner ruled on 2026-12-31 that it stays so: no words
+after `/pgfe test` for rare states of the panel (TS-9 of `docs/test-sim/2026-12-14/`). Alone it carries the library's amber test strip under
 its title band, and the mode word on its collapsed title (TS-1 of `docs/test-sim/2026-12-09/`). On the
 panel alone, presets (with Premade Groups Filter's Dungeons part, PGFE-27) and the EllesmereUI checkbox
 accent (PGFE-28) behave as they do docked: the part follows the category the closed dialog was last
@@ -152,7 +159,7 @@ no scenario step drives it (preview-mode, *Kept current at every release*, *Cove
 | A loading screen re-asks the season data and re-places the panel | The player sees it on every `/reload` |
 | PGF's dialog docks and undocks the panel | The player drives it directly (TEST-2). With the fade on, the `fade:` cases pin the docked fades and the dock and undock while the mode is on (TS-3), and FADE-2, FADE-3 and FADE-10 check them |
 | Combat ends the test mode | A combat-only transition, which a simulator refuses; the `test mode:` combat case and TEST-4 cover it, and the `fade:` combat case and FADE-10 the fade-out it starts (TS-1) |
-| A block takes the leader's groups off the list at once (PGFE-3) | The group list is Blizzard's `C_LFGList` results; a seam over `NS.Compat` cannot fabricate them without tainting Blizzard's frames or handing an invented `resultID` to the client. The `blocklist:` refilter case and BLOCK-1 cover it |
+| A block takes the leader's groups off the list at once (PGFE-3) | The group list is Blizzard's `C_LFGList` results; a seam over `NS.Compat` cannot fabricate them without tainting Blizzard's frames or handing an invented `resultID` to the client. The `blocklist:` refilter case and BLOCK-1 cover it. In combat the groups stay until the next search; the `debug: a block says when` case and BLOCK-15 cover that |
 | Hovering a blocked leader's listing adds *Blocked by PGFE* (PGFE-3) | The tooltip is Blizzard's, filled by `LFGListUtil_SetSearchEntryTooltip` over a real `resultID`. The Blocked Leaders page's General tab previews the line through the hook's own `Blocklist.TooltipLine()` (TS-1 of `docs/test-sim/2026-12-14/`, BLOCK-8) |
 | The right-click menu offers Block or Unblock (PGFE-3) | Blizzard's `Menu` over a real search entry. The `blocklist:` menu cases (a protected and a non-ASCII leader among them, TS-3 and TS-4) and BLOCK-1 cover it |
 | An EllesmereUI accent change recolors the rings (PGFE-28) | It needs EllesmereUI's own options; the test mode already shows the rings live where the gate holds. The `eui accent:` cases (the panel alone among them, TS-6) and SKIN-61 cover it |

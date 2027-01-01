@@ -62,7 +62,7 @@ Total.
 - setup: the [Init] summary names the TOC version, not the in-code literal (PGE-45)
 - setup: the brand literal appears exactly once in the shipped Lua, as NS.BRAND
 
-### test_slash.lua (10)
+### test_slash.lua (11)
 
 - slash: NS.COMMANDS is ordered positional triples with every reserved verb
 - slash: /pgfe and /premadegroupsfilterextension are registered through AceConsole
@@ -74,6 +74,7 @@ Total.
 - slash: the library-absent stub refuses feature verbs while disabled (PGE-46)
 - slash: player-facing lines go through NS.L (LibKa0s absent, the stub paths)
 - slash: player-facing lines go through NS.L (LibKa0s present)
+- debug: a verb refused by the addon itself writes one [Cmd] line with its reason
 
 ### test_disabled.lua (22)
 
@@ -129,7 +130,7 @@ Total.
 - targeting: SmartLevel is the lowest best timed level + 1
 - targeting: SmartLevel counts never-timed as 0, clamps to 2..40, nil without rows
 
-### test_season.lua (8)
+### test_season.lua (9)
 
 - season: the module publishes its namespace table
 - season: nil map table → nil (loading)
@@ -139,6 +140,7 @@ Total.
 - season: unknown mapID falls back to initials
 - season: Apply with no panel still requests season data
 - season: short names fall back to initials without PGF's keyword table
+- debug: the season data's request, its wait and its arrival each write one line, on change only
 
 ### test_expression.lua (22)
 
@@ -165,7 +167,7 @@ Total.
 - expression: the block passes everything when the env hook did not run
 - expression: without the hook, the user's own text still decides
 
-### test_filters.lua (12)
+### test_filters.lua (15)
 
 - filters: clause opts honor enable flags and portal order
 - filters: regions on with none selected for this portal filters on no region
@@ -179,8 +181,11 @@ Total.
 - filters: clearing empties this portal's regions and the playstyles
 - filters: ApplySmartLevel sets the level from the season only when Smart is on
 - filters: composition applies only while its box is on
+- filters: every option change writes one [Set] line, and a write that changes nothing writes none
+- filters: Smart writes a line only when it moves the key level
+- filters: with logging off a change writes no line and builds no text
 
-### test_presets.lua (23)
+### test_presets.lua (24)
 
 - presets: save/load round-trip is a deep copy into the same table
 - presets: list sorted, delete, bad names, missing
@@ -205,8 +210,9 @@ Total.
 - presets: in combat a load skips the PGF part with one note; a save still reads it
 - presets: a PGF part survives a reload
 - presets: on the panel alone in test mode, a preset saves and loads PGF's Dungeons part when the closed dialog was last on Dungeons, and says so once when it never was
+- debug: a preset choice dropped at login, and a missing env hook, appear once logging is turned on
 
-### test_envinject.lua (14)
+### test_envinject.lua (17)
 
 - envinject: the module publishes its namespace table
 - envinject: keywords follow PGF's formula
@@ -217,13 +223,16 @@ Total.
 - envinject: PLAYER_SPECIALIZATION_CHANGED refreshes for the player only
 - envinject: regions injected only without PremadeRegions
 - envinject: stood down → hook is a no-op
-- envinject: the block's guard is off while Use the extension's filters is off
+- envinject: the block's guard is off while Enable the extension's filters is off
 - envinject: the env hook's install result is stored
 - envinject: a non-function PutPremadeRegionInfo leaves the hook off without raising
 - envinject: a protected leader name injects no region
+- envinject: a secret leader name injects no region and is never blocked, and nothing raises
 - envinject: a spec refresh logs the keywords once, and again only when they change
+- debug: with logging off the spec, Apply, blocklist and profile lines build and count nothing
+- debug: a leader name the client protects writes one line however many results carry it
 
-### test_blocklist.lua (25)
+### test_blocklist.lua (28)
 
 - blocklist: names normalize like the Regions module, with the player's realm by default
 - blocklist: add, refuse a duplicate, remove; the list is account-wide with note and date
@@ -236,6 +245,7 @@ Total.
 - blocklist: the search entry menu offers Block, then Unblock, for the listing's leader
 - blocklist: no menu entry without a readable leader, or while stood down
 - blocklist: a protected leader string (concat-unsafe) is never matched, menued or tooltipped
+- blocklist: a secret leader name is never keyed, matched, menued or tooltipped, and nothing raises
 - blocklist: a blocked leader's tooltip says Blocked by PGFE, whether hiding is on or off
 - blocklist: a non-ASCII leader blocked from the menu is matched on every listing they lead and listed under their own spelling
 - blocklist: /pgfe block takes a name and a note; /pgfe unblock takes it off
@@ -250,8 +260,10 @@ Total.
 - blocklist page: the list tab says when it is empty, and lists a long list sorted under its count
 - blocklist page: Defaults restores the switch and keeps the list
 - blocklist: diagnostics reports the list and both hooks
+- blocklist: a changed note and each refused add or remove write one debug line
+- debug: a block says when the shown groups were not filtered again, and why
 
-### test_regiontags.lua (16)
+### test_regiontags.lua (18)
 
 - regiontags: a search row gets the leader's colored region in front of its activity
 - regiontags: a leader on the player's own realm, an unknown realm, an unsupported portal
@@ -262,6 +274,7 @@ Total.
 - regiontags: no tag while stood down, with the setting off, or with PremadeRegions loaded
 - regiontags: the setting is a schema row, on by default
 - regiontags: a name that is not a plain string gets no tag and raises nothing
+- regiontags: a secret name reaching either painter leaves the row as Blizzard wrote it
 - regiontags: every region bucket has a default color and a color row
 - regiontags: the color rows pass the schema check
 - regiontags: a changed color paints the next tag, and reset puts the default back
@@ -269,6 +282,7 @@ Total.
 - regiontags: the Region tags tab shows each portal's tags and a picker per region
 - regiontags: the Region tags tab's preview line ends in the unknown realm's mark, in the skin's color
 - regiontags: a row paint reads the portal once and probes the name once
+- debug: a region color's [Set] line reads its channels, by command and by picker, and costs nothing while off
 
 ### test_bridge.lua (18)
 
@@ -291,7 +305,7 @@ Total.
 - bridge: env hook refuses when the seam is missing
 - bridge: HookDialog wires SwitchToPanel and both scripts
 
-### test_apply.lua (40)
+### test_apply.lua (41)
 
 - apply: the module publishes its namespace table
 - apply: N=14 ticks AOF/RLP/BV/KR, writes block, triggers, searches
@@ -309,7 +323,7 @@ Total.
 - apply: the message counts the rows ticked, and says so when targeting is off
 - apply: the targeting-off message prints no key range
 - apply: with Smart on, Run sets the key level from the season bests first
-- apply: refuses while Use the extension's filters is off, writing nothing
+- apply: refuses while Enable the extension's filters is off, writing nothing
 - apply: the filtersActive setting is a schema row, and its writes remove / rewrite the block
 - apply: a MSG_COMBAT refusal writes an [Apply] refused line
 - apply: a MSG_NO_PGF refusal writes an [Apply] refused line
@@ -323,18 +337,19 @@ Total.
 - apply: a MSG_DAMAGED refusal writes an [Apply] refused line
 - apply: a MSG_INLINE_COMMENT refusal writes an [Apply] refused line
 - apply: a MSG_TOOLONG refusal writes an [Apply] refused line
-- apply: a success writes the wrote and ok lines, and search only when searching
+- apply: a success writes one line with its rows, range, filters, length and search
 - apply: a targeting-off success says the dungeon rows were untouched
+- apply: with logging off neither Apply nor Clear joins or formats a line
 - apply: Clear refuses a wrapped block with its close marker deleted, and logs it
 - apply: a Clear refused in combat says it cannot clear, not apply (PGE-44)
 - apply: a Clear refusal and a Clear success each write one [Clear] line
-- apply: a filtersActive toggle writes one [Apply] toggled line
+- apply: the filters switch is said once, and says when nothing was written
 - apply: Clear restores the dungeon ticks Apply replaced
 - apply: the Clear tooltip says the checkboxes go back to how they were before Apply
 - apply: a second Apply keeps the first snapshot, so Clear still restores the player's picks
 - apply: a refused Apply takes no snapshot, and a Clear with none leaves the ticks alone
 
-### test_panel.lua (52)
+### test_panel.lua (54)
 
 - panel: the module publishes its namespace table
 - panel: anchored under PGF dialog, both edges
@@ -388,6 +403,8 @@ Total.
 - panel: visibility logs on change only, and again after a stand-down
 - panel: the flat dropdowns' pixel watch post-hooks no SetScale on PGF's dialog or PVEFrame
 - panel: a changed docked scale re-lays the pixel edges once, and an unchanged one not at all
+- debug: a hidden panel says why, before it was ever built too, and only when it changes
+- debug: a number the panel puts back, and a refused jump to the search box, each write one line
 
 ### test_panel_layout.lua (37)
 
@@ -419,8 +436,8 @@ Total.
 - panel: a fresh character sees the owner's default panel
 - panel: the presets row has the same extra space above as below, buttons as tall as the dropdown
 - panel: Composition is one dropdown; Any clears, both ticked stays both (not Any)
-- panel: Use the extension's filters is the first row, on by default
-- panel: unticking Use the extension's filters removes the block; ticking writes it back
+- panel: Enable the extension's filters is the first row, on by default
+- panel: unticking Enable the extension's filters removes the block; ticking writes it back
 - panel: presets never switch the extension on or off
 - panel: the title is centered on the whole header
 - panel: without the library the title and the arrow share Ka0s Default's band middle
@@ -447,13 +464,14 @@ Total.
 - layers: every PGFE popup spec restores on hide
 - layers: no strata literal, no absolute level, no direct StaticPopup_Show
 
-### test_settings_layout.lua (17)
+### test_settings_layout.lua (19)
 
 - layout: every stored path, its type and its default are unchanged by item 020
 - layout: the region-tag switch leads the Region tags tab, unheaded, beside its colors
 - layout: the color pickers say what each code means; the tag text is unchanged
 - layout: Reset region tag colors resets the twelve colors only, never the switch
 - layout: the Filters tab holds the extension's switch and says where the filters are
+- layout: the Enable row names the addon within the 40-character label budget
 - layout: the filters switch reads true on both surfaces
 - layout: without EllesmereUI neither the Skin nor the Filters tab carries a PGF skin pointer
 - layout: under EllesmereUI the Skin tab names a missing PGF skin, with its link right under it
@@ -464,6 +482,7 @@ Total.
 - layout: the General strip ends at Skin, and the skin advice follows the library's rows there
 - layout: every region color's tooltip ends by naming the switch it needs
 - layout: the header Defaults describes the reset in Reset all settings' own words
+- layout: the Blocked Leaders page's tooltips say the default, the filters and the profile
 - layout: each portal's preview line takes the schema row gap, and each heading one top gap
 - layout: under EllesmereUI the missing-skin line sits one row gap above its link box
 
@@ -558,7 +577,7 @@ Total.
 - menu selected: the selected preset stands off a plain preset under every shipped skin
 - menu selected: a ticked multi-select entry stands off an unticked one, and wears no value color
 
-### test_skin_picker.lua (17)
+### test_skin_picker.lua (18)
 
 - skin picker: skin.pickerSeen defaults to false, a skip-render row on the Skin tab
 - skin picker: the spec names this owner, its seams, the General page's Skin tab, and the test-mode eye
@@ -577,6 +596,7 @@ Total.
 - skin tools: the Profiles page paints AceConfigDialog's tree for this owner
 - skin tools: a host release is chained onto the skin's restore, both run
 - skin tools: the debug console is painted for this owner
+- debug: the first-run picker and the skin notice each say held, shown or queued
 
 ### test_skin_eui.lua (24)
 
@@ -627,7 +647,7 @@ Total.
 - skin verb: refused while the addon is disabled, and no picker shows
 - skin verb: without LibKa0s the verb prints the library-absent line
 
-### test_testmode.lua (27)
+### test_testmode.lua (31)
 
 - test mode: /pgfe test shows the panel alone, centered on UIParent, and again puts it away
 - test mode: /pgfe test on and off set it, and repeat calls change nothing
@@ -656,6 +676,10 @@ Total.
 - test mode: with PGF's dialog open, /pgfe skin and its close change nothing
 - test mode: the eye toggles it, and a mode the player turned on stays after the close
 - test mode: nothing the mode draws names the player's real character or realm
+- test mode: a refused start writes one line naming the guard that refused it
+- test mode: turning it on or off is one [Set] line, and combat ending it says so
+- test mode: a refused start's [Set] line says it is still off
+- test mode: the log says the panel stands alone, then docked, then why it is hidden
 
 ### test_fade.lua (18)
 
@@ -678,9 +702,10 @@ Total.
 - fade: with the test mode on, PGF's dialog docks the panel and lets it go alone at full alpha; an OnHide keeps it alone
 - fade: the collapsed panel alone fades in and out as one unit, its title carrying the test-mode word
 
-### test_sample_names.lua (2)
+### test_sample_names.lua (3)
 
 - sample names: the guard sees a name literal and lets an English word through
+- sample names: every dated store under docs/ is skipped, and the living docs are not
 - sample names: no Sample*/Mock* name literal lives outside tests/, libs/ and the frozen bundles
 
 ### test_reset.lua (10)
@@ -696,16 +721,22 @@ Total.
 - reset: the popup's accept, opened from the settings, is refused in combat
 - reset: /pgfe resetall's popup keeps the slash rule and resets in combat
 
-### test_diagnostics.lua (8)
+### test_diagnostics.lua (14)
 
 - diagnostics: dependencies reports the PGF seams as present
 - diagnostics: dependencies reports every hook as installed
 - diagnostics: a missing PGF seam is named
+- diagnostics: dependencies gives the versions of PGF and PremadeRegions
+- diagnostics: a version that cannot be read is none, never an error
 - diagnostics: the filters section prints a set's keys, not a table
 - diagnostics: an empty filter set reads Any
 - diagnostics: stood down, the feature events are declared but not registered
 - timing: the panel's opens and transitions and the Blocked Leaders page are timed, and diagnostics lists them
 - diagnostics: a run during a filling report queues behind it and says what is to come
+- diagnostics: the identity section says whether the test mode is on
+- diagnostics: with the test mode on, the pgf section says the panel shows and the window does not
+- diagnostics: the pgf section says what the window is on, whether our filter is in, and the season
+- diagnostics: the pgf section only reads, stood down, without PGF and without season data too
 
 ### test_glyphs.lua (3)
 
@@ -874,39 +905,39 @@ Total.
 | test_harness.lua | 10 |
 | test_surface_parity.lua | 13 |
 | test_setup.lua | 22 |
-| test_slash.lua | 10 |
+| test_slash.lua | 11 |
 | test_disabled.lua | 22 |
 | test_regions.lua | 14 |
 | test_targeting.lua | 9 |
-| test_season.lua | 8 |
+| test_season.lua | 9 |
 | test_expression.lua | 22 |
-| test_filters.lua | 12 |
-| test_presets.lua | 23 |
-| test_envinject.lua | 14 |
-| test_blocklist.lua | 25 |
-| test_regiontags.lua | 16 |
+| test_filters.lua | 15 |
+| test_presets.lua | 24 |
+| test_envinject.lua | 17 |
+| test_blocklist.lua | 28 |
+| test_regiontags.lua | 18 |
 | test_bridge.lua | 18 |
-| test_apply.lua | 40 |
-| test_panel.lua | 52 |
+| test_apply.lua | 41 |
+| test_panel.lua | 54 |
 | test_panel_layout.lua | 37 |
 | test_window_titles.lua | 3 |
 | test_layers.lua | 9 |
-| test_settings_layout.lua | 17 |
+| test_settings_layout.lua | 19 |
 | test_skinsetup.lua | 23 |
 | test_launcher_skin_entry.lua | 1 |
 | test_skin.lua | 24 |
 | test_titlebar.lua | 13 |
 | test_tooltips.lua | 10 |
 | test_menu_selected.lua | 2 |
-| test_skin_picker.lua | 17 |
+| test_skin_picker.lua | 18 |
 | test_skin_eui.lua | 24 |
 | test_skin_outline.lua | 10 |
 | test_skin_verb.lua | 6 |
-| test_testmode.lua | 27 |
+| test_testmode.lua | 31 |
 | test_fade.lua | 18 |
-| test_sample_names.lua | 2 |
+| test_sample_names.lua | 3 |
 | test_reset.lua | 10 |
-| test_diagnostics.lua | 8 |
+| test_diagnostics.lua | 14 |
 | test_glyphs.lua | 3 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
@@ -920,4 +951,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **714** |
+| **Total** | **745** |

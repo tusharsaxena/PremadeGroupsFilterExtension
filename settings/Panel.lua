@@ -1,13 +1,14 @@
 local addonName, NS = ...
 -- settings/Panel.lua — the landing page body and the General page (Master controls, Filters,
--- Region tags, Skin).
+-- Region tags, Window, Skin).
 --
 -- The landing page is the host's own buildMain (logo, notes, slash command list) and draws no tab
--- strip (options-ui-§5/§13). The General page renders through the tabbed renderer, in four
+-- strip (options-ui-§5/§13). The General page renders through the tabbed renderer, in five
 -- tabs: `Master controls`, composed from one declaration and holding only its mandated rows
 -- (options-ui-§15); `Filters`, the extension's filters switch and a line saying where the filter
 -- options are (the attached panel); `Region tags`, the region-tag switch leading the tags'
--- colors, each portal's preview line ending in the unknown realm's mark (TS-2); and `Skin`, the library's Skin tab over the skin.* rows (core/SkinSetup.lua), last,
+-- colors, each portal's preview line ending in the unknown realm's mark (TS-2); `Window`, the fade settings and
+-- Tool window scale; and `Skin`, the library's Skin tab over the skin.* rows (core/SkinSetup.lua), last,
 -- followed while EllesmereUI is loaded by a pointer to Premade Groups Filter's own EllesmereUI
 -- skin. The addon draws no positionable frame of its own -- the filter panel is anchored to PGF's
 -- dialog -- so the block is frameless (no scale, alpha, lock or reset position) and carries no
@@ -53,7 +54,7 @@ end
 local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     prefix           = "",
     page             = "general",
-    addonName        = NS.BRAND,
+    addonName        = NS.BRAND_SHORT,   -- with Ka0s the Enable label passes 40 characters (options-ui-§35)
     frameless        = true,
     omit             = { visibility = true },
     debugConsolePath = "state.debugConsole",

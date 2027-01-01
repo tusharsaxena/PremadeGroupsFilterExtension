@@ -78,7 +78,7 @@ L.MSG_TOOLONG      = "The Advanced Filter Expression would exceed 2000 character
 L.MSG_APPLIED      = "Applied: %d dungeon(s) targeted, key range %s."
 L.MSG_APPLIED_NO_TARGETING = "Applied (dungeon checkboxes left as they were)."
 L.MSG_CLEARED      = "Removed this addon's block from the Advanced Filter Expression."
-L.MSG_INACTIVE     = "The extension's filters are off; tick Use the extension's filters first."
+L.MSG_INACTIVE     = "The extension's filters are off; tick Enable the extension's filters first."
 
 -- The leader blocklist (modules/Blocklist.lua, settings/Blocklist.lua, settings/Slash.lua; PGFE-3)
 L.MENU_BLOCK_LEADER    = "Block leader (PGFE)"
@@ -97,7 +97,7 @@ L.BLOCKLIST_LINE       = "%s  (added %s)"
 L.BLOCKLIST_LINE_NOTE  = "%s  (added %s): %s"
 L.BLOCKLIST_COUNT      = "%d blocked leader(s):"
 L.HIDE_BLOCKED         = "Hide blocked leaders"
-L.HIDE_BLOCKED_TOOLTIP = "Hide every group whose leader is on your blocklist. The filter is part of this addon's block in Premade Groups Filter's Dungeons filter, so Apply once on the Dungeons panel; after that, blocking or unblocking a leader takes effect at once. Off: blocked leaders' groups show again, still marked Blocked by PGFE in their tooltip. The list itself is kept."
+L.HIDE_BLOCKED_TOOLTIP = "Hide every group whose leader is on your blocklist. The filter is part of this addon's block in Premade Groups Filter's Dungeons filter, so Apply once on the Dungeons panel; after that, blocking or unblocking a leader takes effect at once. Off: blocked leaders' groups show again, still marked Blocked by PGFE in their tooltip. They also show while the filters are off on the General page > Filters. The list itself is kept. Default: on."
 L["Blocked Leaders"]   = "Blocked Leaders"   -- the settings sub-page's name (Title Case, a sidebar page)
 L["Blocked leaders"]   = "Blocked leaders"   -- its list tab
 L["The blocklist is shared by every character on your account. Right-click a group in the Group Finder and choose Block leader (PGFE) to add its leader, or add one on the Blocked leaders tab. On a category other than Dungeons, add  not pgfe_blocked  to Premade Groups Filter's Advanced filter yourself to hide them there too."] =
@@ -117,8 +117,8 @@ L["Take this leader off the blocklist. Their groups show again."] =
 L["Your note for this leader. Press Enter to keep it."] = "Your note for this leader. Press Enter to keep it."
 L["No leaders are blocked yet. Right-click a group in the Group Finder and choose Block leader (PGFE), or type a name above."] =
     "No leaders are blocked yet. Right-click a group in the Group Finder and choose Block leader (PGFE), or type a name above."
-L["Restore Hide blocked leaders to its default (on). The blocklist itself is kept."] =
-    "Restore Hide blocked leaders to its default (on). The blocklist itself is kept."
+L["Restore every Blocked Leaders setting on this profile to its default: Hide blocked leaders. The blocklist itself is kept."] =
+    "Restore every Blocked Leaders setting on this profile to its default: Hide blocked leaders. The blocklist itself is kept."
 L["Block a group leader: their groups are hidden \226\128\148 `/pgfe block Name-Realm [note]`"] =
     "Block a group leader: their groups are hidden \226\128\148 `/pgfe block Name-Realm [note]`"
 L["Take a leader off the blocklist \226\128\148 `/pgfe unblock Name-Realm`"] =
@@ -146,11 +146,11 @@ L.TEST_STRIP            = "Test mode: the panel on its own, with your current fi
 L.TEST_STRIP_END        = "End test mode"
 L.PANEL_TITLE_TEST      = "Test mode: %s"
 L.PGF_UNSUPPORTED       = "This Premade Groups Filter version is not supported (%s not found)."
-L.FILTERS_ACTIVE        = "Use the extension's filters"
-L.FILTERS_ACTIVE_TOOLTIP = "Off: removes this addon's block from Premade Groups Filter's advanced filter, and Apply does nothing until you tick it again. Your own filter text and the dungeon ticks are left as they are. On: writes the block back from the filter panel's options. The same switch is on the filter panel and in Settings (General > Filters). Separate from Enable, which turns the whole addon off."
+L.FILTERS_ACTIVE        = "Enable the extension's filters"
+L.FILTERS_ACTIVE_TOOLTIP = "Turn the extension's filters on. While they are off, Apply is unavailable and this addon's block is out of Premade Groups Filter's advanced filter; your own text there is kept. Turning them off with the Dungeons filters open also puts the dungeon checkboxes back the way they were before you pressed Apply, and turning them on there writes the filters again. The same box is on the filter panel and on the General page > Filters. It does not turn the addon itself off. Default: on."
 L.COMPOSITION           = "Composition"
 L.SHOW_REGION_TAGS      = "Show region tags in the Group Finder"
-L.SHOW_REGION_TAGS_TOOLTIP = "Put the group leader's region tag (OCE, LA, CHI, ENG, GER, ...) in front of each Group Finder listing, and each applicant's tag in front of their name. Does nothing while PremadeRegions is loaded, which shows the same tag."
+L.SHOW_REGION_TAGS_TOOLTIP = "Put the group leader's region tag (OCE, LA, CHI, ENG, GER, ...) in front of each Group Finder listing, and each applicant's tag in front of their name. Does nothing while PremadeRegions is loaded, which shows the same tag. Default: on."
 L.COMPOSITION_TOOLTIP   = "Hide groups that already have someone like you. Pick which from the dropdown; with Any, no group is hidden for its composition."
 L.COMPOSITION_SELECT_TOOLTIP = "Tick one or both. Each one hides more groups. Any: no composition filter."
 L.KEY_TARGETING         = "Untimed dungeons at key level"

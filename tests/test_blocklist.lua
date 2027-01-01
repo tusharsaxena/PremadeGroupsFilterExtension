@@ -234,6 +234,31 @@ test("blocklist: a protected leader string (concat-unsafe) is never matched, men
     if not ok then error(err, 0) end
 end)
 
+-- TS-1 of docs/test-sim/2026-12-30/: the same surfaces with the kit's secret, its type() answering
+-- "string" as the client's does, and the library's own probe left in place.
+test("blocklist: a secret leader name is never keyed, matched, menued or tooltipped, and nothing raises", function()
+    -- red under: a Blocklist.Key or leaderOf that drops the NS.IsConcatSafe check.
+    local NS, _, m = T.enableAddon{}
+    local B = NS.Blocklist
+    assertTrue(B.Add("Mockveiled-Samplerealm"), "the same name is on the list")
+    local restore = T.installSecretType(m)
+    local ok, err = pcall(function()
+        local hidden = T.secret("Mockveiled-Samplerealm")
+        assertNil(B.Key(hidden)); assertFalse(B.IsBlocked(hidden))
+        m.searchResults[9] = { leaderName = hidden }
+        assertNil(B.LeaderOf(9))
+        assertEqual(#m.openMenu(TAG, { resultID = 9 }).items, 0, "no menu entry")
+        local tip = { lines = {} }
+        function tip:AddLine(text) self.lines[#self.lines + 1] = text end
+        function tip.Show() end
+        m.LFGListUtil_SetSearchEntryTooltip(tip, 9)
+        assertEqual(#tip.lines, 0, "no tooltip line")
+        assertEqual(B.Count(), 1, "the list is as it was")
+    end)
+    restore()
+    if not ok then error(err, 0) end
+end)
+
 local function tooltip()
     local tip = { lines = {}, shown = 0 }
     function tip:AddLine(text) self.lines[#self.lines + 1] = text end
@@ -631,4 +656,56 @@ test("blocklist: diagnostics reports the list and both hooks", function()
     end
     local text = table.concat(lines, "\n")
     assertTrue(text:find("blocklist: entries=1 hide=true menu=true tooltip=true", 1, true) ~= nil, text)
+end)
+
+-- ── debug lines (PGE-57) ────────────────────────────────────────────────────────────────────────
+
+test("blocklist: a changed note and each refused add or remove write one debug line", function()
+    -- red under: a note edit or a refusal that leaves nothing, or a line that quotes the note.
+    local NS = T.enableAddon{}
+    local B = NS.Blocklist
+    B.Add("Samplebob-Samplerealm", "first")
+    local KEY = "samplebob-samplerealm"
+    NS.State.debug = true
+    local function expect(want, act)
+        NS.DebugLog:Clear()
+        act()
+        local buffer = NS.DebugLog.buffer
+        assertEqual(#buffer, want and 1 or 0, want or "no line")
+        if want then assertTrue(buffer[1]:find("[Blocklist] " .. want, 1, true) ~= nil, buffer[1]) end
+        return buffer[1]
+    end
+    local line = expect("note changed for Samplebob-Samplerealm", function() B.SetNote(KEY, "my secret reason") end)
+    assertNil(line:find("reason", 1, true), "the note's text stays out of the log")
+    expect(nil, function() B.SetNote(KEY, "my secret reason") end)
+    expect("add refused: badName", function() B.Add("") end)
+    expect("add 'Samplebob-Samplerealm' refused: already", function() B.Add("samplebob-Samplerealm") end)
+    expect("remove refused: badName", function() B.Remove("") end)
+    expect("remove 'Mockamy-Samplerealm' refused: notListed", function() B.Remove("Mockamy-Samplerealm") end)
+    NS.State.debug = false
+    expect(nil, function() B.SetNote(KEY, "x"); B.Add(""); B.Remove("") end)
+end)
+
+-- DC-7 of docs/debug-coverage/2026-12-30/ (debug-logging-§8).
+test("debug: a block says when the shown groups were not filtered again, and why", function()
+    -- red under: a refused refilter that leaves no reason, so a group still on the list is unexplained.
+    local NS, _, m = T.enableAddon{}
+    local B = NS.Blocklist
+    NS.State.debug = true
+    local function line(act)
+        NS.DebugLog:Clear()
+        act()
+        assertEqual(#NS.DebugLog.buffer, 1, "one line")
+        return NS.DebugLog.buffer[1]:match("%[Blocklist%] .*$")
+    end
+    assertEqual(line(function() B.Add("Samplebob-Samplerealm") end),
+        "[Blocklist] blocked Samplebob-Samplerealm (1 listed)")
+    m.inCombat = true
+    assertEqual(line(function() B.Remove("Samplebob-Samplerealm") end),
+        "[Blocklist] unblocked Samplebob-Samplerealm (0 listed); shown groups not filtered again: in combat")
+    m.inCombat = false
+    m.pgf.PGF.FilterSearchResults = nil
+    assertEqual(line(function() B.Add("Samplebob-Samplerealm") end),
+        "[Blocklist] blocked Samplebob-Samplerealm (1 listed); shown groups not filtered again: "
+            .. "Premade Groups Filter's filter is missing")
 end)

@@ -542,6 +542,7 @@ local testMode = false
 
 local function endOnCombat()
     if not testMode then return end
+    NS.Debug("Panel", "test mode ended: combat started")
     NS.SchemaRuntime.Set("state.testMode", false)
     NS.Print(L.TEST_MODE_COMBAT_END)
 end
@@ -575,6 +576,12 @@ function Panel.IsShown()
     return Panel.frame ~= nil and NS.FadeShown(Panel.frame)
 end
 
+-- A refused start: the guard goes to the log, the line (or nil) to the caller.
+local function refuseTest(guard, line)
+    NS.Debug("Panel", "test mode refused: %s", guard)
+    return false, line
+end
+
 --- Turn the test mode on or off. Answers true, or false and the line saying why it is refused
 --- (stood down, in combat, or no PGF dialog to build the panel from). Reached through the schema
 --- seam's `state.testMode` row, never called by a surface directly.
@@ -583,17 +590,16 @@ function Panel.SetTestMode(on)
     if on == testMode then return true end
     local t
     if on then
-        if stoodDown() then return false, nil end
-        if InCombatLockdown() then return false, L.TEST_MODE_COMBAT end
+        if stoodDown() then return refuseTest("stoodDown", nil) end
+        if InCombatLockdown() then return refuseTest("inCombat", L.TEST_MODE_COMBAT) end
         t = startTimer("panel test mode", "transition")
         if not Panel.Create() then
             if t then timing = nil end
-            return false, L.TEST_MODE_NO_DIALOG
+            return refuseTest("noDialog", L.TEST_MODE_NO_DIALOG)
         end
     end
     testMode = on
     watchCombat(on)
-    NS.Debug("Panel", "test mode %s", on and "on" or "off")
     Panel.UpdateVisibility()
     doneTimer(t)
     return true
@@ -629,9 +635,21 @@ local function keepDockedWidth(f, dialog)
     f.dockedWidth = positive(w) or f.dockedWidth
 end
 
-local function visibilityLine(alone, want)
-    if alone then return "shown alone (test mode)" end
-    return want and "shown" or "hidden"
+-- Why the panel is not shown: the checks of dialogShowsPanel, asked again for the debug line.
+local function hiddenLine()
+    if stoodDown() then return "hidden: the addon is off" end
+    if not NS.Bridge.IsDialogShown() then return "hidden: Premade Groups Filter's window is closed" end
+    if not NS.Bridge.IsDungeonCategory() then return "hidden: another category" end
+    return "hidden: minimized"
+end
+
+-- Written on a change only: the dialog hook and PLAYER_ENTERING_WORLD re-run this often. The gate is
+-- asked first, so nothing is looked up while logging is off.
+local function logVisibility(alone, want)
+    if not (NS.State and NS.State.debug) then return end
+    local line = want and "shown" or hiddenLine()
+    if alone then line = "shown alone (test mode)" end
+    NS.DebugChanged("panel.vis", "Panel", line)
 end
 
 -- The dialog's effective scale is above the pixel stop, so a change to it reaches no hook: re-lay the
@@ -656,6 +674,7 @@ function Panel.UpdateVisibility()
     if want and not Panel.frame then Panel.Create() end
     if not Panel.frame then
         if t then timing = nil end
+        logVisibility(alone, want)
         return
     end
     local f = Panel.frame
@@ -664,8 +683,7 @@ function Panel.UpdateVisibility()
     if docked then keepDockedWidth(f, dialog) end
     NS.FadeSetShown(f, want)
     if want then relayPixels(f, dialog) else dockOnceHidden(f, dialog) end
-    -- Written on a change only: the dialog hook and PLAYER_ENTERING_WORLD re-run this often.
-    NS.DebugChanged("panel.vis", "Panel", visibilityLine(alone, want))
+    logVisibility(alone, want)
     if want then Panel.Refresh() end
     doneTimer(t)
 end

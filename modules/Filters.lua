@@ -9,9 +9,30 @@ NS.Filters = Filters
 
 function Filters.Get() return NS.addon.db.char.filters end
 
-function Filters.Set(key, value) Filters.Get()[key] = value end
+-- One `[Set]` line per change, written by the functions that change an option (PGE-57). A preset load
+-- refills the table without them and has its own `[Preset]` line.
+local function logChange(key, value) NS.Debug("Set", "filters.%s = %s", key, value) end
 
--- "Use the extension's filters": the `filtersActive` profile setting (a schema row,
+-- A changed set (`regions`, `playstyles`): its ticked keys sorted, or Any, as /pgfe diagnostics prints
+-- them. The gate is asked first, so nothing is joined while logging is off.
+local function logSet(name, set)
+    if not (NS.State and NS.State.debug) then return end
+    local keys = {}
+    for k, on in pairs(set) do
+        if on then keys[#keys + 1] = k end
+    end
+    table.sort(keys)
+    logChange(name, #keys > 0 and table.concat(keys, ",") or "Any")
+end
+
+function Filters.Set(key, value)
+    local f = Filters.Get()
+    if f[key] == value then return end
+    f[key] = value
+    logChange(key, value)
+end
+
+-- "Enable the extension's filters": the `filtersActive` profile setting (a schema row,
 -- settings/Panel.lua), not a filter option, so presets never carry it.
 function Filters.IsActive()
     local p = NS.addon.db and NS.addon.db.profile
@@ -31,11 +52,16 @@ Filters.COMPOSITION = { "noSameSpec", "noSameClassRole" }
 function Filters.ToggleComposition(key)
     local f = Filters.Get()
     f[key] = not f[key]
+    logChange(key, f[key])
 end
 
 function Filters.ClearComposition()
-    local f = Filters.Get()
-    for _, k in ipairs(Filters.COMPOSITION) do f[k] = false end
+    local f, any = Filters.Get(), false
+    for _, k in ipairs(Filters.COMPOSITION) do
+        any = any or f[k]
+        f[k] = false
+    end
+    if any then logChange("composition", "Any") end
 end
 
 function Filters.SelectedComposition()
@@ -62,8 +88,14 @@ local function selectedIn(set, keys)
     return out
 end
 
+-- Answers whether anything was ticked.
 local function clearIn(set, keys)
-    for _, k in ipairs(keys) do set[k] = nil end
+    local any = false
+    for _, k in ipairs(keys) do
+        any = any or set[k]
+        set[k] = nil
+    end
+    return any
 end
 
 local function isFull(set, keys) return #keys > 0 and #selectedIn(set, keys) >= #keys end
@@ -79,14 +111,28 @@ end
 
 local function portalKeys(portal) return (portal and NS.Regions.KEYS[portal]) or {} end
 
-function Filters.ToggleRegion(key, portal) toggleIn(Filters.Get().regions, portalKeys(portal), key) end
+function Filters.ToggleRegion(key, portal)
+    local set = Filters.Get().regions
+    toggleIn(set, portalKeys(portal), key)
+    logSet("regions", set)
+end
 
-function Filters.TogglePlaystyle(key) toggleIn(Filters.Get().playstyles, Filters.PLAYSTYLES, key) end
+function Filters.TogglePlaystyle(key)
+    local set = Filters.Get().playstyles
+    toggleIn(set, Filters.PLAYSTYLES, key)
+    logSet("playstyles", set)
+end
 
 -- Any: this portal's regions untick (another portal's stay as stored); nil portal clears nothing.
-function Filters.ClearRegions(portal) clearIn(Filters.Get().regions, portalKeys(portal)) end
+function Filters.ClearRegions(portal)
+    local set = Filters.Get().regions
+    if clearIn(set, portalKeys(portal)) then logSet("regions", set) end
+end
 
-function Filters.ClearPlaystyles() clearIn(Filters.Get().playstyles, Filters.PLAYSTYLES) end
+function Filters.ClearPlaystyles()
+    local set = Filters.Get().playstyles
+    if clearIn(set, Filters.PLAYSTYLES) then logSet("playstyles", set) end
+end
 
 -- The selected playstyle keys in PLAYSTYLES order.
 function Filters.SelectedPlaystyles()
@@ -159,6 +205,6 @@ function Filters.ApplySmartLevel(dungeons)
     if not f.smartKeyLevel then return f.keyLevel end
     if dungeons == nil then dungeons = NS.Season.GetDungeons() end
     local level = NS.Targeting.SmartLevel(dungeons or nil)
-    if level then f.keyLevel = level end
+    if level then Filters.Set("keyLevel", level) end
     return f.keyLevel
 end

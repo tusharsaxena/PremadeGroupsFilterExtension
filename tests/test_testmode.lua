@@ -586,3 +586,104 @@ test("test mode: nothing the mode draws names the player's real character or rea
     guard:restore()
     if not ok then error(err, 0) end
 end)
+
+-- ── debug lines (PGE-57) ────────────────────────────────────────────────────────────────────────
+
+test("test mode: a refused start writes one line naming the guard that refused it", function()
+    -- red under: a refusal said in chat only, or not at all (stood down).
+    local NS, m = closedDialog()
+    local function expect(guard, arrange, restore)
+        NS.State.debug = true
+        arrange()
+        NS.DebugLog:Clear()
+        assertFalse((NS.Panel.SetTestMode(true)), guard)
+        restore()
+        local n = 0
+        for _, line in ipairs(NS.DebugLog.buffer) do
+            if line:find("[Panel] test mode refused: " .. guard, 1, true) then n = n + 1 end
+        end
+        assertEqual(n, 1, guard)
+    end
+    expect("inCombat", function() m.inCombat = true end, function() m.inCombat = false end)
+    local create = NS.Panel.Create
+    expect("noDialog", function() NS.Panel.Create = function() return nil end end,
+        function() NS.Panel.Create = create end)
+    expect("stoodDown", function() NS.addon:OnSlashCommand("disable") end, function() end)
+end)
+
+-- DC-5 of docs/debug-coverage/2026-12-30/ (debug-logging-§10).
+test("test mode: turning it on or off is one [Set] line, and combat ending it says so", function()
+    -- red under: `test mode on` beside `[Set] state.testMode = true`, or an end by combat that reads
+    -- like the player's own.
+    local NS, m = closedDialog()
+    local function count(needle)
+        local n = 0
+        for _, line in ipairs(NS.DebugLog.buffer) do
+            if line:find(needle, 1, true) then n = n + 1 end
+        end
+        return n
+    end
+    NS.State.debug = true
+    NS.DebugLog:Clear()
+    run(NS, m, "test on")
+    run(NS, m, "test off")
+    assertEqual(count("[Set] state.testMode = true"), 1)
+    assertEqual(count("[Set] state.testMode = false"), 1)
+    assertEqual(count("[Panel] test mode"), 0, "not said twice")
+    run(NS, m, "test on")
+    NS.DebugLog:Clear()
+    m.inCombat = true
+    m.fireEvent("PLAYER_REGEN_DISABLED")
+    m.inCombat = false
+    assertFalse(NS.Panel.IsTestMode())
+    assertEqual(count("[Panel] test mode ended: combat started"), 1)
+end)
+
+-- DC-6 of docs/debug-coverage/2026-12-30/ (debug-logging-§10).
+test("test mode: a refused start's [Set] line says it is still off", function()
+    -- red under: `state.testMode = true` for a mode that never started.
+    local NS, m = closedDialog()
+    local function setLine()
+        for _, line in ipairs(NS.DebugLog.buffer) do
+            local text = line:match("%[Set%] .*$")
+            if text then return text end
+        end
+    end
+    NS.State.debug = true
+    NS.DebugLog:Clear()
+    m.inCombat = true
+    run(NS, m, "test on")
+    m.inCombat = false
+    assertEqual(setLine(), "[Set] state.testMode = true (refused, still false)")
+    NS.DebugLog:Clear()
+    run(NS, m, "test on")
+    assertEqual(setLine(), "[Set] state.testMode = true")
+    NS.DebugLog:Clear()
+    run(NS, m, "test off")
+    assertEqual(setLine(), "[Set] state.testMode = false")
+end)
+
+-- TS-1 of docs/test-sim/2026-12-31/.
+test("test mode: the log says the panel stands alone, then docked, then why it is hidden", function()
+    -- red under: the hidden reason written while the test mode has the panel on screen.
+    local NS, m = closedDialog()
+    local d = m.pgf.dialog
+    local CLOSED = "hidden: Premade Groups Filter's window is closed"
+    local function said()
+        local out = {}
+        for _, line in ipairs(NS.DebugLog.buffer) do out[#out + 1] = line:match("%[Panel%] (.*)$") end
+        return table.concat(out, " / ")
+    end
+    NS.Panel.UpdateVisibility()
+    NS.State.debug = true
+    NS.DebugLog:Clear()
+    run(NS, m, "test on")
+    assertEqual(said(), "shown alone (test mode)")
+    d.shown = true; NS.Panel.UpdateVisibility()
+    d.activeId = "c3f0"; NS.Panel.UpdateVisibility()
+    d.activeId = "c2f4"; d.shown = false; NS.Panel.UpdateVisibility()
+    assertEqual(said(), "shown alone (test mode) / shown / shown alone (test mode)",
+        "another category and a closed window both leave it alone, said once")
+    run(NS, m, "test off")
+    assertEqual(said(), "shown alone (test mode) / shown / shown alone (test mode) / " .. CLOSED)
+end)

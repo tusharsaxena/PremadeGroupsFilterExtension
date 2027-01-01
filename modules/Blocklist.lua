@@ -23,14 +23,14 @@ local _, NS = ...
 local Blocklist = NS.Blocklist or {}
 NS.Blocklist = Blocklist
 
--- The settings page's list and the CLI read entries through these; the store is the global scope.
+-- The saved list, in the global scope. Private: the settings page's list and the CLI read entries
+-- through the functions below.
 local function store()
     local g = NS.addon.db and NS.addon.db.global
     if not g then return nil end
     if type(g.blocklist) ~= "table" then g.blocklist = {} end
     return g.blocklist
 end
-Blocklist.Store = store
 
 local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 
@@ -95,25 +95,50 @@ end
 -- table it was built from, so a store replaced underneath (a reset of the global scope) is seen.
 local kept = { store = nil, list = nil }
 local function forget() kept.store, kept.list = nil, nil end
-Blocklist.ForgetEntries = forget
+
+-- The line of a block or unblock, with the reason when the shown groups are not filtered again. The
+-- gate is asked first, so the list is counted only while logging is on.
+local function logChanged(what, display)
+    if not (NS.State and NS.State.debug) then return end
+    local why = NS.Bridge.RefilterBlocked()
+    if why then
+        NS.Debug("Blocklist", "%s %s (%d listed); shown groups not filtered again: %s", what, display,
+            Blocklist.Count(), why)
+    else
+        NS.Debug("Blocklist", "%s %s (%d listed)", what, display, Blocklist.Count())
+    end
+end
 
 -- After a change: PGF filters the shown results again, the settings page redraws.
 local function changed(what, display)
     forget()
-    NS.Debug("Blocklist", "%s %s (%d listed)", what, tostring(display), Blocklist.Count())
+    logChanged(what, display)
     NS.Bridge.Refilter()
     local S = NS.addon.Settings
     if S and S.RefreshBlocklistPage then S.RefreshBlocklistPage() end
+end
+
+-- A refused add or remove: one line naming the reason, and the leader when the name could be read.
+local function refused(act, why, name)
+    if name then
+        NS.Debug("Blocklist", "%s '%s' refused: %s", act, name, why)
+    else
+        NS.Debug("Blocklist", "%s refused: %s", act, why)
+    end
+    return false, why
 end
 
 --- Add a leader. Answers ok, then the display name, or false and "badName" / "already".
 --- @param note string|nil  the reason, kept as typed (trimmed)
 function Blocklist.Add(raw, note)
     local key, display = Blocklist.Key(raw)
-    if not key then return false, "badName" end
+    if not key then return refused("add", "badName") end
     local s = store()
-    if not s then return false, "badName" end
-    if s[key] then return false, "already", s[key].name end
+    if not s then return refused("add", "badName") end
+    if s[key] then
+        refused("add", "already", s[key].name)
+        return false, "already", s[key].name
+    end
     s[key] = { name = display, note = type(note) == "string" and trim(note) or "", added = time() }
     changed("blocked", display)
     return true, display
@@ -121,11 +146,11 @@ end
 
 --- Remove a leader. Answers ok, then the display name, or false and "badName" / "notListed".
 function Blocklist.Remove(raw)
-    local key = Blocklist.Key(raw)
-    if not key then return false, "badName" end
+    local key, display = Blocklist.Key(raw)
+    if not key then return refused("remove", "badName") end
     local s = store()
     local entry = s and s[key]
-    if not entry then return false, "notListed" end
+    if not entry then return refused("remove", "notListed", display) end
     s[key] = nil
     changed("unblocked", entry.name)
     return true, entry.name
@@ -141,13 +166,17 @@ function Blocklist.RemoveKey(key)
     return true
 end
 
---- Replace the note of a stored key. No refilter: a note filters nothing.
+--- Replace the note of a stored key. No refilter: a note filters nothing. The debug line names the
+--- leader and never quotes the note.
 function Blocklist.SetNote(key, note)
     local s = store()
     local entry = s and s[key]
     if not entry then return false end
-    entry.note = type(note) == "string" and trim(note) or ""
+    note = type(note) == "string" and trim(note) or ""
+    if note == entry.note then return true end
+    entry.note = note
     forget()
+    NS.Debug("Blocklist", "note changed for %s", entry.name)
     return true
 end
 

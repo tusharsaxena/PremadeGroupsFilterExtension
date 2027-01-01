@@ -165,26 +165,36 @@ test("layout: the Filters tab holds the extension's switch and says where the fi
         if w.type == "Label" and type(w.text) == "string" and w.text ~= "" then texts[#texts + 1] = w.text end
     end
     -- red under: the old label, or showRegionTags still on the tab
-    assertEqual(table.concat(boxes, " | "), "Use the extension's filters")
+    assertEqual(table.concat(boxes, " | "), "Enable the extension's filters")
     -- red under: the note row dropped from FILTER_ROWS
     assertEqual(texts[#texts], "The filter options are on the panel under Premade Groups Filter's window: "
         .. "open the Group Finder, choose Dungeons, and it appears below PGF's filters.")
 end)
 
+-- red under: addonName = NS.BRAND in settings/Panel.lua, whose Ka0s takes the label to 43 characters
+test("layout: the Enable row names the addon within the 40-character label budget", function()
+    local NS = T.newAddon()
+    local label = NS.addon.Settings.Helpers.FindSchema("enabled").label
+    assertEqual(label, "Enable Premade Groups Filter Extension")
+    assertTrue(#label <= 40, "options-ui-§35's label budget")
+end)
+
 test("layout: the filters switch reads true on both surfaces", function()
     local NS = T.newAddon()
     local L = NS.L
-    -- red under: the old "Toggle PGF Extension Filters" strings
-    assertEqual(L.FILTERS_ACTIVE, "Use the extension's filters")
-    assertEqual(L.MSG_INACTIVE, "The extension's filters are off; tick Use the extension's filters first.")
-    assertEqual(L.FILTERS_ACTIVE_TOOLTIP, "Off: removes this addon's block from Premade Groups Filter's "
-        .. "advanced filter, and Apply does nothing until you tick it again. Your own filter text and the "
-        .. "dungeon ticks are left as they are. On: writes the block back from the filter panel's options. "
-        .. "The same switch is on the filter panel and in Settings (General > Filters). Separate from "
-        .. "Enable, which turns the whole addon off.")
+    -- red under: the old "Use the extension's filters" strings, a form the glossary rules out
+    -- (options-ui-§33), and a tooltip that said the dungeon checkboxes stay as they are
+    assertEqual(L.FILTERS_ACTIVE, "Enable the extension's filters")
+    assertEqual(L.MSG_INACTIVE, "The extension's filters are off; tick Enable the extension's filters first.")
+    assertEqual(L.FILTERS_ACTIVE_TOOLTIP, "Turn the extension's filters on. While they are off, Apply is "
+        .. "unavailable and this addon's block is out of Premade Groups Filter's advanced filter; your own "
+        .. "text there is kept. Turning them off with the Dungeons filters open also puts the dungeon "
+        .. "checkboxes back the way they were before you pressed Apply, and turning them on there writes the "
+        .. "filters again. The same box is on the filter panel and on the General page > Filters. It does "
+        .. "not turn the addon itself off. Default: on.")
     assertEqual(L.SHOW_REGION_TAGS_TOOLTIP, "Put the group leader's region tag (OCE, LA, CHI, ENG, GER, ...) "
         .. "in front of each Group Finder listing, and each applicant's tag in front of their name. Does "
-        .. "nothing while PremadeRegions is loaded, which shows the same tag.")
+        .. "nothing while PremadeRegions is loaded, which shows the same tag. Default: on.")
     assertEqual(L.REGIONS, "Server regions", "the panel's filter keeps its name")
 end)
 
@@ -366,6 +376,23 @@ test("layout: the header Defaults describes the reset in Reset all settings' own
     -- red under: the host's own "Reset every %s setting to its default" string
     assertEqual(ctx.panel.defaultsTooltip, H.ResetAllTooltip())
     assertTrue(H.ResetAllTooltip() ~= "", "a real tooltip from the library")
+end)
+
+-- red under: the switch's tooltip without its default or the filters-off case, or the page's Defaults
+-- not saying which profile it resets (options-ui-§32, §33)
+test("layout: the Blocked Leaders page's tooltips say the default, the filters and the profile", function()
+    local NS, _, m = T.enableAddon{}
+    local H = NS.addon.Settings.Helpers
+    assertEqual(H.FindSchema("hideBlockedLeaders").tooltip, "Hide every group whose leader is on your "
+        .. "blocklist. The filter is part of this addon's block in Premade Groups Filter's Dungeons filter, "
+        .. "so Apply once on the Dungeons panel; after that, blocking or unblocking a leader takes effect at "
+        .. "once. Off: blocked leaders' groups show again, still marked Blocked by PGFE in their tooltip. "
+        .. "They also show while the filters are off on the General page > Filters. The list itself is kept. "
+        .. "Default: on.")
+    local p = m.__subcategories["Blocked Leaders"]
+    p:Show(); p:__fire("OnShow")
+    assertEqual(p.defaultsTooltip, "Restore every Blocked Leaders setting on this profile to its default: "
+        .. "Hide blocked leaders. The blocklist itself is kept.")
 end)
 
 -- ── the note gaps (LibKa0s#127, ISS-LK127) ──────────────────────────────────────────────────────

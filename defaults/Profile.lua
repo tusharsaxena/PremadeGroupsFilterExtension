@@ -41,7 +41,7 @@ NS.C = {
 
     PROFILE = {
         enabled        = true,    -- master switch (the `disabled` hold reads it)
-        filtersActive  = true,    -- Use the extension's filters (General > Filters)
+        filtersActive  = true,    -- Enable the extension's filters (General > Filters)
         showRegionTags = true,    -- the region tag on Group Finder rows (General > Region tags)
         hideBlockedLeaders = true, -- hide groups led by a blocked leader (Blocked Leaders > General)
         panelCollapsed = false,   -- the attached panel folded to its title bar (modules/Panel.lua)

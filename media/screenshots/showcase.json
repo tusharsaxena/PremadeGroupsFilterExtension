@@ -12,7 +12,7 @@
       "skin": "ka0s",
       "setup": [
         "Close the Group Finder if it is open, then /pgfe test on, so the filter panel shows on its own in the middle of the screen",
-        "On the panel: tick Use the extension's filters, tick Untimed dungeons at key level with Smart ticked, so the dungeon readout lists your best timed level in each dungeon",
+        "On the panel: tick Enable the extension's filters, tick Untimed dungeons at key level with Smart ticked, so the dungeon readout lists your best timed level in each dungeon",
         "Pick two or three Server regions, one Playstyle and both Composition options (no same spec, no same class in your role), tick Experienced leader and Max group age (15 min)",
         "Press Save as, name the preset Push keys and save it, so it shows selected in Presets",
         "Move the mouse off the panel so no tooltip shows, and do not press Apply (it stays grayed in test mode)"

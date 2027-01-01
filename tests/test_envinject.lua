@@ -93,7 +93,7 @@ test("envinject: stood down → hook is a no-op", function()
     assertNil(env.region); assertFalse(env.oce)
 end)
 
-test("envinject: the block's guard is off while Use the extension's filters is off", function()
+test("envinject: the block's guard is off while Enable the extension's filters is off", function()
     local NS, _, m = T.enableAddon{}
     local env = runHook(m, {}, "Leader-Barthilas")
     assertTrue(env.pgfe_on)
@@ -129,6 +129,24 @@ test("envinject: a protected leader name injects no region", function()
     for _, k in ipairs(NS.Regions.ALL_KEYS) do assertFalse(env[k], k) end
 end)
 
+-- TS-1 of docs/test-sim/2026-12-30/: the same through the kit's secret and the library's own probe.
+test("envinject: a secret leader name injects no region and is never blocked, and nothing raises", function()
+    -- red under: drop the IsConcatSafe clause in Regions.GetRegion (:match raises on the secret).
+    local NS, _, m = T.enableAddon{}
+    m.currentRegion = 1; m.PremadeRegions = nil
+    assertTrue(NS.Blocklist.Add("Bob-Frostmourne"), "the same name is on the list")
+    local restore = T.installSecretType(m)
+    local ok, err = pcall(function()
+        local env = runHook(m, {}, T.secret("Bob-Frostmourne"))
+        assertNil(env.region)
+        for _, k in ipairs(NS.Regions.ALL_KEYS) do assertFalse(env[k], k) end
+        assertEqual(env.pgfe_blocked, false)
+        assertTrue(env.pgfe_on, "the rest of the env is still written")
+    end)
+    restore()
+    if not ok then error(err, 0) end
+end)
+
 -- ── debug lines (C-19 / review PGE-04) ──────────────────────────────────────────────────────────
 
 -- How many console lines carry `needle` (plain find).
@@ -151,4 +169,76 @@ test("envinject: a spec refresh logs the keywords once, and again only when they
     NS.EnvInject.RefreshPlayer()
     assertEqual(logged(NS, "[Env] spec=elemental_shamans classRole=dps_shamans"), 1)
     assertEqual(logged(NS, "[Env] spec="), 2)
+end)
+
+-- DC-1 of docs/debug-coverage/2026-12-30/ (debug-logging-§4). `tostring` is counted where an addon file
+-- calls it, through the environment its chunks read.
+test("debug: with logging off the spec, Apply, blocklist and profile lines build and count nothing", function()
+    -- red under: tostring() in the arguments of any of the five calls, or Blocklist.Count() ahead of the
+    -- debug check.
+    local NS, _, m = T.enableAddon{ specID = 253, role = "DAMAGER", classFile = "HUNTER" }
+    m.mapTable = { 586 }
+    m.mapUIInfo[586] = { name = "D586", mapID = 586 }
+    NS.Filters.Get().smartKeyLevel = false
+    local FILES = { ["modules/EnvInject.lua"] = true, ["modules/Apply.lua"] = true,
+        ["modules/Blocklist.lua"] = true, ["core/PGFE.lua"] = true }
+    local built, counted = {}, 0
+    local realCount = NS.Blocklist.Count
+    NS.Blocklist.Count = function(...) counted = counted + 1; return realCount(...) end
+    rawset(m, "tostring", function(v)
+        local at = debug.getinfo(2, "Sl")
+        local file = at.source:gsub("^@", ""):gsub("^%./", "")
+        if FILES[file] then built[#built + 1] = file .. ":" .. at.currentline end
+        return tostring(v)
+    end)
+    local function play()
+        for _ = 1, 100 do NS.EnvInject.RefreshPlayer() end
+        assertTrue((NS.Apply.Run{}), "an Apply that writes")
+        m.inCombat = true; NS.Apply.Run{}; m.inCombat = false
+        local refresh = m.pgf.dialog.RefreshButton
+        m.pgf.dialog.RefreshButton = nil; NS.Apply.Run{}; m.pgf.dialog.RefreshButton = refresh
+        NS.Blocklist.Add("Samplebob-Samplerealm"); NS.Blocklist.Remove("Samplebob-Samplerealm")
+        NS.addon.db:SetProfile("Alt"); NS.addon.db:SetProfile("Default")
+    end
+    NS.State.debug = false
+    play()
+    assertEqual(table.concat(built, " "), "", "no text is built while logging is off")
+    assertEqual(counted, 0, "the blocklist is not counted while logging is off")
+    assertEqual(#NS.DebugLog.buffer, 0, "no line is written while logging is off")
+    NS.State.debug = true
+    play()
+    -- The lines read as before.
+    assertEqual(logged(NS, "[Env] spec=beastmastery_hunters classRole=dps_hunters"), 1)
+    assertEqual(logged(NS, "[Apply] refused: MSG_NO_PGF (missing Dialog.RefreshButton)"), 1)
+    assertEqual(logged(NS, "[Blocklist] blocked Samplebob-Samplerealm (1 listed)"), 1)
+    assertEqual(logged(NS, "[Blocklist] unblocked Samplebob-Samplerealm (0 listed)"), 1)
+    assertEqual(logged(NS, "[Profile] switched to 'Alt'"), 1)
+end)
+
+-- DC-7 of docs/debug-coverage/2026-12-30/ (debug-logging-§9, events-frames-taint-§8).
+test("debug: a leader name the client protects writes one line however many results carry it", function()
+    -- red under: no line, a line per result, or a probe of the name while logging is off.
+    local NS, _, m = T.enableAddon{}
+    local LINE = "[Env] a leader's name could not be read: no region, never blocked"
+    local restore = T.installSecretType(m)
+    local ok, err = pcall(function()
+        local probes, real = 0, NS.IsConcatSafe
+        NS.IsConcatSafe = function(v) probes = probes + 1; return real(v) end
+        NS.State.debug = false
+        runHook(m, {}, T.secret("Samplebob-Samplerealm"))
+        assertEqual(#NS.DebugLog.buffer, 0, "nothing with logging off")
+        local off = probes
+        NS.State.debug = true
+        NS.DebugLog:Clear()
+        probes = 0
+        runHook(m, {}, T.secret("Samplebob-Samplerealm"))
+        assertEqual(probes, off + 1, "the line's own probe runs only while logging is on")
+        for _ = 1, 100 do runHook(m, {}, T.secret("Samplebob-Samplerealm")) end
+        for _ = 1, 100 do runHook(m, {}, "Mockamy-Samplerealm") end
+        runHook(m, {}, nil)
+        assertEqual(logged(NS, LINE), 1)
+        assertEqual(#NS.DebugLog.buffer, 1, "a readable name writes nothing")
+    end)
+    restore()
+    if not ok then error(err, 0) end
 end)

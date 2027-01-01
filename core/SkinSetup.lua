@@ -38,9 +38,9 @@ local addonName, NS = ...
 --   NS.SkinColor(name)      a color token as a call site writes it (three components when opaque).
 --   NS.SkinEscape(name)     a color token as a "|cffrrggbb" escape, rounded to the byte, so markup
 --                           written as a literal keeps its bytes on Ka0s Default (|cff808080).
---   NS.SkinPaintAce(w)      an AceGUI widget this addon acquired itself, painted for this owner:
---   NS.SkinPaintAceTree(c)  `Skin:PaintAce` / `Skin:PaintAceTree` with the owner bound (the facade
---                           carries neither). Nothing while the owner ignores its settings panel;
+--   NS.SkinPaintAceTree(c)  a container's AceGUI widgets, acquired any other way, painted for this
+--                           owner: `Skin:PaintAceTree` with the owner bound (the facade does not
+--                           carry it). Nothing while the owner ignores its settings panel;
 --                           release restores stock. A widget acquired through `Helpers.AceGUI` (the
 --                           Options instance's owner proxy) is painted on Create already.
 --   NS.SkinOnRelease(w, fn) host release work chained onto the widget's own OnRelease
@@ -236,12 +236,12 @@ end
 -- `skin.pickerSeen` (O3: false on every profile, old and new). Never while the addon stands down
 -- (D10), and never in combat: a start in combat is held for the PLAYER_REGEN_ENABLED edge.
 --
--- THE COMBAT RETRY IS A ONE-SHOT PRIVATE FRAME, NOT A FEATURE EVENT (D11). Every event the addon
--- reacts to lives in NS.FEATURE_EVENTS (core/PGFE.lua), registered for as long as the addon stands
--- up. This one is not a reaction the addon has while it runs: it exists only while a start is held,
--- is unregistered and let go of when it fires, and NS.HideSkinPicker (a stand-down step) drops it
--- the same way, so a stood-down addon is registered for nothing and keeps no retry frame
--- (tests/test_disabled.lua, tests/test_skin_picker.lua); the next held start makes its own.
+-- THE COMBAT RETRY IS NOT A FEATURE EVENT (D11). Every event the addon reacts to lives in
+-- NS.FEATURE_EVENTS (core/PGFE.lua), registered for as long as the addon stands up. This one is not:
+-- the addon registers PLAYER_REGEN_ENABLED on itself (OnSkinCombatEnd) only while the picker or the
+-- skin notice waits, and lets go of it after. The stand-down drops both waits and the registration,
+-- so a stood-down addon is registered for nothing (tests/test_disabled.lua,
+-- tests/test_skin_picker.lua); the next held start registers it again.
 --
 -- SEEN. The library calls `onClose` once per showing, by any route the player takes (Apply, its
 -- close control, the gear, Escape), and once for a picker still queued behind another Ka0s addon's
@@ -363,6 +363,18 @@ local function inCombat()
     return type(_G.InCombatLockdown) == "function" and _G.InCombatLockdown() == true
 end
 
+-- One debug line per start that was held, shown or queued, for the first-run picker and the notice.
+local function logShow(what, frame, why)
+    if frame then
+        NS.Debug("Skin", what == "picker" and "picker shown (first run)" or "notice shown")
+    elseif why == "queued" then
+        NS.Debug("Skin", "%s queued behind another addon's", what)
+    elseif why == "combat" then
+        NS.Debug("Skin", "%s held: in combat", what)
+    end
+    return frame, why
+end
+
 --- Show the picker when this profile has not seen it: answers O.SkinPicker's frame, or nil, "queued"
 --- while another Ka0s addon's picker is up (it shows when that one closes), or nil.
 function NS.MaybeShowSkinPicker()
@@ -375,9 +387,10 @@ function NS.MaybeShowSkinPicker()
     if inCombat() then
         pickerHeld = true
         holdForCombatEnd()
+        logShow("picker", nil, "combat")
         return nil
     end
-    return O.SkinPicker(NS.SkinPickerSpec())
+    return logShow("picker", O.SkinPicker(NS.SkinPickerSpec()))
 end
 
 -- ── the one-time skin notice (LibKa0s OptionsSkinPicker minor 9, SG-L3) ────────────────────────
@@ -410,7 +423,7 @@ function NS.MaybeShowSkinNotice()
         noticeWaiting = true
         holdForCombatEnd()
     end
-    return frame, why
+    return logShow("notice", frame, why)
 end
 
 local pickerFirstRun = NS.MaybeShowSkinPicker
@@ -549,7 +562,6 @@ if not Skin then
     function NS.ApplySkinOverride() return false end
     function NS.ApplySkinOutline() return false end
     -- Nothing to paint an AceGUI row with: stock AceGUI, as the client draws it.
-    function NS.SkinPaintAce() return false end
     function NS.SkinPaintAceTree() return 0 end
     NS.SkinOnRelease = releaseByCallback
     function NS.SkinEUIStatus() return nil end
@@ -573,15 +585,10 @@ Skin:RegisterOwner(addonName, {
 local RELOAD_LINE = NS.L["Reload your interface (/reload) to finish changing the skin."]
 
 -- The AceGUI rows (SkinAce.lua). Helpers.AceGUI is the Options instance's owner proxy, which paints
--- on Create already; PaintAce for the same owner repaints in place, so a host call after it is
+-- on Create already; PaintAceTree for the same owner repaints in place, so a host call after it is
 -- harmless, and it is what paints a widget acquired any other way (AceConfigDialog's, on the
 -- Profiles page). Each guards on the member, so a copy whose SkinAce secondary did not attach
 -- paints nothing.
-function NS.SkinPaintAce(widget)
-    if type(Skin.PaintAce) ~= "function" then return false end
-    return Skin:PaintAce(addonName, widget)
-end
-
 function NS.SkinPaintAceTree(container)
     if type(Skin.PaintAceTree) ~= "function" then return 0 end
     return Skin:PaintAceTree(addonName, container)

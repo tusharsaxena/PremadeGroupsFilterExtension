@@ -7,8 +7,9 @@ local _, NS = ...
 -- the merge refuses. Each return is `ok, msgKey, ...` where `...` are the format arguments of
 -- NS.L[msgKey]. With Smart on, Run recomputes the key level once the prechecks pass
 -- (Filters.ApplySmartLevel), so `/pgfe apply` and the button target the same level. Search() is
--- called only when the caller is inside a hardware event (opts.search). Every return passes through
--- done(), which writes one `[Apply]` / `[Clear]` debug line (`ok: KEY` or `refused: KEY`).
+-- called only when the caller is inside a hardware event (opts.search). Every end writes one `[Apply]` /
+-- `[Clear]` debug line: refuse() the refusals, logApplied() and Clear itself what was written. The
+-- player's own expression text is never in one.
 --
 -- The dungeon checkboxes Apply replaces are the player's: the first Apply that writes them stores the
 -- ticks it found in char.dungeonSnapshot ([cmID] = true, kept across a reload like PGF's own state),
@@ -25,17 +26,37 @@ Apply.LastRange = nil
 local VALIDATION_MSG = { badLevel = "MSG_BAD_LEVEL", badAge = "MSG_BAD_AGE" }
 local EXPR_MSG = { damaged = "MSG_DAMAGED", comment = "MSG_INLINE_COMMENT", toolong = "MSG_TOOLONG" }
 
--- One debug line per Run/Clear outcome; the arguments pass through unchanged. MSG_NO_PGF names
--- the missing seam.
-local function done(tag, ok, key, ...)
-    if ok then
-        NS.Debug(tag, "ok: %s", key)
-    elseif key == "MSG_NO_PGF" then
-        NS.Debug(tag, "refused: %s (missing %s)", key, tostring((...)))
+-- What a refusal turned on, for its debug line: the missing seam, the key level or the age.
+local function refusalDetail(key, arg)
+    if key == "MSG_NO_PGF" then return "missing", arg end
+    local f = NS.Filters.Get()
+    if key == "MSG_BAD_LEVEL" or key == "MSG_ALL_TIMED" then return "level", f.keyLevel end
+    if key == "MSG_BAD_AGE" then return "age", f.maxAge end
+end
+
+-- One debug line per refusal; the arguments pass through unchanged.
+local function refuse(tag, key, ...)
+    local what, value = refusalDetail(key, (...))
+    if what then
+        NS.Debug(tag, "refused: %s (%s %s)", key, what, value)
     else
         NS.Debug(tag, "refused: %s", key)
     end
-    return ok, key, ...
+    return false, key, ...
+end
+
+-- The one line of an Apply that wrote. `clauses` are this addon's own conditions. The gate is asked
+-- first, so nothing is joined while logging is off.
+local function logApplied(ticked, clauses, length, searched)
+    if not (NS.State and NS.State.debug) then return end
+    local filters = table.concat(clauses, " and ")
+    local tail = searched and ", searched" or ""
+    if ticked then
+        NS.Debug("Apply", "ok: %s dungeon rows, range %s, filters: %s, %s expr chars%s", ticked,
+            Apply.LastRange, filters, length, tail)
+    else
+        NS.Debug("Apply", "ok: dungeon rows untouched, filters: %s, %s expr chars%s", filters, length, tail)
+    end
 end
 
 -- `combatKey` is the act's own combat line: Run's "Cannot apply", Clear's "Cannot clear" (PGE-44).
@@ -63,18 +84,18 @@ end
 --- @return string msgKey
 function Apply.Run(opts)
     local err, arg = precheck("MSG_COMBAT")
-    if err then return done("Apply", false, err, arg) end
-    if not NS.Filters.IsActive() then return done("Apply", false, "MSG_INACTIVE") end
+    if err then return refuse("Apply", err, arg) end
+    if not NS.Filters.IsActive() then return refuse("Apply", "MSG_INACTIVE") end
     NS.Filters.ApplySmartLevel()
     local portal = NS.Regions.GetPortal()
     local valid, why = NS.Filters.Validate()
-    if not valid then return done("Apply", false, VALIDATION_MSG[why]) end
+    if not valid then return refuse("Apply", VALIDATION_MSG[why]) end
     local f = NS.Filters.Get()
     local targets, tErr = dungeonTargets(f)
-    if tErr then return done("Apply", false, tErr, f.keyLevel) end
-    local text, xErr = NS.Expression.Merge(NS.Bridge.GetExpression(),
-        NS.Expression.BuildClauses(NS.Filters.ToClauseOpts(portal)))
-    if not text then return done("Apply", false, EXPR_MSG[xErr]) end
+    if tErr then return refuse("Apply", tErr, f.keyLevel) end
+    local clauses = NS.Expression.BuildClauses(NS.Filters.ToClauseOpts(portal))
+    local text, xErr = NS.Expression.Merge(NS.Bridge.GetExpression(), clauses)
+    if not text then return refuse("Apply", EXPR_MSG[xErr]) end
     -- The rows PGF actually has for the targets, not #targets (a row without a cmId is skipped).
     local ticked
     if targets then
@@ -85,14 +106,11 @@ function Apply.Run(opts)
     NS.Bridge.SetExpression(text)
     NS.Bridge.Commit()
     Apply.LastRange = targets and NS.Targeting.RangeText(f.keyLevel) or nil
-    NS.Debug("Apply", "wrote %s dungeon rows, %d expr chars, range %s", tostring(ticked or "untouched"),
-        #text, tostring(Apply.LastRange))
-    if opts and opts.search then
-        NS.Debug("Apply", "search")
-        NS.Bridge.Search()
-    end
-    if not targets then return done("Apply", true, "MSG_APPLIED_NO_TARGETING") end
-    return done("Apply", true, "MSG_APPLIED", ticked, Apply.LastRange)
+    local searched = opts and opts.search
+    logApplied(ticked, clauses, #text, searched)
+    if searched then NS.Bridge.Search() end
+    if not targets then return true, "MSG_APPLIED_NO_TARGETING" end
+    return true, "MSG_APPLIED", ticked, Apply.LastRange
 end
 
 --- Remove the managed block, restoring the user's own expression text and the dungeon ticks the
@@ -101,9 +119,9 @@ end
 --- @return string msgKey
 function Apply.Clear()
     local err, arg = precheck("MSG_COMBAT_CLEAR")
-    if err then return done("Clear", false, err, arg) end
+    if err then return refuse("Clear", err, arg) end
     local text, xErr = NS.Expression.Merge(NS.Bridge.GetExpression(), {})
-    if not text then return done("Clear", false, EXPR_MSG[xErr]) end
+    if not text then return refuse("Clear", EXPR_MSG[xErr]) end
     NS.Bridge.SetExpression(text)
     local char = NS.addon.db.char
     local snap = char.dungeonSnapshot
@@ -112,20 +130,21 @@ function Apply.Clear()
         char.dungeonSnapshot = nil
     end
     NS.Bridge.Commit()
-    NS.Debug("Clear", "wrote %d expr chars, dungeon rows %s", #text, snap and "restored" or "untouched")
-    return done("Clear", true, "MSG_CLEARED")
+    NS.Debug("Clear", "ok: %s expr chars, dungeon rows %s", #text, snap and "restored" or "untouched")
+    return true, "MSG_CLEARED"
 end
 
---- The `filtersActive` row's onChange (settings/Panel.lua): every write of "Use the extension's
+--- The `filtersActive` row's onChange (settings/Panel.lua): every write of "Enable the extension's
 --- filters" lands here, from the panel, the settings page or `/pgfe set`. Off removes the managed block;
 --- on writes it back without a search. Only while PGF's dungeon panel is up: otherwise (PGF closed,
 --- a profile reset from the settings page) nothing is written or printed, and the block's guard
 --- (`pgfe_on`, modules/EnvInject.lua) keeps a block left in PGF's state neutral while it is off.
 function Apply.OnFiltersToggled(on)
     if NS.IsStoodDown() then return end
-    NS.Debug("Apply", "filters toggled %s", on and "on" or "off")
     if NS.Bridge.IsDungeonPanelActive() then
         if on then Apply.Report(Apply.Run{}) else Apply.Report(Apply.Clear()) end
+    else
+        NS.Debug("Apply", "filters switch: nothing written, the Dungeons panel is not open")
     end
     if NS.Panel and NS.Panel.Refresh then NS.Panel.Refresh() end
 end

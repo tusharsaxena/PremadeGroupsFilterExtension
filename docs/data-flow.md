@@ -15,7 +15,7 @@ return is `ok, msgKey, ...` and `Apply.Report` prints `NS.L[msgKey]:format(...)`
    `MSG_NO_PGF`. `Bridge.IsDungeonCategory()` false (the dialog is on another category, or was
    never opened) → `MSG_NOT_DUNGEONS`. `Bridge.IsDungeonPanelActive()` false (the dialog is
    minimized, so PGF filters with its mini panel and the dungeon state would not take effect) →
-   `MSG_MINIMIZED`. *Use the extension's filters* off (`profile.filtersActive`) →
+   `MSG_MINIMIZED`. *Enable the extension's filters* off (`profile.filtersActive`) →
    `MSG_INACTIVE`. Every write of that setting runs `Apply.OnFiltersToggled`: off runs Clear, on runs
    Apply without a search, both only while PGF's dungeon panel is up.
 3. **Smart level.** With `smartKeyLevel` on, `Filters.ApplySmartLevel()` sets `keyLevel` to
@@ -73,7 +73,7 @@ PGF builds one `env` per result, counts the members into it (`<spec>_<class>s`,
 
 1. Stood down → return.
 2. `env.pgfe_on = Filters.IsActive()` (the managed block's guard: `not pgfe_on or ( … )` is neutral
-   while *Use the extension's filters* is off and when the hook did not run).
+   while *Enable the extension's filters* is off and when the hook did not run).
 3. `PremadeRegions` not loaded → every region key `false`, then
    `Regions.GetRegion(leaderName)`: portal from `GetCurrentRegion()` (1 US, 3 EU, else nil), realm
    from the `-Realm` suffix or `GetRealmName()` when there is none, `Regions.Normalize` (lowercase,
@@ -97,8 +97,8 @@ panel alone, UIParent's child centered at the docked width, with Apply and Clear
 is built on the first call that wants it. A test-mode change runs it too. Every show runs `Panel.Refresh()`, which first recomputes the Smart level
 (`Filters.ApplySmartLevel`, when on and not stood down), then reads `char.filters` into the widgets
 (the level box locked and grayed under Smart), rebuilds the best-timed readout (one line, its gaps closed to one space when it overflows; gold for
-targets, gray otherwise, and "loading…" while season data is missing) and the copy box, and lays the frame out (collapsed: the title strip only, the height of the skin's
-title band, or of EllesmereUI's 25px shell bar once it paints; or the "not supported" line when `Bridge.Check()` fails, which
+targets, gray otherwise, and "loading…" while season data is missing) and the copy box, and lays the frame out (collapsed: the title strip only, the title band's
+height plus its inset above and below, the band being the skin's or EllesmereUI's 25px shell bar once it paints; or the "not supported" line when `Bridge.Check()` fails, which
 also disables Apply). Three events, `CHALLENGE_MODE_MAPS_UPDATE`, `CHALLENGE_MODE_COMPLETED` and
 `MYTHIC_PLUS_CURRENT_AFFIX_UPDATE`, recompute the Smart level (the panel need not exist) and rebuild
 the readout; under Smart they also rewrite the level box and copy box.

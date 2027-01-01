@@ -2,11 +2,12 @@ local _, NS = ...
 -- settings/Schema.lua — the schema rows and the one write seam every settings path goes through.
 --
 -- One row per setting drives the panel widget, `/pgfe list|get|set|reset` and the defaults reset
--- (architecture-§5). Today every row is a General page row declared in settings/Panel.lua and
--- spliced in at load: the Master controls rows (composed by LibKa0s-Options-1.0), the Filters
--- rows, the EllesmereUI skin row and the Skin tab's skin.* rows. The filter options are NOT schema rows: they are the
--- attached panel's per-character state, written by modules/Filters.lua (docs/ARCHITECTURE.md ->
--- Settings Schema names every store and its one owner).
+-- (architecture-§5). This file declares none; they are spliced in at load. settings/Panel.lua adds
+-- the General page's: the Master controls rows (composed by LibKa0s-Options-1.0), the Filters rows,
+-- the Region tags rows, the Window rows and the Skin tab's skin.* rows. settings/Blocklist.lua adds
+-- the Blocked Leaders page's row. The filter options are NOT schema rows: they are the attached
+-- panel's per-character state, written by modules/Filters.lua (docs/ARCHITECTURE.md -> Settings
+-- Schema names every store and its one owner).
 
 local PGFE = NS.addon
 local L    = NS.L
@@ -91,6 +92,19 @@ function Settings.StampClosureRows(rows)
     end
 end
 
+-- The [Set] line's value where its plain text would mislead: a color as its three channels, and a
+-- test mode start that was refused. nil leaves the value to the seam, which calls this only while
+-- logging is on.
+local function formatForLog(row, value)
+    if row.type == "color" and type(value) == "table" then
+        return string.format("%.2f %.2f %.2f", tonumber(value.r) or 0, tonumber(value.g) or 0,
+            tonumber(value.b) or 0)
+    end
+    if row.path == "state.testMode" and value and not TEST_MODE.get() then
+        return "true (refused, still false)"
+    end
+end
+
 -- THE WRITE SEAM. The panel checkbox, the CLI and the resets all land in S.Set.
 local S = Settings.SchemaLib:New{
     rows         = Schema,
@@ -98,6 +112,7 @@ local S = Settings.SchemaLib:New{
     announce     = function() Helpers.RefreshAll() end,
     debug        = function(tag, fmt, ...) NS.Debug(tag, fmt, ...) end,
     debugEnabled = function() return NS.State.debug == true end,
+    format       = formatForLog,
     print        = pout,
     -- The minimap button is a per-installation display preference: neither reset may touch it.
     resetExempt  = { [MINIMAP_PATH] = true },

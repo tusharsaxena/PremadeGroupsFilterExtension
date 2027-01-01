@@ -708,3 +708,66 @@ test("panel: a changed docked scale re-lays the pixel edges once, and an unchang
     Core.RefreshPixels = orig
     m.UIParent.GetEffectiveScale = uiScale
 end)
+
+-- DC-2 of docs/debug-coverage/2026-12-30/ (debug-logging-§8, §9).
+test("debug: a hidden panel says why, before it was ever built too, and only when it changes", function()
+    -- red under: `hidden` with no reason, or a return ahead of the line while no panel is built.
+    local NS, _, m = T.enableAddon{}
+    local d, dungeons = m.pgf.dialog, m.pgf.panel
+    local CLOSED = "[Panel] hidden: Premade Groups Filter's window is closed"
+    local function look(shown, id, active)
+        d.shown, d.activeId, d.activePanel = shown, id, active
+        for _ = 1, 100 do NS.Panel.UpdateVisibility() end
+    end
+    d.shown = false
+    NS.State.debug = false
+    look(false, "c2f4", dungeons)
+    assertEqual(#NS.DebugLog.buffer, 0, "nothing with logging off")
+    NS.State.debug = true
+    look(false, "c2f4", dungeons)
+    assertEqual(NS.Panel.frame, nil, "no panel yet")
+    assertEqual(logged(NS, CLOSED), 1)
+    look(true, "c3f0", { name = "raid" })
+    assertEqual(logged(NS, "[Panel] hidden: another category"), 1)
+    look(true, "c2f4", { name = "mini" })
+    assertEqual(logged(NS, "[Panel] hidden: minimized"), 1)
+    assertEqual(NS.Panel.frame, nil, "still no panel")
+    look(true, "c2f4", dungeons)
+    assertEqual(logged(NS, "[Panel] shown"), 1)
+    look(true, "c2f4", { name = "mini" })
+    assertEqual(logged(NS, "[Panel] hidden: minimized"), 2, "and again once the panel exists")
+    look(false, "c2f4", dungeons)
+    assertEqual(logged(NS, CLOSED), 2)
+    assertEqual(logged(NS, "[Panel] "), 6, "one line per change, none for the repeats")
+end)
+
+-- DC-11 of docs/debug-coverage/2026-12-30/ (debug-logging-§8).
+test("debug: a number the panel puts back, and a refused jump to the search box, each write one line", function()
+    -- red under: a value silently put back, or a pcall whose error is dropped.
+    local NS, _, m = T.enableAddon{}
+    NS.Filters.Get().smartKeyLevel = false
+    NS.Filters.Get().keyLevel, NS.Filters.Get().maxAge = 14, 30
+    local f = NS.Panel.Create(); NS.Panel.Refresh()
+    local function enter(box, text)
+        NS.DebugLog:Clear()
+        box:SetText(text)
+        box:__fire("OnEnterPressed")
+        box:__fire("OnEditFocusLost")
+        local out = {}
+        for _, line in ipairs(NS.DebugLog.buffer) do out[#out + 1] = line:match("%[Panel%] (.*)$") end
+        return table.concat(out, " / ")
+    end
+    NS.State.debug = true
+    assertEqual(enter(f.levelBox, "99"), "key level '99' refused: 14 kept")
+    assertEqual(enter(f.ageBox, ""), "max age '' refused: 30 kept")
+    assertEqual(enter(f.levelBox, "15"), "", "a level that is stored writes no refusal")
+    m.LFGListFrame = { SearchPanel = { SearchBox = {
+        IsVisible = function() return true end,
+        SetFocus = function() error("blocked by the client", 0) end,
+    } } }
+    NS.DebugLog:Clear()
+    f.rangeBox:__fire("OnEnterPressed")
+    assertEqual(logged(NS, "[Panel] search box focus refused: blocked by the client"), 1)
+    NS.State.debug = false
+    assertEqual(enter(f.levelBox, "99"), "", "nothing with logging off")
+end)

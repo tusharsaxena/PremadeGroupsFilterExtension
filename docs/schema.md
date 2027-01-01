@@ -9,8 +9,8 @@ assembled by `Settings.BuildDefaults` in `settings/Schema.lua`.
 | Key | Default | Written by |
 |---|---|---|
 | `enabled` | `true` | The write seam: the *Enable* row, `/pgfe enable|disable`, the launcher menu |
-| `panelCollapsed` | `false` | `modules/Panel.lua` `setCollapsed` (the panel's minimize/maximize button and header strip), outside the write seam: the architecture-§5 row in `docs/ARCHITECTURE.md` -> `## Documented deviations` |
-| `filtersActive` | `true` | The write seam: *Use the extension's filters* on the General page's *Filters* tab, the panel's first box, `/pgfe set filtersActive`. Its onChange (`Apply.OnFiltersToggled`) removes or rewrites the managed block. Off: Apply refuses (`MSG_INACTIVE`) and `pgfe_on` is false. Separate from `enabled`; not in presets |
+| `panelCollapsed` | `false` | `modules/Panel.lua` `setCollapsed` (the panel's collapse toggle and header strip), outside the write seam: the architecture-§5 row in `docs/ARCHITECTURE.md` -> `## Documented deviations` |
+| `filtersActive` | `true` | The write seam: *Enable the extension's filters* on the General page's *Filters* tab, the panel's first box, `/pgfe set filtersActive`. Its onChange (`Apply.OnFiltersToggled`) runs Clear (off) or Apply without a search (on) while PGF's Dungeons panel is open, so the managed block and the dungeon checkboxes both follow. Off: Apply refuses (`MSG_INACTIVE`) and `pgfe_on` is false. Separate from `enabled`; not in presets |
 | `showRegionTags` | `true` | The write seam: *Show region tags in the Group Finder*, leading the General page's *Region tags* tab, `/pgfe set showRegionTags`. Read by `modules/RegionTags.lua` on every row paint |
 | `window.fade` | `true` | The write seam: *Fade windows and displays* on the General page's *Window* tab (the library's `O.FadeRows`, LibKa0s#98), `/pgfe set window.fade`. Read live by LibKa0s-Widgets-1.0's fader through `NS.RegisterFade` (`core/PGFE.lua`): the filter panel and the library's windows fade in on show and out on hide. Additive key: no migration |
 | `window.fadeIn` | `0.2` | The write seam: *Fade-in duration (s)* (Window tab), 0 to 1 in 0.05 steps, 0 = no fade. Read live by the fader. Additive key: no migration |
@@ -59,7 +59,8 @@ a name gone from `global.presets` as none, as a pure read. `Presets.PruneSelecti
 `char.dungeonSnapshot` (no default): `[cmID] = true` for each PGF dungeon row ticked before the
 first Apply that wrote the checkboxes. Owner `modules/Apply.lua`: `Apply.Run` stores it (through
 `Bridge.GetDungeons`) only while none is held, and `Apply.Clear` hands it back to
-`Bridge.SetDungeons` and clears it (PGE-50). Per character and saved, like PGF's own dungeon state.
+`Bridge.SetDungeons` and clears it (PGE-50). A second writer, `Presets.Load` (`modules/Presets.lua`),
+clears it too, after ticking the preset's own dungeons. Per character and saved, like PGF's own dungeon state.
 
 ## `global`
 

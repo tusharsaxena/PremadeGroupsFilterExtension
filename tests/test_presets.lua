@@ -395,3 +395,25 @@ test("presets: on the panel alone in test mode, a preset saves and loads PGF's D
     assertEqual(m.pgf.calls.init, init + 1, "Commit Inits the hidden dialog's active panel")
     assertTrue(alone() and NS.Panel.IsTestMode(), "and the panel stays alone in test mode")
 end)
+
+-- DC-8 of docs/debug-coverage/2026-12-30/ (debug-logging-§1): both lines are written while the addon
+-- loads, when logging is always off, so they wait for it.
+test("debug: a preset choice dropped at login, and a missing env hook, appear once logging is turned on", function()
+    -- red under: the plain sink for either line, which drops it at login.
+    local NS = T.newAddon{ mock = function(m) m.pgf.PGF.PutPremadeRegionInfo = nil end }
+    local real = NS.addon.RunMigrations
+    NS.addon.RunMigrations = function(self, ...)
+        self.db.char.selectedPreset = "Keys"     -- another character deleted it
+        return real(self, ...)
+    end
+    NS.addon:OnInitialize()
+    NS.addon:OnEnable()
+    assertEqual(NS.addon.db.char.selectedPreset, nil, "the choice is dropped")
+    assertEqual(#NS.DebugLog.buffer, 0, "nothing on screen while logging is off")
+    NS.DebugLog:SetEnabled(true)
+    assertEqual(logged(NS, "[Preset] selection 'Keys' pruned: gone from the registry"), 1)
+    assertEqual(logged(NS, "[Env] env hook not installed: PutPremadeRegionInfo"), 1)
+    NS.DebugLog:SetEnabled(false)
+    NS.DebugLog:SetEnabled(true)
+    assertEqual(logged(NS, "pruned: gone from the registry"), 1, "once, not on every turn of the switch")
+end)

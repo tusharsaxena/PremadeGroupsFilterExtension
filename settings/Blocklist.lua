@@ -74,7 +74,7 @@ local function flowLine(AceGUI)
     return line
 end
 
--- The add line: name, note and Block. Enter in the name box blocks too. A refused name prints why
+-- The add line: name, note and Block. Enter in either box blocks too. A refused name prints why
 -- and keeps what was typed; a block redraws the page, which clears both boxes.
 local function renderAddLine(ctx, AceGUI, scroll)
     Helpers.Section(ctx, L["Block a leader"])
@@ -305,7 +305,7 @@ local function build(parentCategory)
     local ctx = Helpers.CreatePanel("PremadeGroupsFilterExtensionBlocklistPanel", L["Blocked Leaders"], {
         pageKey         = PAGE_KEY,
         defaultsButton  = true,
-        defaultsTooltip = L["Restore Hide blocked leaders to its default (on). The blocklist itself is kept."],
+        defaultsTooltip = L["Restore every Blocked Leaders setting on this profile to its default: Hide blocked leaders. The blocklist itself is kept."],
     })
     ctx.panel.defaultsOnClick = function() Helpers.RestoreDefaults(PAGE_KEY, ctx) end
     Helpers.SetRenderer(ctx, function(c)

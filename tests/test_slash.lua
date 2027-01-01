@@ -30,7 +30,7 @@ test("slash: /pgfe and /premadegroupsfilterextension are registered through AceC
     local NS, _, m = T.bootAddon()
     m.prints = {}
     NS.addon:OnSlashCommand("version")
-    assertTrue(printed(m, "2.2.0"))
+    assertTrue(printed(m, "2.3.0"))
 end)
 
 test("slash: disable and enable write the Enable row through the write seam", function()
@@ -103,7 +103,7 @@ test("slash: the library-absent stub still answers version and refuses enable ho
     local NS, _, m = T.bootAddon{ skip = T.loadAddon.libFiles }
     m.prints = {}
     NS.addon:OnSlashCommand("version")
-    assertTrue(printed(m, "2.2.0"))
+    assertTrue(printed(m, "2.3.0"))
     NS.addon:OnSlashCommand("enable")
     assertTrue(printed(m, "unavailable"))
 end)
@@ -131,7 +131,7 @@ test("slash: the library-absent stub refuses feature verbs while disabled (PGE-4
     assertEqual(clears, 0, "Apply.Clear not called")
     m.prints = {}
     NS.addon:OnSlashCommand("version")
-    assertTrue(printed(m, "2.2.0"), "a live verb still answers")
+    assertTrue(printed(m, "2.3.0"), "a live verb still answers")
     NS.Apply.Run, NS.Apply.Clear = run, clear
 end)
 
@@ -204,4 +204,30 @@ test("slash: player-facing lines go through NS.L (LibKa0s present)", function()
     allLocalized(m, "OpenSettings without the helper", function() addon:OpenSettings() end)
     NS.DebugLog = nil
     allLocalized(m, "/pgfe debug, console not ready", function() addon:OnSlashCommand("debug") end)
+end)
+
+-- DC-11 of docs/debug-coverage/2026-12-30/ (debug-logging-§8): the refusals this addon decides itself.
+test("debug: a verb refused by the addon itself writes one [Cmd] line with its reason", function()
+    -- red under: a refusal said in chat only.
+    local NS = T.enableAddon{}
+    local function said(input)
+        NS.DebugLog:Clear()
+        NS.addon:OnSlashCommand(input)
+        local out = {}
+        for _, line in ipairs(NS.DebugLog.buffer) do out[#out + 1] = line:match("%[%a+%] .*$") end
+        return table.concat(out, " / ")
+    end
+    NS.State.debug = true
+    T.assertEqual(said("test maybe"), "[Cmd] refused test: unknown word 'maybe'")
+    T.assertEqual(said("block"), "[Cmd] refused block: no name")
+    T.assertEqual(said("unblock"), "[Cmd] refused unblock: no name")
+    T.assertEqual(said("reset"), "[Cmd] refused reset: no setting path")
+    T.assertEqual(said("blocklist"), "[Cmd] refused blocklist: the list is empty")
+    local H = NS.addon.Settings.Helpers
+    local open = H.OpenOptionsPanel
+    H.OpenOptionsPanel = nil
+    T.assertEqual(said("config"), "[Cmd] refused config: the settings panel is not available")
+    H.OpenOptionsPanel = open
+    NS.State.debug = false
+    T.assertEqual(said("test maybe") .. said("block") .. said("reset"), "", "nothing with logging off")
 end)
