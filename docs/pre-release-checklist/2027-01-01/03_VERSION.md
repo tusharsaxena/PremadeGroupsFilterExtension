@@ -9,6 +9,9 @@ its key, `filtersActive`, is the same. `proposal.flags` is empty. No level was r
 
 | Commit | Level | Reason |
 |---|---|---|
+| b1e3b4a Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| 12788ee Docs sync 2027-01-01: the tooltip line and what Clear and the filters switch put back | none | touches only paths .pkgmeta ignores |
+| 9690188 Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 6113eb3 Record automated tests 20270101-025814 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | a8d2c2e Docs sync 2026-12-31, last pass: Enter blocks from either box, as the comment now says | patch | player files changed, nothing new named |
 | 12d60d7 PGE-61: the docs count the panel's two number boxes, not three | none | touches only paths .pkgmeta ignores |
@@ -87,8 +90,8 @@ its key, `filtersActive`, is the same. `proposal.flags` is empty. No level was r
 
 ## Release notes
 
-Drafted by the version step of this run from these commits, and checked by it for AI-sounding wording. The owner has not
-edited them.
+Drafted by the version step earlier today and checked then for AI-sounding wording; the three commits since touch only docs/,
+so the draft stands. The owner has not edited them.
 
 - Added a Tool window scale setting under Settings → General → Window, which resizes the debug console, its copy window and the skin picker, from half to double size. The filter panel keeps its own size<br>- Renamed Use the extension's filters to Enable the extension's filters, and corrected its tooltip: with the Dungeons filters open, switching it off also puts your dungeon checkboxes back as they were before Apply<br>- Added the default to more settings tooltips, including Hide blocked leaders and Show region tags in the Group Finder<br>- Added your Premade Groups Filter version, its window's state and whether this addon's filter is in place to `/pgfe diagnostics`<br>- Made the debug console say why the filter panel is hidden and which of this addon's filters Apply used
 

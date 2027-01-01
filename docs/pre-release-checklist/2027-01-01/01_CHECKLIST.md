@@ -1,26 +1,26 @@
 # PremadeGroupsFilterExtension: release checklist, 2027-01-01
 
-Last release: 2.2.0-release (2026-12-26), 83 commits since (75 without merges). HEAD 6113eb3 on feat/2026-12-30-pre-release.
+Last release: 2.2.0-release (2026-12-26), 86 commits since (78 without merges). HEAD b1e3b4a on feat/2026-12-30-pre-release.
 Moment: check. Standard v2.154.0, fetched from its default branch.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0. HEAD is on feat/2026-12-30-pre-release, which is allowed before the bump |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:57 names v1.152.0, the newest remote tag; payload byte-identity ran inside B4's gate |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:57 names v1.152.0, the newest remote tag; payload byte-identity last passed in the gate at 6113eb3, and libs/ and tests/_kit/ have not changed since |
 | releasing-§2.B3 | Standard reference current | pass | all three places present; docs/midnight-quirks.md stamped v2.154.0, the current version |
-| releasing-§2.B4 | Four-suite battery | pass | Quick gate at HEAD: `ka0s-bounded lua tests/run.lua` 745 passed, 0 failed, 1 skipped; the same with `--jobs 4` (CLAUDE.md says `--jobs auto`; held to 4 because the machine is shared); `ka0s-bounded luacheck .` 0 warnings / 0 errors in 84 files. Battery docs/automated-tests/20270101-025814/manifest.json, release 2.3.0: four suites pass, 0 failed, 0 functions above CCN 15, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | not evaluated | Quick gate: not run, because this run was told to run no suite. Its last result is from 6113eb3 earlier today: tests 745 passed, 0 failed, 1 skipped; luacheck 0 warnings / 0 errors. Only files under docs/ changed since, but the suites read docs, so that result is not taken for this HEAD. Battery: docs/automated-tests/20270101-025814/manifest.json, release 2.3.0: four suites pass, 0 failed, 0 functions above CCN 15, blindFiles 0, crashedFiles 0; `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | PremadeGroupsFilterExtension.toc:1 `120107`, shape matches roster `retail`; `retail=120107` was given by the chain; badge Midnight 12.1.7 matches |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md present, stamped v2.154.0; no docs/forever-quirks.md, and none expected |
 | releasing-§2.B7 | Dual-client load check | n/a | roster Clients is Retail only |
-| releasing-§2.B8 | No smoke debt since the tag | block | 14 checks new or changed since 2.2.0-release: 4 cleared, 10 blank (list below) |
+| releasing-§2.B8 | No smoke debt since the tag | pass | 14 checks new or changed since 2.2.0-release, all cleared: 10 on the owner's word of 2027-01-01 (b1e3b4a), 4 earlier (list below) |
 | releasing-§2.B9 | No open critical or high bug | pass | `gh issue list --repo tusharsaxena/PremadeGroupsFilterExtension --state open --label bug` with severity:critical and with severity:high: both empty |
 | releasing-§2.B10 | Schema change has an upgrade test | n/a | `schema.changed` false: SCHEMA_VERSION 3 at the tag and at HEAD (core/Database.lua:10). `window.toolScale` is a new key with a default |
 | releasing-§2.B11 | Changed hot paths have a fresh capture | n/a | no hot path changed, and the addon holds the performance-§12 exemption (docs/ARCHITECTURE.md:436); note below |
 | releasing-§2.B12 | Version named everywhere | owed | after the bump; TOC and README top row read 2.2.0 today |
-| releasing-§2.B13 | No doc drift outside the README | block | 2 findings: docs/panel-chrome.md:80-81 and docs/scope.md:48 (below) |
+| releasing-§2.B13 | No doc drift outside the README | pass | The two findings of this morning's record are fixed by 12788ee, read at HEAD in docs/panel-chrome.md:80-83 and docs/scope.md:48-50 against modules/Blocklist.lua:271-277 and modules/Apply.lua:118-150. No code changed since that full analysis; the other lines 12788ee changed (docs/scope.md, docs/settings-panel.md, docs/schema.md) agree with modules/Apply.lua:142-150 |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | docs/curseforge.json is at HEAD and parses; the page is owed after the bump (`/dev-copilot:wow-update-curseforge-project apply`) |
 | releasing-§2.B15 | Test and sim data re-looked at | pass | docs/automated-tests/20270101-025814/ANALYSIS.md, *Preview and simulation data*: Current. docs/test-sim/2026-12-31-2/03_FIX_LIST.md has no open row, so no P1 |
-| releasing-§2.B16 | README passes the README check | pass | README.md, 205 lines, no finding; the counter's rows are below |
+| releasing-§2.B16 | README passes the README check | pass | README.md is byte for byte the file checked at 6113eb3 earlier today, against the same standard v2.154.0: 205 lines, no finding; the counter's rows are below |
 | releasing-§2.B17 | No open MUST deviation at Medium or above | pass | docs/audits/2026-12-31-2/02_DEVIATIONS.md (standard v2.154.0): 0 High, 0 Medium, 3 Low, and all three Low rows are closed (below) |
 | releasing-§2.B18 | The log can explain a bug, no unsafe line | pass | docs/debug-coverage/2026-12-31-2/03_FIX_LIST.md: nothing to fix, plan closed; `holds --step debug` prints `holds`. The last built row was read at HEAD: modules/Diagnostics.lua:81, :89 and :96 |
 | releasing-§2.W1 | Older smoke debt | warn | 5 checks, all blank (list below) |
@@ -35,20 +35,20 @@ The fetched list has no id the command does not describe, and none is retired.
 
 ## B8: checks new or changed since 2.2.0-release
 
-- PANEL-10 docs/smoke-tests.md:142: blank (new since tag)
-- PANEL-11 docs/smoke-tests.md:146: blank (new since tag)
-- DIAG-9 docs/smoke-tests.md:331: blank (new since tag)
-- DIAG-10 docs/smoke-tests.md:342: blank (new since tag)
-- DIAG-11 docs/smoke-tests.md:352: blank (new since tag)
-- FADE-11 docs/smoke-tests.md:442: cleared (new since tag)
-- FADE-12 docs/smoke-tests.md:450: cleared (new since tag)
-- FADE-13 docs/smoke-tests.md:455: blank (new since tag)
-- APPLY-15 docs/smoke-tests.md:531: cleared (id line changed since tag)
-- APPLY-21 docs/smoke-tests.md:572: cleared (id line changed since tag)
-- APPLY-34 docs/smoke-tests.md:683: blank (new since tag)
-- BLOCK-14 docs/smoke-tests.md:804: blank (new since tag)
-- BLOCK-15 docs/smoke-tests.md:811: blank (new since tag)
-- SKIN-62 docs/smoke-tests.md:1290: blank (new since tag)
+- PANEL-10 docs/smoke-tests.md:142: cleared 2027-01-01 (new since tag)
+- PANEL-11 docs/smoke-tests.md:146: cleared 2027-01-01 (new since tag)
+- DIAG-9 docs/smoke-tests.md:331: cleared 2027-01-01 (new since tag)
+- DIAG-10 docs/smoke-tests.md:342: cleared 2027-01-01 (new since tag)
+- DIAG-11 docs/smoke-tests.md:352: cleared 2027-01-01 (new since tag)
+- FADE-11 docs/smoke-tests.md:442: cleared 2026-12-29 (new since tag)
+- FADE-12 docs/smoke-tests.md:450: cleared 2026-12-29 (new since tag)
+- FADE-13 docs/smoke-tests.md:455: cleared 2027-01-01 (new since tag)
+- APPLY-15 docs/smoke-tests.md:531: cleared 2026-10-10 (id line changed since tag)
+- APPLY-21 docs/smoke-tests.md:572: cleared 2026-10-10 (id line changed since tag)
+- APPLY-34 docs/smoke-tests.md:683: cleared 2027-01-01 (new since tag)
+- BLOCK-14 docs/smoke-tests.md:804: cleared 2027-01-01 (new since tag)
+- BLOCK-15 docs/smoke-tests.md:811: cleared 2027-01-01 (new since tag)
+- SKIN-62 docs/smoke-tests.md:1290: cleared 2027-01-01 (new since tag)
 
 ## B11: hot paths
 
@@ -58,15 +58,10 @@ header and hint for tooltip blocks (TooltipBlockRoles.lua), which this addon doe
 save boxes, which it does not draw. modules/EnvInject.lua's per-result hook gained one check that returns at once while
 debug logging is off; it runs during a Group Finder search and is none of the three kinds.
 
-## B13: findings
+## B13: how it was read
 
-- docs/panel-chrome.md:80-81 says this addon writes no line onto the Group Finder tooltips. It does: `Blocklist.OnSearchEntryTooltip` (modules/Blocklist.lua:271-277, hooked at :288) adds *Blocked by PGFE* to a blocked leader's listing. The sentence is from 2026-12-08, before the blocklist (2d3bba8). docs/ARCHITECTURE.md and docs/scope.md have it right.
-- docs/scope.md:48 says Clear removes only the marked block. It also puts the dungeon checkboxes back as they were before Apply (modules/Apply.lua:126-131, PGE-50). docs/data-flow.md and the README have it right.
-
-Both have one right answer in the code, so neither is a question. The analysis ran report-only over the documents and the
-source comments: test counts, slash commands, file paths and line numbers, names of functions, the module map, the
-settings, the schema, events and hooks, the debug tags, DEPENDENCIES.md and unused exports. Paths to Premade Groups Filter's
-own files were not opened. docs/smoke-tests.md was checked by script (ids, index, paths) and read only in the rows named here.
+The full report-only analysis ran at 6113eb3 earlier today. Nothing outside docs/ has changed since, so this run read what did
+change: the four documents of 12788ee, line by line against the code, and the `Result:` lines of docs/smoke-tests.md.
 
 Listed, not counted: `Blocklist.LeaderOf`, `Settings.BlocklistPage` and `Settings.BlocklistList` are called only by the
 tests. The table of figures in docs/performance.md is dated 2026-12-20 and says so; this release's figures are in the battery.
