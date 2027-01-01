@@ -142,10 +142,10 @@ season. Know your best timed level per dungeon (the Mythic+ tab) before the APPL
 - **PANEL-10. The Enable label (settings review 2026-12-30, D-2, Retail).** Settings → General → *Master
   controls* → the first box reads *Enable Premade Groups Filter Extension*, without Ka0s, on one line. Untick
   it → the addon stands down as before; tick it → it is back. Fail: Ka0s in the label, a label that wraps
-  or is cut off, or a Lua error. Result:
+  or is cut off, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **PANEL-11. The region tag switch says its default (settings review 2026-12-30, D-4, Retail).** Settings →
   General → *Region tags*, hover *Show region tags in the Group Finder* → the tooltip ends *Default: on.*
-  Fail: no default, the sentence twice, or a Lua error. Result:
+  Fail: no default, the sentence twice, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Test mode
 
@@ -338,7 +338,7 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   ticked, and not your own filter text; press **Clear** → one `[Clear] ok:` line. Run a dungeon with
   logging on and the Group Finder closed → the console gains no `[Panel]`, `[Season]` or `[Env]` lines
   while nothing changes. Fail: a wrong or missing reason, two lines for one press, your own text in a
-  line, a line that keeps repeating, or a Lua error. Result:
+  line, a line that keeps repeating, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-10. The report's pgf section (DC-10 of `docs/debug-coverage/2026-12-30/`, 2026-12-31, Retail).** With the
   Group Finder on Dungeons and the panel showing, click into Premade Groups Filter's advanced filter box
   and type a word, leave the cursor in it, and click the debug console's **Diagnostics** link → the word is
@@ -348,12 +348,12 @@ Finder. Headless stand-ins: the `test mode:` cases (`tests/test_testmode.lua`).
   Close the Group Finder, `/pgfe test` and run it again → `test mode=true`, `window shown=false` and `panel
   shown=true` (the last two added for TS-2 of `docs/test-sim/2026-12-31/`). `/pgfe disable` and run it → the section is still there
   with `panel shown=false`. Fail: a value that is not what is on screen, a box that lost its text, or a Lua
-  error. Result:
+  error. Result: pass (the owner's word, 2027-01-01)
 - **DIAG-11. The versions of the addons this one reads (DC-1 of `docs/debug-coverage/2026-12-31/`, 2026-12-31,
   Retail).** `/pgfe diagnostics` → `PremadeGroupsFilter version=` gives the version the AddOns list shows for
   Premade Groups Filter, and `PremadeRegions loaded=true version=` the one for PremadeRegions. Without
   PremadeRegions installed that line reads `loaded=false version=none`. Fail: a version that differs from the
-  AddOns list, `nil`, or a Lua error. Result:
+  AddOns list, `nil`, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Window fade
 
@@ -457,7 +457,7 @@ word (TEST-7) is unchanged: the panel collapses behind its own chevron, not the 
   windows.", then *Default: 1.* Open each: `/pgfe debug`, the console's Copy and `/pgfe skin`. **Fail:** an
   export, simulator, performance or icon window named, Master scale named, one of the three missing, or a
   Lua error.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 ## Degraded install
 
@@ -686,7 +686,7 @@ substitute its numbers.
   Note PGF's dungeon ticks, press Apply so they change, then untick the box → the ticks are back as you
   noted them, as the tooltip says. `/pgfe apply` → the chat line says to tick *Enable the extension's
   filters* first. Tick it → the filters are written again. Fail: the old name anywhere, a label cut off,
-  ticks that do not come back, or a Lua error. Result:
+  ticks that do not come back, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Leader blocklist
 
@@ -807,14 +807,14 @@ note their `Name-Realm`.
   **Defaults** → *Restore every Blocked Leaders setting on this profile to its default: Hide blocked leaders.
   The blocklist itself is kept.* Untick *Enable the extension's filters* on the filter panel → a blocked
   leader's group shows again, marked in its tooltip; tick it and refresh the results → the group is gone. Fail: a sentence missing or
-  twice, a group that does not follow the filters, or a Lua error. Result:
+  twice, a group that does not follow the filters, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **BLOCK-15. A block in combat, and names the client protects (DC-7 of `docs/debug-coverage/2026-12-30/`,
   2026-12-31, Retail).** `/pgfe debug on`, search on Dungeons, enter combat with a training dummy and `/pgfe
   block` a leader who is on the list → the group stays, and the line ends `shown groups not filtered again:
   in combat`. Leave combat and refresh → the group is gone. If the list was ever filled while the client
   protects names (in combat, or in an instance) → at most one `[Env] a leader's name could not be read`
   line, and no Lua error. Unblock the leader afterwards. Fail: no reason on the line, the protected-name
-  line repeating, or a Lua error. Result:
+  line repeating, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## EllesmereUI skin
 
@@ -1294,7 +1294,7 @@ EllesmereUI read took a shorter path; nothing should look different.
   describe. Each chevron is centered on its row, clear of the edge, and no text runs under it. In
   `/pgfe skin` pick Ember, then Glass → the chevrons take each skin's color at once. With EllesmereUI
   painting the panel → one arrow only, EllesmereUI's. Fail: a sideways, blurred or missing chevron, two
-  arrows, text under a chevron, or a Lua error. Result:
+  arrows, text under a chevron, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 - **SKIN-56. A new profile wears the client's default skin (AD-DS-PGFE, skinning-§2).** Settings →
   Profiles: create a new profile and switch to it → the first-run skin picker shows with Ka0s Default
   selected, and `/pgfe get skin.skin` prints `ka0s`. Switch back to your own profile → its stored skin
