@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/PremadeGroupsFilterExtension",
   "addon": "PremadeGroupsFilterExtension",
-  "head": "b1e3b4a3d2b2bf1953dcc61519e8943d01588edc",
+  "head": "3ae217fa121484e9769d00643ea9ceae62519fda",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 78,
+  "commits_since_tag": 79,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 174,
@@ -306,6 +306,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "3ae217fa12",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "b1e3b4a3d2",
         "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",

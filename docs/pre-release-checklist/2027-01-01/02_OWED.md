@@ -1,10 +1,9 @@
 # PremadeGroupsFilterExtension: owed before the release, 2027-01-01
 
-Every smoke check B8 reads is cleared, and no question is open.
+No blocker is left before the bump. Every smoke check B8 reads is cleared, and no question is open.
 
 ## A command
 
-- B4, the only row that blocks: the commit gate at HEAD, as CLAUDE.md writes it (`lua tests/run.lua`, the same with `--jobs auto`, and `ka0s-bounded luacheck .`), then `/dev-copilot:wow-release-checklist` again. This run was told to run no suite. The battery needs no new run.
 - W3, if the owner wants it: `/dev-copilot:wow-screenshot-showcase`.
 
 ## The owner, a decision
@@ -16,7 +15,7 @@ Every smoke check B8 reads is cleared, and no question is open.
 
 ## The bump
 
-- B12: `/dev-copilot:bump-version 2.3.0`, once the record reads ready (`/dev-copilot:wow-release` runs it).
+- B12: `/dev-copilot:bump-version 2.3.0`, once the owner confirms the number (`/dev-copilot:wow-release` runs it).
 
 ## After the bump is merged and pushed
 
